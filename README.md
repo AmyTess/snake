@@ -1,0 +1,47 @@
+# Snake
+
+Snake im Browser – und ein Lernprojekt für Agentic Coding. Die Spiellogik ist
+DOM-frei, vollständig getestet und in kleine Pakete zerlegt.
+
+## Schnellstart
+
+```bash
+npm.cmd install
+npm.cmd run dev
+```
+
+Dann die angezeigte URL öffnen (standardmäßig <http://localhost:5173>).
+
+> Windows/PowerShell: `npm.ps1` ist oft durch die Execution Policy blockiert.
+> Deshalb `npm.cmd`. In cmd oder bash genügt `npm`.
+
+Aktueller Stand: P0 + P1. Das Spielfeld und die Startschlange werden gezeichnet;
+Eingabe, Futter und Spielschleife folgen in P2–P5 (siehe `ROADMAP.md`).
+
+## Scripts
+
+```bash
+npm.cmd run dev         # Dev-Server mit Hot Reload
+npm.cmd test            # Tests einmalig
+npm.cmd run test:watch  # Tests im Watch-Modus
+npm.cmd run typecheck   # TypeScript prüfen
+npm.cmd run build       # Typecheck + Produktions-Build nach dist/
+npm.cmd run preview     # Build lokal ansehen
+```
+
+## Struktur
+
+| Pfad                   | Zweck                                                |
+| ---------------------- | ---------------------------------------------------- |
+| `src/game/types.ts`    | `Point`, `Direction`, `GameState`, `GameStatus`      |
+| `src/game/state.ts`    | reine Spiellogik: `createGame`, `step`, Kollisionen  |
+| `src/render/canvas.ts` | zeichnet einen `GameState`                            |
+| `src/main.ts`          | Verdrahtung von Canvas und State                      |
+| `tests/`               | Vitest-Tests der Spiellogik                           |
+| `index.html`           | Seite mit Canvas                                      |
+
+## Lernen
+
+- `AGENTS.md` – Regeln, Architektur und Befehle für Agenten
+- `ROADMAP.md` – Pakete P2–P7 mit Abnahmekriterien und Start-Prompts
+- Ein Paket pro Session; nach jedem Paket `typecheck`, `test`, `build`
