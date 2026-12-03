@@ -35,20 +35,12 @@ Fester Tick über `requestAnimationFrame` + Akkumulator in `src/main.ts`,
 Geschwindigkeit samt Untergrenze. Die Übergänge sind rein und getestet, der
 rAF-Loop bleibt dünn.
 
-## P5 – Rendering und HUD
+## P5 – Rendering und HUD ✅
 
-**Ziel:** Vollständige Darstellung.
-
-**Abnahmekriterien**
-- Futter, Score und Overlays (Start, Pause, Game over) werden gezeichnet.
-- Canvas berücksichtigt `devicePixelRatio` (scharfe Kanten).
-- Kopf ist visuell vom Körper unterscheidbar.
-- Kein Flackern, kein Layout-Sprung beim Neustart.
-- Rendering liest nur den State, verändert ihn nicht.
-
-**Start-Prompt**
-> Lies AGENTS.md und ROADMAP.md. Setze P5 um. Achte auf devicePixelRatio und
-> darauf, dass das Rendering den State nicht mutiert.
+Futter, Score in der HUD-Leiste und Overlays für Start, Pause, Game over und
+Sieg. `canvasSize` ist die einzige Quelle für die Maße, `fitCanvas` hält das
+Canvas per `devicePixelRatio` scharf. Das Rendering liest nur den State; die
+Tests prüfen das mit einem Fake-Kontext.
 
 ## P6 – Highscore und Feinschliff
 

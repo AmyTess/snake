@@ -2,7 +2,7 @@ import "./style.css";
 import { createGame, startPauseOrRestart, step, turn } from "./game/state";
 import { tickIntervalMs } from "./game/timing";
 import { bindKeyboard } from "./input/keyboard";
-import { DEFAULT_CELL_SIZE, draw } from "./render/canvas";
+import { canvasSize, draw, fitCanvas } from "./render/canvas";
 
 let state = createGame(20, 20);
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
@@ -11,18 +11,18 @@ if (!canvas) {
   throw new Error("Canvas #game wurde nicht gefunden.");
 }
 
-canvas.width = state.width * DEFAULT_CELL_SIZE;
-canvas.height = state.height * DEFAULT_CELL_SIZE;
-
-const context = canvas.getContext("2d");
-if (!context) {
-  throw new Error("2D-Kontext ist nicht verfügbar.");
-}
-const ctx: CanvasRenderingContext2D = context;
+const { width, height } = canvasSize(state);
+let ctx = fitCanvas(canvas, width, height);
 
 function render(): void {
   draw(ctx, state);
 }
+
+// Bei Zoom oder Monitorwechsel bleibt das Canvas so scharf.
+window.addEventListener("resize", () => {
+  ctx = fitCanvas(canvas, width, height);
+  render();
+});
 
 bindKeyboard(window, (action) => {
   if (action.type === "turn") {
