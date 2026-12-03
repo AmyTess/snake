@@ -3,9 +3,12 @@ import {
   createGame,
   hitsSnake,
   hitsWall,
+  MAX_PENDING_DIRECTIONS,
   movePoint,
   spawnFood,
   step,
+  togglePause,
+  turn,
 } from "../src/game/state";
 import type { GameState } from "../src/game/types";
 
@@ -32,6 +35,7 @@ describe("createGame", () => {
       { x: 8, y: 10 },
     ]);
     expect(state.direction).toBe("right");
+    expect(state.pendingDirections).toEqual([]);
     expect(state.status).toBe("ready");
     expect(state.score).toBe(0);
     expect(state.food).toEqual({ x: 0, y: 0 });
@@ -305,6 +309,7 @@ describe("step mit Futter", () => {
       height: 1,
       snake: [{ x: 1, y: 0 }],
       direction: "left",
+      pendingDirections: [],
       status: "playing",
       score: 0,
       food: { x: 0, y: 0 },
@@ -319,5 +324,127 @@ describe("step mit Futter", () => {
       { x: 0, y: 0 },
       { x: 1, y: 0 },
     ]);
+  });
+});
+
+describe("turn", () => {
+  it("ignoriert die Gegenrichtung der aktuellen Richtung", () => {
+    const state = playing();
+
+    expect(turn(state, "left")).toBe(state);
+  });
+
+  it("ignoriert eine doppelte Richtung", () => {
+    const state = playing();
+
+    expect(turn(state, "right")).toBe(state);
+  });
+
+  it("ignoriert die Gegenrichtung der zuletzt geplanten Richtung", () => {
+    const state = turn(playing(), "up");
+
+    expect(turn(state, "down")).toBe(state);
+  });
+
+  it("plant zwei schnelle Eingaben in ihrer Reihenfolge", () => {
+    const state = turn(turn(playing(), "up"), "left");
+
+    expect(state.pendingDirections).toEqual(["up", "left"]);
+  });
+
+  it("nimmt höchstens zwei geplante Richtungen auf", () => {
+    const state = turn(turn(turn(playing(), "up"), "left"), "up");
+
+    expect(state.pendingDirections).toEqual(["up", "left"]);
+    expect(state.pendingDirections).toHaveLength(MAX_PENDING_DIRECTIONS);
+  });
+
+  it.each(["ready", "paused", "gameover", "won"] as const)(
+    "ignoriert Eingaben im Status %s",
+    (status) => {
+      const state = playing({ status });
+
+      expect(turn(state, "up")).toBe(state);
+    },
+  );
+
+  it("verändert den Ausgangszustand und seine Queue nicht", () => {
+    const state = playing();
+
+    const next = turn(state, "up");
+
+    expect(state.pendingDirections).toEqual([]);
+    expect(next).not.toBe(state);
+    expect(next.pendingDirections).toEqual(["up"]);
+  });
+});
+
+describe("step mit Richtungs-Queue", () => {
+  it("verbraucht pro Tick genau eine geplante Richtung", () => {
+    const planned = turn(turn(playing(), "up"), "left");
+
+    const first = step(planned);
+
+    expect(first.direction).toBe("up");
+    expect(first.pendingDirections).toEqual(["left"]);
+    expect(first.snake[0]).toEqual({ x: 10, y: 9 });
+
+    const second = step(first);
+
+    expect(second.direction).toBe("left");
+    expect(second.pendingDirections).toEqual([]);
+    expect(second.snake[0]).toEqual({ x: 9, y: 9 });
+  });
+
+  it("tut nichts, solange das Spiel pausiert ist", () => {
+    const paused = playing({ status: "paused" });
+
+    expect(step(paused)).toBe(paused);
+  });
+
+  it("behält die ausgeführte Richtung bei einer Kollision", () => {
+    const state = playing({
+      snake: [
+        { x: 10, y: 0 },
+        { x: 9, y: 0 },
+        { x: 8, y: 0 },
+      ],
+      pendingDirections: ["up"],
+    });
+
+    const next = step(state);
+
+    expect(next.status).toBe("gameover");
+    expect(next.direction).toBe("up");
+    expect(next.pendingDirections).toEqual([]);
+    expect(next.snake).toEqual(state.snake);
+    expect(next.score).toBe(state.score);
+  });
+});
+
+describe("togglePause", () => {
+  it("wechselt von playing zu paused und zurück", () => {
+    const paused = togglePause(playing());
+
+    expect(paused.status).toBe("paused");
+    expect(togglePause(paused).status).toBe("playing");
+  });
+
+  it.each(["ready", "won", "gameover"] as const)(
+    "lässt den Status %s unverändert",
+    (status) => {
+      const state = playing({ status });
+
+      expect(togglePause(state)).toBe(state);
+    },
+  );
+
+  it("verändert den Ausgangszustand nicht", () => {
+    const state = playing();
+
+    const paused = togglePause(state);
+
+    expect(state.status).toBe("playing");
+    expect(paused).not.toBe(state);
   });
 });

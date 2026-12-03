@@ -33,7 +33,8 @@ Definition of Done: `typecheck`, `test` und `build` sind grün.
 | Pfad                 | Zweck                                              |
 | -------------------- | -------------------------------------------------- |
 | `src/game/types.ts`  | `Point`, `Direction`, `GameState`, `GameStatus`, `Rng` |
-| `src/game/state.ts`  | reine Spiellogik (`createGame`, `step`, Kollisionen) |
+| `src/game/state.ts`  | reine Spiellogik (`createGame`, `step`, `turn`, Kollisionen) |
+| `src/input/keyboard.ts` | Tastatur-Mapping und `bindKeyboard` (DOM-seitig) |
 | `src/render/canvas.ts` | zeichnet einen `GameState` auf ein Canvas        |
 | `src/main.ts`        | Verdrahtung: Canvas holen, State anlegen, zeichnen |
 | `tests/`             | Vitest-Tests für die Spiellogik                    |
@@ -98,6 +99,7 @@ Bei Reviews ist Lesbarkeit ein eigenes Kriterium, nicht nur Korrektheit:
 4. `typecheck`, `test`, `build` ausführen und Ergebnis zeigen.
 5. Diff selbst prüfen, dann committen.
 
-Aktueller Stand: P0 (Gerüst), P1 (Kernmodell) und P2 (Futter/Wachstum) sind
-umgesetzt; P2 enthält zusätzlich die Review-Fixes (Eingabevalidierung in
-`createGame`, RNG-Vertrag in `spawnFood`, Sieg nur bei vollem Board).
+Aktueller Stand: P0 (Gerüst), P1 (Kernmodell), P2 (Futter/Wachstum) und P3
+(Eingabe/Richtungsregeln inklusive Pause) sind umgesetzt. P2 enthält
+zusätzlich die Review-Fixes (Eingabevalidierung in `createGame`, RNG-Vertrag
+in `spawnFood`, Sieg nur bei vollem Board).

@@ -7,6 +7,16 @@ const DELTAS: Record<Direction, Point> = {
   right: { x: 1, y: 0 },
 };
 
+const OPPOSITE: Record<Direction, Direction> = {
+  up: "down",
+  down: "up",
+  left: "right",
+  right: "left",
+};
+
+/** Obergrenze für geplante Richtungswechsel, damit Eingaben nicht beliebig stauen. */
+export const MAX_PENDING_DIRECTIONS = 2;
+
 export function movePoint(point: Point, direction: Direction): Point {
   const delta = DELTAS[direction];
   return { x: point.x + delta.x, y: point.y + delta.y };
@@ -110,10 +120,56 @@ export function createGame(
     height,
     snake,
     direction: "right",
+    pendingDirections: [],
     status: "ready",
     score: 0,
     food,
   };
+}
+
+/** Liefert die zuletzt geplante Richtung, sonst die aktuell ausgeführte. */
+function lastPlannedDirection(state: GameState): Direction {
+  return (
+    state.pendingDirections[state.pendingDirections.length - 1] ??
+    state.direction
+  );
+}
+
+/**
+ * Plant einen Richtungswechsel für den nächsten Tick. Reine Funktion: der
+ * übergebene Zustand und seine Queue werden nicht verändert.
+ */
+export function turn(state: GameState, direction: Direction): GameState {
+  if (state.status !== "playing") {
+    return state;
+  }
+
+  const lastPlanned = lastPlannedDirection(state);
+  if (direction === lastPlanned) {
+    return state;
+  }
+  if (direction === OPPOSITE[lastPlanned]) {
+    return state;
+  }
+  if (state.pendingDirections.length >= MAX_PENDING_DIRECTIONS) {
+    return state;
+  }
+
+  return {
+    ...state,
+    pendingDirections: [...state.pendingDirections, direction],
+  };
+}
+
+/** Wechselt zwischen laufend und pausiert; andere Status bleiben unverändert. */
+export function togglePause(state: GameState): GameState {
+  if (state.status === "playing") {
+    return { ...state, status: "paused" };
+  }
+  if (state.status === "paused") {
+    return { ...state, status: "playing" };
+  }
+  return state;
 }
 
 /**
@@ -125,12 +181,21 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
     return state;
   }
 
+  const [nextDirection, ...rest] = state.pendingDirections;
+  const direction = nextDirection ?? state.direction;
+  const pendingDirections = nextDirection ? rest : state.pendingDirections;
+
   const head = state.snake[0];
   if (!head) {
-    return { ...state, status: "gameover" };
+    return {
+      ...state,
+      direction,
+      pendingDirections,
+      status: "gameover",
+    };
   }
 
-  const nextHead = movePoint(head, state.direction);
+  const nextHead = movePoint(head, direction);
   const eats =
     state.food !== null &&
     nextHead.x === state.food.x &&
@@ -142,7 +207,12 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
     hitsWall(nextHead, state.width, state.height) ||
     hitsSnake(nextHead, body)
   ) {
-    return { ...state, status: "gameover" };
+    return {
+      ...state,
+      direction,
+      pendingDirections,
+      status: "gameover",
+    };
   }
 
   const snake = eats
@@ -150,13 +220,15 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
     : [nextHead, ...state.snake.slice(0, -1)];
 
   if (!eats) {
-    return { ...state, snake };
+    return { ...state, direction, pendingDirections, snake };
   }
 
   const score = state.score + 1;
   const food = spawnFood(snake, state.width, state.height, rng);
   return {
     ...state,
+    direction,
+    pendingDirections,
     snake,
     score,
     food,

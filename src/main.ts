@@ -1,8 +1,9 @@
 import "./style.css";
-import { createGame } from "./game/state";
+import { createGame, togglePause, turn } from "./game/state";
+import { bindKeyboard } from "./input/keyboard";
 import { DEFAULT_CELL_SIZE, draw } from "./render/canvas";
 
-const state = createGame(20, 20);
+let state = createGame(20, 20);
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 
 if (!canvas) {
@@ -16,5 +17,14 @@ const ctx = canvas.getContext("2d");
 if (!ctx) {
   throw new Error("2D-Kontext ist nicht verfügbar.");
 }
+
+bindKeyboard(window, (action) => {
+  if (action.type === "turn") {
+    state = turn(state, action.direction);
+  } else {
+    state = togglePause(state);
+  }
+  draw(ctx, state);
+});
 
 draw(ctx, state);

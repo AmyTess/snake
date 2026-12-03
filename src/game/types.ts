@@ -5,7 +5,12 @@ export interface Point {
   y: number;
 }
 
-export type GameStatus = "ready" | "playing" | "won" | "gameover";
+export type GameStatus =
+  | "ready"
+  | "playing"
+  | "paused"
+  | "won"
+  | "gameover";
 
 /** Liefert eine Zahl in [0, 1). Wird injiziert, damit Tests reproduzierbar sind. */
 export type Rng = () => number;
@@ -16,6 +21,8 @@ export interface GameState {
   /** Kopf zuerst, Schwanz zuletzt. */
   snake: Point[];
   direction: Direction;
+  /** Geplante Richtungswechsel, ältester zuerst. Maximal zwei. */
+  pendingDirections: Direction[];
   status: GameStatus;
   score: number;
   /** `null`, wenn kein Futter mehr auf dem Feld ist. */

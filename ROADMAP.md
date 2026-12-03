@@ -22,22 +22,11 @@ Alles rein und getestet, noch ohne Eingabe, Futter und Loop.
 `spawnFood` mit injiziertem RNG, `food` im State, Wachstum ohne
 Schwanz-Entfernung, Score und Sieg bei vollem Board. Alles getestet.
 
-## P3 – Eingabe und Richtungsregeln
+## P3 – Eingabe und Richtungsregeln ✅
 
-**Ziel:** Pfeiltasten/WASD steuern die Schlange.
-
-**Abnahmekriterien**
-- `turn(state, direction)` lehnt die exakte Gegenrichtung ab.
-- Mehrere Eingaben pro Tick gehen nicht verloren: kleine Queue (max. 2).
-- Entscheidend ist die zuletzt **ausgeführte** Richtung, nicht die zuletzt
-  gedrückte Taste.
-- Tastatur-Handler liegt außerhalb von `src/game/`; Logik bleibt DOM-frei.
-- Tests: Gegenrichtung ignoriert, zwei schnelle Eingaben (up, dann left)
-  werden beide ausgeführt, Pause-Taste toggelt den Status.
-
-**Start-Prompt**
-> Lies AGENTS.md und ROADMAP.md. Setze P3 um. Erkläre zuerst, wie die
-> Input-Queue die 180°-Regel korrekt hält, dann implementiere mit Tests.
+Pfeiltasten/WASD über `src/input/keyboard.ts`, `turn` mit 180°-Sperre und
+kleiner Queue (max. 2) pro Tick, `togglePause` für den Pausenstatus. Die
+Spiellogik bleibt DOM-frei und vollständig getestet.
 
 ## P4 – Spielschleife und Zustände
 
