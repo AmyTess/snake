@@ -49,7 +49,14 @@ export function spawnFood(
     return null;
   }
 
-  const index = Math.min(Math.floor(rng() * free.length), free.length - 1);
+  const roll = rng();
+  if (!Number.isFinite(roll) || roll < 0 || roll >= 1) {
+    throw new RangeError(
+      `RNG muss eine endliche Zahl in [0, 1) liefern, erhalten: ${String(roll)}`,
+    );
+  }
+
+  const index = Math.floor(roll * free.length);
   return free[index] ?? null;
 }
 
@@ -59,7 +66,31 @@ export function createGame(
   initialLength: number = 3,
   rng: Rng = Math.random,
 ): GameState {
-  const startX = Math.floor(width / 2);
+  if (!Number.isInteger(width) || width < 1) {
+    throw new RangeError(
+      `width muss eine positive Ganzzahl sein, erhalten: ${String(width)}`,
+    );
+  }
+  if (!Number.isInteger(height) || height < 1) {
+    throw new RangeError(
+      `height muss eine positive Ganzzahl sein, erhalten: ${String(height)}`,
+    );
+  }
+  if (!Number.isInteger(initialLength) || initialLength < 1) {
+    throw new RangeError(
+      `initialLength muss eine positive Ganzzahl sein, erhalten: ${String(initialLength)}`,
+    );
+  }
+  if (width < initialLength + 1) {
+    throw new RangeError(
+      `width (${width}) muss mindestens initialLength + 1 (${initialLength + 1}) sein, damit die Schlange Platz nach rechts hat.`,
+    );
+  }
+
+  const startX = Math.min(
+    Math.max(Math.floor(width / 2), initialLength - 1),
+    width - 2,
+  );
   const startY = Math.floor(height / 2);
 
   const snake: Point[] = [];
@@ -68,13 +99,18 @@ export function createGame(
   }
 
   const food = spawnFood(snake, width, height, rng);
+  if (food === null) {
+    throw new Error(
+      "Kein freies Feld für Futter gefunden, obwohl das Board nicht voll ist.",
+    );
+  }
 
   return {
     width,
     height,
     snake,
     direction: "right",
-    status: food === null ? "won" : "ready",
+    status: "ready",
     score: 0,
     food,
   };
@@ -118,11 +154,6 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
   }
 
   const score = state.score + 1;
-
-  if (snake.length === state.width * state.height) {
-    return { ...state, snake, score, food: null, status: "won" };
-  }
-
   const food = spawnFood(snake, state.width, state.height, rng);
   return {
     ...state,

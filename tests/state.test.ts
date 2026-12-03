@@ -38,7 +38,7 @@ describe("createGame", () => {
   });
 
   it("platziert Futter nie auf der Schlange", () => {
-    const state = createGame(20, 20);
+    const state = createGame(20, 20, 3, firstFree);
 
     expect(state.food).not.toBeNull();
     if (state.food) {
@@ -48,6 +48,58 @@ describe("createGame", () => {
 
   it("respektiert eine abweichende Startlänge", () => {
     expect(createGame(20, 20, 5, firstFree).snake).toHaveLength(5);
+  });
+
+  it("wirft RangeError, wenn width kleiner als initialLength + 1 ist", () => {
+    expect(() => createGame(3, 3, 3, firstFree)).toThrow(RangeError);
+    expect(() => createGame(3, 3, 3, firstFree)).toThrow(
+      /initialLength \+ 1/,
+    );
+  });
+
+  it("wirft RangeError bei initialLength < 1", () => {
+    expect(() => createGame(20, 20, 0, firstFree)).toThrow(RangeError);
+  });
+
+  it("wirft RangeError bei nicht-ganzzahligen Maßen", () => {
+    expect(() => createGame(20.5, 20, 3, firstFree)).toThrow(RangeError);
+    expect(() => createGame(20, 20.5, 3, firstFree)).toThrow(RangeError);
+    expect(() => createGame(20, 20, 2.5, firstFree)).toThrow(RangeError);
+  });
+
+  it("wirft RangeError bei width oder height < 1", () => {
+    expect(() => createGame(0, 20, 1, firstFree)).toThrow(RangeError);
+    expect(() => createGame(20, 0, 1, firstFree)).toThrow(RangeError);
+    expect(() => createGame(-1, 20, 1, firstFree)).toThrow(RangeError);
+  });
+
+  it("platziert alle Segmente im Board und lässt Platz nach rechts", () => {
+    const state = createGame(4, 4, 3, firstFree);
+
+    for (const segment of state.snake) {
+      expect(segment.x).toBeGreaterThanOrEqual(0);
+      expect(segment.x).toBeLessThan(state.width);
+      expect(segment.y).toBeGreaterThanOrEqual(0);
+      expect(segment.y).toBeLessThan(state.height);
+    }
+
+    const head = state.snake[0];
+    expect(head).toBeDefined();
+    if (head) {
+      expect(head.x).toBeLessThan(state.width - 1);
+    }
+  });
+
+  it("startet auf kleinen Boards nicht direkt in die Wand", () => {
+    const state = createGame(2, 2, 1, firstFree);
+
+    expect(step({ ...state, status: "playing" }, firstFree).status).toBe(
+      "playing",
+    );
+  });
+
+  it("wirft RangeError für den alten Repro mit zu kurzem Board", () => {
+    expect(() => createGame(2, 2, 3, () => 0.9)).toThrow(RangeError);
   });
 });
 
@@ -80,6 +132,23 @@ describe("spawnFood", () => {
 
     expect(spawnFood(snake, 2, 2, firstFree)).toBeNull();
   });
+
+  it("wirft RangeError bei RNG außerhalb [0, 1)", () => {
+    const snake = [{ x: 0, y: 0 }];
+
+    for (const value of [-0.1, 1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => spawnFood(snake, 3, 2, () => value)).toThrow(RangeError);
+    }
+  });
+
+  it("akzeptiert RNG-Werte knapp unter 1", () => {
+    const snake = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ];
+
+    expect(spawnFood(snake, 3, 2, () => 0.999)).toEqual({ x: 2, y: 1 });
+  });
 });
 
 describe("movePoint", () => {
@@ -111,7 +180,7 @@ describe("Kollisionen", () => {
   });
 });
 
-describe("step ohne Futter", () => {
+describe("step ohne Fressen", () => {
   it("bewegt die Schlange und behält die Länge", () => {
     const next = step(playing());
 

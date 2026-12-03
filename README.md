@@ -34,7 +34,7 @@ npm.cmd run preview     # Build lokal ansehen
 
 | Pfad                   | Zweck                                                |
 | ---------------------- | ---------------------------------------------------- |
-| `src/game/types.ts`    | `Point`, `Direction`, `GameState`, `GameStatus`      |
+| `src/game/types.ts`    | `Point`, `Direction`, `GameState`, `GameStatus`, `Rng` |
 | `src/game/state.ts`    | reine Spiellogik: `createGame`, `step`, Kollisionen  |
 | `src/render/canvas.ts` | zeichnet einen `GameState`                            |
 | `src/main.ts`          | Verdrahtung von Canvas und State                      |
@@ -44,5 +44,5 @@ npm.cmd run preview     # Build lokal ansehen
 ## Lernen
 
 - `AGENTS.md` – Regeln, Architektur und Befehle für Agenten
-- `ROADMAP.md` – Pakete P2–P7 mit Abnahmekriterien und Start-Prompts
+- `ROADMAP.md` – Pakete P3–P7 mit Abnahmekriterien und Start-Prompts
 - Ein Paket pro Session; nach jedem Paket `typecheck`, `test`, `build`
