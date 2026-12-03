@@ -15,8 +15,9 @@ Dann die angezeigte URL öffnen (standardmäßig <http://localhost:5173>).
 > Windows/PowerShell: `npm.ps1` ist oft durch die Execution Policy blockiert.
 > Deshalb `npm.cmd`. In cmd oder bash genügt `npm`.
 
-Aktueller Stand: P0 + P1. Das Spielfeld und die Startschlange werden gezeichnet;
-Eingabe, Futter und Spielschleife folgen in P2–P5 (siehe `ROADMAP.md`).
+Aktueller Stand: P0–P2. Spielfeld und Startschlange werden gezeichnet, die
+Futter- und Wachstumslogik steht. Darstellung von Futter, Eingabe und
+Spielschleife folgen in P3–P5 (siehe `ROADMAP.md`).
 
 ## Scripts
 

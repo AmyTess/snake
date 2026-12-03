@@ -5,7 +5,10 @@ export interface Point {
   y: number;
 }
 
-export type GameStatus = "ready" | "playing" | "gameover";
+export type GameStatus = "ready" | "playing" | "won" | "gameover";
+
+/** Liefert eine Zahl in [0, 1). Wird injiziert, damit Tests reproduzierbar sind. */
+export type Rng = () => number;
 
 export interface GameState {
   width: number;
@@ -15,4 +18,6 @@ export interface GameState {
   direction: Direction;
   status: GameStatus;
   score: number;
+  /** `null`, wenn kein Futter mehr auf dem Feld ist. */
+  food: Point | null;
 }

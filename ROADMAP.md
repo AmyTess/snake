@@ -13,24 +13,10 @@ Fertig: Dev-Server startet, Tests und Build laufen.
 `createGame`, `step`, Wand- und Selbstkollision, Schwanzzellen-Regel.
 Alles rein und getestet, noch ohne Eingabe, Futter und Loop.
 
-## P2 – Futter, Wachstum, Punkte
+## P2 – Futter, Wachstum, Punkte ✅
 
-**Ziel:** Futter erscheint auf einer freien Zelle; Fressen verlängert die
-Schlange und erhöht den Score.
-
-**Abnahmekriterien**
-- `GameState` bekommt `food: Point | null`.
-- Futter landet nie auf der Schlange; ein injizierter RNG macht es
-  deterministisch testbar.
-- Beim Fressen wächst die Schlange um eins (Schwanz bleibt in diesem Tick
-  stehen) und `score` steigt um 1.
-- Neues Futter erscheint sofort; ist das Board voll, endet das Spiel als Sieg
-  (`status: "won"` oder gleichwertig, in `types.ts` dokumentiert).
-- Tests: Fressen, kein Futter auf Schlange, volles Board.
-
-**Start-Prompt**
-> Lies AGENTS.md und ROADMAP.md. Setze P2 um. Zeige zuerst Plan und betroffene
-> Dateien, dann die Änderung mit Tests.
+`spawnFood` mit injiziertem RNG, `food` im State, Wachstum ohne
+Schwanz-Entfernung, Score und Sieg bei vollem Board. Alles getestet.
 
 ## P3 – Eingabe und Richtungsregeln
 

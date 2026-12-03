@@ -1,4 +1,4 @@
-import type { Direction, GameState, Point } from "./types";
+import type { Direction, GameState, Point, Rng } from "./types";
 
 const DELTAS: Record<Direction, Point> = {
   up: { x: 0, y: -1 },
@@ -6,29 +6,6 @@ const DELTAS: Record<Direction, Point> = {
   left: { x: -1, y: 0 },
   right: { x: 1, y: 0 },
 };
-
-export function createGame(
-  width: number,
-  height: number,
-  initialLength: number = 3,
-): GameState {
-  const startX = Math.floor(width / 2);
-  const startY = Math.floor(height / 2);
-
-  const snake: Point[] = [];
-  for (let index = 0; index < initialLength; index += 1) {
-    snake.push({ x: startX - index, y: startY });
-  }
-
-  return {
-    width,
-    height,
-    snake,
-    direction: "right",
-    status: "ready",
-    score: 0,
-  };
-}
 
 export function movePoint(point: Point, direction: Direction): Point {
   const delta = DELTAS[direction];
@@ -46,10 +23,68 @@ export function hitsSnake(point: Point, segments: readonly Point[]): boolean {
 }
 
 /**
+ * Wählt zufällig eine freie Zelle. Liefert `null`, wenn das Board voll ist.
+ * Die Reihenfolge der freien Zellen ist zeilenweise und damit deterministisch.
+ */
+export function spawnFood(
+  snake: readonly Point[],
+  width: number,
+  height: number,
+  rng: Rng = Math.random,
+): Point | null {
+  const occupied = new Set(
+    snake.map((segment) => `${segment.x},${segment.y}`),
+  );
+  const free: Point[] = [];
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (!occupied.has(`${x},${y}`)) {
+        free.push({ x, y });
+      }
+    }
+  }
+
+  if (free.length === 0) {
+    return null;
+  }
+
+  const index = Math.min(Math.floor(rng() * free.length), free.length - 1);
+  return free[index] ?? null;
+}
+
+export function createGame(
+  width: number,
+  height: number,
+  initialLength: number = 3,
+  rng: Rng = Math.random,
+): GameState {
+  const startX = Math.floor(width / 2);
+  const startY = Math.floor(height / 2);
+
+  const snake: Point[] = [];
+  for (let index = 0; index < initialLength; index += 1) {
+    snake.push({ x: startX - index, y: startY });
+  }
+
+  const food = spawnFood(snake, width, height, rng);
+
+  return {
+    width,
+    height,
+    snake,
+    direction: "right",
+    status: food === null ? "won" : "ready",
+    score: 0,
+    food,
+  };
+}
+
+/**
  * Führt genau einen Tick aus. Reine Funktion: der übergebene Zustand wird
  * nicht verändert. Ohne laufendes Spiel passiert nichts.
  */
-export function step(state: GameState): GameState {
+export function step(state: GameState, rng: Rng = Math.random): GameState {
   if (state.status !== "playing") {
     return state;
   }
@@ -60,10 +95,13 @@ export function step(state: GameState): GameState {
   }
 
   const nextHead = movePoint(head, state.direction);
+  const eats =
+    state.food !== null &&
+    nextHead.x === state.food.x &&
+    nextHead.y === state.food.y;
 
-  // Die alte Schwanzzelle wird in diesem Tick frei – Kollision deshalb ohne
-  // das letzte Segment prüfen. (Beim Wachstum ändert sich das in P2.)
-  const body = state.snake.slice(0, -1);
+  // Beim Wachstum bleibt der Schwanz stehen und ist damit nicht frei.
+  const body = eats ? state.snake : state.snake.slice(0, -1);
   if (
     hitsWall(nextHead, state.width, state.height) ||
     hitsSnake(nextHead, body)
@@ -71,6 +109,26 @@ export function step(state: GameState): GameState {
     return { ...state, status: "gameover" };
   }
 
-  const snake = [nextHead, ...state.snake.slice(0, -1)];
-  return { ...state, snake };
+  const snake = eats
+    ? [nextHead, ...state.snake]
+    : [nextHead, ...state.snake.slice(0, -1)];
+
+  if (!eats) {
+    return { ...state, snake };
+  }
+
+  const score = state.score + 1;
+
+  if (snake.length === state.width * state.height) {
+    return { ...state, snake, score, food: null, status: "won" };
+  }
+
+  const food = spawnFood(snake, state.width, state.height, rng);
+  return {
+    ...state,
+    snake,
+    score,
+    food,
+    status: food === null ? "won" : "playing",
+  };
 }

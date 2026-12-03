@@ -4,13 +4,17 @@ import {
   hitsSnake,
   hitsWall,
   movePoint,
+  spawnFood,
   step,
 } from "../src/game/state";
 import type { GameState } from "../src/game/types";
 
+/** Deterministischer RNG: wählt immer die erste freie Zelle. */
+const firstFree = () => 0;
+
 function playing(overrides: Partial<GameState> = {}): GameState {
   return {
-    ...createGame(20, 20),
+    ...createGame(20, 20, 3, firstFree),
     status: "playing",
     ...overrides,
   };
@@ -18,7 +22,7 @@ function playing(overrides: Partial<GameState> = {}): GameState {
 
 describe("createGame", () => {
   it("legt eine Schlange der Startlänge in der Mitte an", () => {
-    const state = createGame(20, 20);
+    const state = createGame(20, 20, 3, firstFree);
 
     expect(state.width).toBe(20);
     expect(state.height).toBe(20);
@@ -30,10 +34,51 @@ describe("createGame", () => {
     expect(state.direction).toBe("right");
     expect(state.status).toBe("ready");
     expect(state.score).toBe(0);
+    expect(state.food).toEqual({ x: 0, y: 0 });
+  });
+
+  it("platziert Futter nie auf der Schlange", () => {
+    const state = createGame(20, 20);
+
+    expect(state.food).not.toBeNull();
+    if (state.food) {
+      expect(hitsSnake(state.food, state.snake)).toBe(false);
+    }
   });
 
   it("respektiert eine abweichende Startlänge", () => {
-    expect(createGame(20, 20, 5).snake).toHaveLength(5);
+    expect(createGame(20, 20, 5, firstFree).snake).toHaveLength(5);
+  });
+});
+
+describe("spawnFood", () => {
+  it("wählt bei RNG 0 die erste freie Zelle", () => {
+    const snake = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ];
+
+    expect(spawnFood(snake, 3, 2, firstFree)).toEqual({ x: 2, y: 0 });
+  });
+
+  it("wählt bei RNG nahe 1 die letzte freie Zelle", () => {
+    const snake = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ];
+
+    expect(spawnFood(snake, 3, 2, () => 0.999)).toEqual({ x: 2, y: 1 });
+  });
+
+  it("liefert null, wenn das Board voll ist", () => {
+    const snake = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+      { x: 1, y: 1 },
+    ];
+
+    expect(spawnFood(snake, 2, 2, firstFree)).toBeNull();
   });
 });
 
@@ -66,7 +111,7 @@ describe("Kollisionen", () => {
   });
 });
 
-describe("step", () => {
+describe("step ohne Futter", () => {
   it("bewegt die Schlange und behält die Länge", () => {
     const next = step(playing());
 
@@ -76,6 +121,7 @@ describe("step", () => {
       { x: 9, y: 10 },
     ]);
     expect(next.status).toBe("playing");
+    expect(next.score).toBe(0);
   });
 
   it("verändert den Ausgangszustand nicht", () => {
@@ -86,7 +132,7 @@ describe("step", () => {
   });
 
   it("tut nichts, solange das Spiel nicht läuft", () => {
-    const ready = createGame(20, 20);
+    const ready = createGame(20, 20, 3, firstFree);
     expect(step(ready)).toBe(ready);
 
     const over = playing({ status: "gameover" });
@@ -95,6 +141,7 @@ describe("step", () => {
 
   it("beendet das Spiel an der Wand", () => {
     const state = playing({
+      score: 7,
       snake: [
         { x: 19, y: 10 },
         { x: 18, y: 10 },
@@ -106,6 +153,8 @@ describe("step", () => {
 
     expect(next.status).toBe("gameover");
     expect(next.snake).toEqual(state.snake);
+    expect(next.score).toBe(7);
+    expect(next.food).toEqual(state.food);
   });
 
   it("beendet das Spiel bei Kollision mit dem Körper", () => {
@@ -136,5 +185,70 @@ describe("step", () => {
 
     expect(next.status).toBe("playing");
     expect(next.snake[0]).toEqual({ x: 6, y: 5 });
+  });
+});
+
+describe("step mit Futter", () => {
+  function eating(): GameState {
+    return playing({
+      snake: [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 },
+      ],
+      food: { x: 11, y: 10 },
+    });
+  }
+
+  it("verlängert die Schlange, ohne den Schwanz zu entfernen", () => {
+    const next = step(eating(), firstFree);
+
+    expect(next.snake).toEqual([
+      { x: 11, y: 10 },
+      { x: 10, y: 10 },
+      { x: 9, y: 10 },
+      { x: 8, y: 10 },
+    ]);
+  });
+
+  it("erhöht den Score und spawnt neues Futter", () => {
+    const next = step(eating(), firstFree);
+
+    expect(next.score).toBe(1);
+    expect(next.status).toBe("playing");
+    expect(next.food).toEqual({ x: 0, y: 0 });
+  });
+
+  it("platziert neues Futter nie auf der Schlange", () => {
+    for (const value of [0, 0.25, 0.5, 0.75, 0.99]) {
+      const next = step(eating(), () => value);
+
+      expect(next.food).not.toBeNull();
+      if (next.food) {
+        expect(hitsSnake(next.food, next.snake)).toBe(false);
+      }
+    }
+  });
+
+  it("gewinnt, wenn die Schlange das ganze Board füllt", () => {
+    const state: GameState = {
+      width: 2,
+      height: 1,
+      snake: [{ x: 1, y: 0 }],
+      direction: "left",
+      status: "playing",
+      score: 0,
+      food: { x: 0, y: 0 },
+    };
+
+    const next = step(state, firstFree);
+
+    expect(next.status).toBe("won");
+    expect(next.food).toBeNull();
+    expect(next.score).toBe(1);
+    expect(next.snake).toEqual([
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ]);
   });
 });

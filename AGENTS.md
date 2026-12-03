@@ -69,4 +69,5 @@ dem DOM. Spiellogik muss ohne Browser laufen und testbar bleiben.
 4. `typecheck`, `test`, `build` ausführen und Ergebnis zeigen.
 5. Diff selbst prüfen, dann committen.
 
-Aktueller Stand: P0 (Gerüst) und P1 (Kernmodell) sind umgesetzt.
+Aktueller Stand: P0 (Gerüst), P1 (Kernmodell) und P2 (Futter/Wachstum) sind
+umgesetzt.
