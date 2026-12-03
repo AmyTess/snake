@@ -53,18 +53,47 @@ dem DOM. Spiellogik muss ohne Browser laufen und testbar bleiben.
 - Tests beschreiben Verhalten mit konkreten Zuständen, keine Snapshots.
 - Neue Tests in `tests/` ergänzen, passend zum Modul.
 
+## Lesbarkeit & Anfängerfreundlichkeit
+
+Dieses Projekt ist ein Lernprojekt. Der Code wird von Menschen gelesen, die
+TypeScript noch lernen – Lesbarkeit geht vor Cleverness und Kürze.
+
+- **Keine vorauseilenden Abstraktionen (YAGNI):** keine Interfaces, Factories,
+  Konfigurationsobjekte oder generischen Typen für hypothetische Fälle. Erst
+  abstrahieren, wenn ein zweiter konkreter Bedarf existiert.
+- **Kleine, ehrliche Funktionen:** eine Aufgabe pro Funktion, früh zurückgeben,
+  tiefe Verschachtelung vermeiden. Richtwert: 20–30 Zeilen.
+- **Sprechende Namen:** `nextHead`, `freeCells`, `eats` statt `p`, `arr`, `tmp`.
+  Etablierte Kürzel wie `rng` sind in Ordnung, wenn sie einmal erklärt sind.
+- **Keine cleveren Tricks:** keine Bit-Tricks, keine dichten Einzeiler, keine
+  impliziten Seiteneffekte. Lieber drei klare Zeilen als eine schwer lesbare.
+- **Explizite Typen an den Rändern:** öffentliche Funktionen haben klare
+  Parameter- und Rückgabetypen. Keine `any`, keine unnötigen `as`-Casts.
+- **Kommentare erklären das Warum**, nicht das Was. Der Code soll sich selbst
+  erklären; Kommentare begründen Entscheidungen oder warnen vor Fallen.
+- **Keine toten Zweige und keine Optionen ohne Aufrufer.** Ungenutzte Parameter,
+  Flags und defensive Checks, die nie greifen können, weglassen oder begründen.
+- **Tests sind Dokumentation:** ein Verhalten pro Test, konkrete Werte,
+  beschreibende Namen – verständlich, ohne den Produktivcode zu lesen.
+
+Bei Reviews ist Lesbarkeit ein eigenes Kriterium, nicht nur Korrektheit:
+„Würde eine Anfängerin diese Funktion ohne Erklärung verstehen?“
+
 ## Guardrails
 
 - Keine neuen Laufzeit-Abhängigkeiten ohne ausdrückliche Freigabe.
 - Tests nicht löschen oder abschwächen, nur um grün zu werden.
 - Keine Spielregeln ins Rendering oder in Event-Handler verschieben.
 - Öffentliche Funktionssignaturen nur mit angepassten Tests ändern.
+- Lesbarkeit nicht zugunsten von Kürze oder Cleverness opfern.
+- Keine Abstraktion ohne konkreten zweiten Anwendungsfall.
 - Keine Secrets, keine Netzwerkaufrufe, keine Telemetrie.
 
 ## Arbeitsweise für Agenten
 
 1. Ein Paket aus `ROADMAP.md` wählen.
-2. Kurz Plan + betroffene Dateien nennen.
+2. Kurz Plan + betroffene Dateien nennen; bei mehreren Lösungen die einfachere
+   wählen.
 3. Kleine Änderung umsetzen, Tests zuerst/parallel ergänzen.
 4. `typecheck`, `test`, `build` ausführen und Ergebnis zeigen.
 5. Diff selbst prüfen, dann committen.

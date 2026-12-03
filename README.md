@@ -1,7 +1,9 @@
 # Snake
 
 Snake im Browser – und ein Lernprojekt für Agentic Coding. Die Spiellogik ist
-DOM-frei, vollständig getestet und in kleine Pakete zerlegt.
+DOM-frei, vollständig getestet und in kleine Pakete zerlegt. Der Code ist
+bewusst anfängerfreundlich: einfache Struktur, sprechende Namen, keine
+spekulativen Abstraktionen.
 
 ## Schnellstart
 
@@ -43,6 +45,7 @@ npm.cmd run preview     # Build lokal ansehen
 
 ## Lernen
 
-- `AGENTS.md` – Regeln, Architektur und Befehle für Agenten
+- `AGENTS.md` – Regeln, Architektur, Lesbarkeitsleitfaden und Befehle
 - `ROADMAP.md` – Pakete P3–P7 mit Abnahmekriterien und Start-Prompts
 - Ein Paket pro Session; nach jedem Paket `typecheck`, `test`, `build`
+- Lesbarkeit vor Cleverness: der Code soll ohne Vorwissen verständlich sein

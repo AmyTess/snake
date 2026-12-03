@@ -3,6 +3,10 @@
 Ein Paket pro Session. Reihenfolge so, dass jeder Schritt auf dem vorherigen
 aufbaut. Nach P5 ist das Spiel vollständig spielbar.
 
+Für alle Pakete gilt: anfängerfreundlicher, gut lesbarer Code ohne
+vorauseilende Abstraktionen. Details stehen in `AGENTS.md` unter
+„Lesbarkeit & Anfängerfreundlichkeit“.
+
 ## P0 – Gerüst ✅
 
 Vite + TypeScript + Vitest, Canvas-Seite, AGENTS.md, Scripts.
