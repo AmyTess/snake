@@ -30,10 +30,10 @@ describe("actionForKey", () => {
     expect(actionForKey("D")).toEqual({ type: "turn", direction: "right" });
   });
 
-  it("liefert für Leertaste und P togglePause", () => {
-    expect(actionForKey(" ")).toEqual({ type: "togglePause" });
-    expect(actionForKey("p")).toEqual({ type: "togglePause" });
-    expect(actionForKey("P")).toEqual({ type: "togglePause" });
+  it("liefert für Leertaste und P startPauseRestart", () => {
+    expect(actionForKey(" ")).toEqual({ type: "startPauseRestart" });
+    expect(actionForKey("p")).toEqual({ type: "startPauseRestart" });
+    expect(actionForKey("P")).toEqual({ type: "startPauseRestart" });
   });
 
   it("liefert für unbekannte Tasten null", () => {

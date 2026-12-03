@@ -25,24 +25,15 @@ Schwanz-Entfernung, Score und Sieg bei vollem Board. Alles getestet.
 ## P3 – Eingabe und Richtungsregeln ✅
 
 Pfeiltasten/WASD über `src/input/keyboard.ts`, `turn` mit 180°-Sperre und
-kleiner Queue (max. 2) pro Tick, `togglePause` für den Pausenstatus. Die
-Spiellogik bleibt DOM-frei und vollständig getestet.
+kleiner Queue (max. 2) pro Tick sowie Statusübergänge für Start, Pause und
+Neustart. Die Spiellogik bleibt DOM-frei und vollständig getestet.
 
-## P4 – Spielschleife und Zustände
+## P4 – Spielschleife und Zustände ✅
 
-**Ziel:** Spiel starten, pausieren, verlieren, neu starten.
-
-**Abnahmekriterien**
-- Fester Tick (z. B. 120 ms) über `requestAnimationFrame` + Akkumulator, nicht
-  ein Schritt pro Frame.
-- Statusübergänge: `ready → playing → paused → playing`, `→ gameover → ready`.
-- Geschwindigkeit steigt mit dem Score (Intervall sinkt, Untergrenze beachten).
-- Neustart setzt Score, Schlange und Futter zurück.
-- Logik der Übergänge ist testbar; der rAF-Loop bleibt dünn.
-
-**Start-Prompt**
-> Lies AGENTS.md und ROADMAP.md. Setze P4 um. Trenne Zustandsübergänge
-> (testbar) vom rAF-Loop (dünn) und zeige beide Teile getrennt.
+Fester Tick über `requestAnimationFrame` + Akkumulator in `src/main.ts`,
+`startPauseOrRestart` für Start/Pause/Neustart und `tickIntervalMs` für die
+Geschwindigkeit samt Untergrenze. Die Übergänge sind rein und getestet, der
+rAF-Loop bleibt dünn.
 
 ## P5 – Rendering und HUD
 

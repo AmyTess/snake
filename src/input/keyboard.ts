@@ -2,7 +2,7 @@ import type { Direction } from "../game/types";
 
 export type InputAction =
   | { type: "turn"; direction: Direction }
-  | { type: "togglePause" };
+  | { type: "startPauseRestart" };
 
 /** Übersetzt eine Taste in eine Aktion. Unbekannte Tasten liefern `null`. */
 export function actionForKey(key: string): InputAction | null {
@@ -26,7 +26,7 @@ export function actionForKey(key: string): InputAction | null {
     case " ":
     case "p":
     case "P":
-      return { type: "togglePause" };
+      return { type: "startPauseRestart" };
     default:
       return null;
   }

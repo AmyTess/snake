@@ -17,6 +17,9 @@ const OPPOSITE: Record<Direction, Direction> = {
 /** Obergrenze für geplante Richtungswechsel, damit Eingaben nicht beliebig stauen. */
 export const MAX_PENDING_DIRECTIONS = 2;
 
+/** Startlänge einer neuen Runde. */
+export const DEFAULT_INITIAL_LENGTH = 3;
+
 export function movePoint(point: Point, direction: Direction): Point {
   const delta = DELTAS[direction];
   return { x: point.x + delta.x, y: point.y + delta.y };
@@ -73,7 +76,7 @@ export function spawnFood(
 export function createGame(
   width: number,
   height: number,
-  initialLength: number = 3,
+  initialLength: number = DEFAULT_INITIAL_LENGTH,
   rng: Rng = Math.random,
 ): GameState {
   if (!Number.isInteger(width) || width < 1) {
@@ -161,15 +164,28 @@ export function turn(state: GameState, direction: Direction): GameState {
   };
 }
 
-/** Wechselt zwischen laufend und pausiert; andere Status bleiben unverändert. */
-export function togglePause(state: GameState): GameState {
-  if (state.status === "playing") {
-    return { ...state, status: "paused" };
+/**
+ * Startet, pausiert oder startet neu – je nach aktuellem Status. Nach einer
+ * verlorenen oder gewonnenen Runde beginnt ein frisches Spiel.
+ */
+export function startPauseOrRestart(
+  state: GameState,
+  rng: Rng = Math.random,
+): GameState {
+  switch (state.status) {
+    case "ready":
+      return { ...state, status: "playing" };
+    case "playing":
+      return { ...state, status: "paused" };
+    case "paused":
+      return { ...state, status: "playing" };
+    case "gameover":
+    case "won": {
+      // Sehr schmale, aber gültige Boards erlauben keine Startlänge von 3.
+      const initialLength = Math.min(DEFAULT_INITIAL_LENGTH, state.width - 1);
+      return createGame(state.width, state.height, initialLength, rng);
+    }
   }
-  if (state.status === "paused") {
-    return { ...state, status: "playing" };
-  }
-  return state;
 }
 
 /**

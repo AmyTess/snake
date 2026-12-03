@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   createGame,
+  DEFAULT_INITIAL_LENGTH,
   hitsSnake,
   hitsWall,
   MAX_PENDING_DIRECTIONS,
   movePoint,
   spawnFood,
+  startPauseOrRestart,
   step,
-  togglePause,
   turn,
 } from "../src/game/state";
 import type { GameState } from "../src/game/types";
@@ -422,29 +423,127 @@ describe("step mit Richtungs-Queue", () => {
   });
 });
 
-describe("togglePause", () => {
-  it("wechselt von playing zu paused und zurück", () => {
-    const paused = togglePause(playing());
+describe("startPauseOrRestart", () => {
+  it("startet ein bereites Spiel, ohne Snake, Futter oder Score zu ändern", () => {
+    const ready = createGame(20, 20, 3, firstFree);
 
-    expect(paused.status).toBe("paused");
-    expect(togglePause(paused).status).toBe("playing");
+    const next = startPauseOrRestart(ready);
+
+    expect(next.status).toBe("playing");
+    expect(next.snake).toEqual(ready.snake);
+    expect(next.food).toEqual(ready.food);
+    expect(next.score).toBe(ready.score);
+    expect(next.pendingDirections).toEqual(ready.pendingDirections);
   });
 
-  it.each(["ready", "won", "gameover"] as const)(
-    "lässt den Status %s unverändert",
-    (status) => {
-      const state = playing({ status });
-
-      expect(togglePause(state)).toBe(state);
-    },
-  );
-
-  it("verändert den Ausgangszustand nicht", () => {
+  it("pausiert ein laufendes Spiel", () => {
     const state = playing();
 
-    const paused = togglePause(state);
+    const next = startPauseOrRestart(state);
+
+    expect(next.status).toBe("paused");
+    expect(next).not.toBe(state);
+  });
+
+  it("verändert beim Pausieren den Ausgangszustand nicht", () => {
+    const state = playing();
+    const snakeBefore = state.snake.map((segment) => ({ ...segment }));
+
+    startPauseOrRestart(state);
 
     expect(state.status).toBe("playing");
-    expect(paused).not.toBe(state);
+    expect(state.score).toBe(0);
+    expect(state.snake).toEqual(snakeBefore);
+    expect(state.food).toEqual({ x: 0, y: 0 });
+    expect(state.pendingDirections).toEqual([]);
+  });
+
+  it("setzt ein pausiertes Spiel samt Queue fort", () => {
+    const paused = playing({
+      status: "paused",
+      pendingDirections: ["up"],
+    });
+
+    const next = startPauseOrRestart(paused);
+
+    expect(next.status).toBe("playing");
+    expect(next.pendingDirections).toEqual(["up"]);
+  });
+
+  it("startet nach gameover eine frische Runde", () => {
+    const over = playing({
+      status: "gameover",
+      score: 7,
+      food: { x: 5, y: 5 },
+    });
+
+    const next = startPauseOrRestart(over, () => 0.999);
+
+    expect(next.status).toBe("ready");
+    expect(next.score).toBe(0);
+    expect(next.snake).toHaveLength(DEFAULT_INITIAL_LENGTH);
+    expect(next.width).toBe(over.width);
+    expect(next.height).toBe(over.height);
+    expect(next.food).toEqual({ x: 19, y: 19 });
+  });
+
+  it("startet nach won eine frische Runde", () => {
+    const won = playing({
+      status: "won",
+      score: 3,
+      food: null,
+    });
+
+    const next = startPauseOrRestart(won, firstFree);
+
+    expect(next.status).toBe("ready");
+    expect(next.score).toBe(0);
+    expect(next.snake).toHaveLength(DEFAULT_INITIAL_LENGTH);
+    expect(next.food).not.toBeNull();
+  });
+
+  it("startet auf einem schmalen Board mit passender Startlänge neu", () => {
+    const state = createGame(3, 3, 2, firstFree);
+
+    const next = startPauseOrRestart({ ...state, status: "gameover" }, firstFree);
+
+    expect(next.status).toBe("ready");
+    expect(next.snake).toHaveLength(2);
+  });
+
+  it("startet auf einem minimalen Board mit Länge 1 neu", () => {
+    const state = createGame(2, 1, 1, firstFree);
+
+    const next = startPauseOrRestart({ ...state, status: "won" }, firstFree);
+
+    expect(next.status).toBe("ready");
+    expect(next.snake).toHaveLength(1);
+  });
+
+  it("verwendet den injizierten RNG beim Neustart", () => {
+    const over = playing({ status: "gameover" });
+
+    const firstFreeNext = startPauseOrRestart(over, firstFree);
+    const lastFreeNext = startPauseOrRestart(over, () => 0.999);
+
+    expect(firstFreeNext.food).toEqual({ x: 0, y: 0 });
+    expect(lastFreeNext.food).toEqual({ x: 19, y: 19 });
+  });
+
+  it("verändert den Ausgangszustand nicht", () => {
+    const over = playing({
+      status: "gameover",
+      score: 4,
+      food: { x: 5, y: 5 },
+    });
+    const snakeBefore = over.snake.map((segment) => ({ ...segment }));
+
+    startPauseOrRestart(over, firstFree);
+
+    expect(over.status).toBe("gameover");
+    expect(over.score).toBe(4);
+    expect(over.food).toEqual({ x: 5, y: 5 });
+    expect(over.snake).toEqual(snakeBefore);
+    expect(over.pendingDirections).toEqual([]);
   });
 });
