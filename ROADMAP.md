@@ -42,19 +42,13 @@ Sieg. `canvasSize` ist die einzige Quelle für die Maße, `fitCanvas` hält das
 Canvas per `devicePixelRatio` scharf. Das Rendering liest nur den State; die
 Tests prüfen das mit einem Fake-Kontext.
 
-## P6 – Highscore und Feinschliff
+## P6 – Highscore und Feinschliff ✅
 
-**Ziel:** Highscore überlebt Reload; Bedienung fühlt sich sauber an.
-
-**Abnahmekriterien**
-- Highscore in `localStorage`, robust gegen kaputte/fehlende Werte.
-- Pfeiltasten scrollen die Seite nicht; Canvas hat Fokus.
-- Highscore zurücksetzen ist möglich.
-- Tests für das Laden/Speichern mit einem Fake-Storage.
-
-**Start-Prompt**
-> Lies AGENTS.md und ROADMAP.md. Setze P6 um. Lagere die localStorage-Logik in
-> ein eigenes Modul mit injizierbarem Storage, damit sie testbar bleibt.
+`src/highscore.ts` kapselt Laden, Speichern und Zurücksetzen über einen
+injizierbaren Storage; kaputte oder fehlende Werte ergeben 0. Die HUD zeigt
+Score und Highscore, die Schaltfläche setzt ihn zurück. `localStorage` wird in
+`src/main.ts` injiziert, das Canvas hat Fokus und die Pfeiltasten scrollen
+nicht. Laden/Speichern sind mit einem Fake-Storage getestet.
 
 ## P7 – Härtung und Doku
 

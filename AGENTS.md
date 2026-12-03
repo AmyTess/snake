@@ -37,6 +37,7 @@ Definition of Done: `typecheck`, `test` und `build` sind grün.
 | `src/game/timing.ts` | Tick-Intervall abhängig vom Score                |
 | `src/input/keyboard.ts` | Tastatur-Mapping und `bindKeyboard` (DOM-seitig) |
 | `src/render/canvas.ts` | zeichnet Board, Futter, Snake, HUD und Overlays (DPR-fähig) |
+| `src/highscore.ts`   | Highscore laden, speichern und zurücksetzen (Storage injiziert) |
 | `src/main.ts`        | Verdrahtung: Canvas, State, rAF-Loop, Rendern     |
 | `tests/`             | Vitest-Tests für Spiellogik und Rendering         |
 | `index.html`         | Seite und Canvas-Element                           |
@@ -101,9 +102,10 @@ Bei Reviews ist Lesbarkeit ein eigenes Kriterium, nicht nur Korrektheit:
 5. Diff selbst prüfen, dann committen.
 
 Aktueller Stand: P0 (Gerüst), P1 (Kernmodell), P2 (Futter/Wachstum),
-P3 (Eingabe/Richtungsregeln), P4 (Spielschleife mit Start/Pause/Neustart) und
-P5 (Rendering mit HUD, Overlays und High-DPI) sind umgesetzt. Der rAF-Loop in
-`src/main.ts` ist dünn; die Zustandsübergänge liegen rein in
+P3 (Eingabe/Richtungsregeln), P4 (Spielschleife mit Start/Pause/Neustart),
+P5 (Rendering mit HUD, Overlays und High-DPI) und P6 (Highscore in
+`src/highscore.ts`, Zurücksetzen und Feinschliff) sind umgesetzt. Der rAF-Loop
+in `src/main.ts` ist dünn; die Zustandsübergänge liegen rein in
 `src/game/state.ts`, das Tick-Intervall in `src/game/timing.ts`. P2 enthält
 zusätzlich die Review-Fixes (Eingabevalidierung in `createGame`, RNG-Vertrag
 in `spawnFood`, Sieg nur bei vollem Board).

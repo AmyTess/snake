@@ -40,6 +40,25 @@ canvas {
   image-rendering: pixelated;
 }
 
+canvas:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 4px;
+}
+
+button {
+  font: inherit;
+  color: #e2e8f0;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #334155;
+}
+
 .hint {
   margin: 0;
   max-width: 36rem;

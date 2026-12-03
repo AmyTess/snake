@@ -60,6 +60,10 @@ export function scoreText(score: number): string {
   return `Punkte: ${score}`;
 }
 
+export function highscoreText(score: number): string {
+  return `Highscore: ${score}`;
+}
+
 /** Texte für das Overlay; ein leeres Array bedeutet "nichts zeichnen". */
 export function overlayLines(status: GameStatus): string[] {
   switch (status) {
@@ -133,6 +137,7 @@ function drawSnake(
 function drawHud(
   ctx: CanvasRenderingContext2D,
   state: GameState,
+  highscore: number,
   cellSize: number,
 ): void {
   const { width } = canvasSize(state, cellSize);
@@ -140,11 +145,16 @@ function drawHud(
   ctx.fillStyle = HUD_BACKGROUND_COLOR;
   ctx.fillRect(0, 0, width, HUD_HEIGHT);
 
+  const textY = HUD_HEIGHT / 2;
   ctx.fillStyle = HUD_TEXT_COLOR;
   ctx.font = HUD_FONT;
-  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(scoreText(state.score), 12, HUD_HEIGHT / 2);
+
+  ctx.textAlign = "left";
+  ctx.fillText(scoreText(state.score), 12, textY);
+
+  ctx.textAlign = "right";
+  ctx.fillText(highscoreText(highscore), width - 12, textY);
 }
 
 function drawOverlay(
@@ -178,6 +188,7 @@ function drawOverlay(
 export function draw(
   ctx: CanvasRenderingContext2D,
   state: GameState,
+  highscore: number,
   cellSize: number = DEFAULT_CELL_SIZE,
 ): void {
   const { width, height } = canvasSize(state, cellSize);
@@ -186,6 +197,6 @@ export function draw(
   drawBoard(ctx, state, cellSize);
   drawFood(ctx, state, cellSize);
   drawSnake(ctx, state, cellSize);
-  drawHud(ctx, state, cellSize);
+  drawHud(ctx, state, highscore, cellSize);
   drawOverlay(ctx, state, cellSize);
 }

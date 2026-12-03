@@ -8,12 +8,15 @@
   <body>
     <main>
       <h1>Snake</h1>
-      <canvas id="game" aria-label="Spielfeld"></canvas>
+      <canvas id="game" tabindex="0" aria-label="Spielfeld"></canvas>
       <p class="hint">
         Leertaste oder P startet, pausiert und startet nach Game over neu.
         Pfeiltasten oder WASD steuern die Schlange. Futter und Punktestand sind
-        direkt im Spielfeld sichtbar.
+        direkt im Spielfeld sichtbar, der Highscore wird im Browser gespeichert.
       </p>
+      <button id="reset-highscore" type="button">
+        Highscore zurücksetzen
+      </button>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -6,6 +6,7 @@ import {
   DEFAULT_CELL_SIZE,
   draw,
   FOOD_COLOR,
+  highscoreText,
   HUD_HEIGHT,
   overlayLines,
   scoreText,
@@ -111,6 +112,13 @@ describe("scoreText", () => {
   });
 });
 
+describe("highscoreText", () => {
+  it("zeigt den Highscore mit Beschriftung", () => {
+    expect(highscoreText(0)).toBe("Highscore: 0");
+    expect(highscoreText(7)).toBe("Highscore: 7");
+  });
+});
+
 describe("overlayLines", () => {
   it.each([
     ["ready", ["Leertaste zum Starten", "Pfeiltasten oder WASD zum Lenken"]],
@@ -132,7 +140,7 @@ describe("draw", () => {
     const before = structuredClone(state);
     const { ctx } = createFakeContext();
 
-    draw(ctx, state);
+    draw(ctx, state, 0);
 
     expect(state).toEqual(before);
   });
@@ -140,7 +148,7 @@ describe("draw", () => {
   it("leert das gesamte Canvas inklusive HUD", () => {
     const { ctx, clearRects } = createFakeContext();
 
-    draw(ctx, game());
+    draw(ctx, game(), 0);
 
     expect(clearRects).toEqual([
       { x: 0, y: 0, width: 480, height: 480 + HUD_HEIGHT },
@@ -150,7 +158,7 @@ describe("draw", () => {
   it("beginnt das Spielfeld unter der HUD-Leiste", () => {
     const { ctx, fillRects } = createFakeContext();
 
-    draw(ctx, game());
+    draw(ctx, game(), 0);
 
     expect(fillRects[0]?.y).toBe(HUD_HEIGHT);
   });
@@ -158,7 +166,7 @@ describe("draw", () => {
   it("zeichnet das Futter in der Futterfarbe", () => {
     const { ctx, fillRects } = createFakeContext();
 
-    draw(ctx, game({ food: { x: 3, y: 4 } }));
+    draw(ctx, game({ food: { x: 3, y: 4 } }), 0);
 
     expect(fillRects.some((call) => call.fillStyle === FOOD_COLOR)).toBe(true);
   });
@@ -166,7 +174,7 @@ describe("draw", () => {
   it("zeichnet ohne Futter keine Futterfarbe", () => {
     const { ctx, fillRects } = createFakeContext();
 
-    draw(ctx, game({ food: null }));
+    draw(ctx, game({ food: null }), 0);
 
     expect(fillRects.some((call) => call.fillStyle === FOOD_COLOR)).toBe(false);
   });
@@ -174,31 +182,42 @@ describe("draw", () => {
   it("schreibt den Score in die HUD-Leiste", () => {
     const { ctx, fillTexts } = createFakeContext();
 
-    draw(ctx, game({ score: 5 }));
+    draw(ctx, game({ score: 5 }), 0);
 
     expect(fillTexts.some((call) => call.text === "Punkte: 5")).toBe(true);
+  });
+
+  it("schreibt den Highscore in die HUD-Leiste", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(ctx, game(), 7);
+
+    expect(fillTexts.some((call) => call.text === "Highscore: 7")).toBe(true);
   });
 
   it("zeichnet im pausierten Zustand ein Overlay", () => {
     const { ctx, fillTexts } = createFakeContext();
 
-    draw(ctx, game({ status: "paused" }));
+    draw(ctx, game({ status: "paused" }), 0);
 
     expect(fillTexts.some((call) => call.text === "Pause")).toBe(true);
   });
 
-  it("zeichnet im laufenden Spiel nur den Score als Text", () => {
+  it("zeichnet im laufenden Spiel nur HUD-Texte", () => {
     const { ctx, fillTexts } = createFakeContext();
 
-    draw(ctx, game({ status: "playing" }));
+    draw(ctx, game({ status: "playing" }), 0);
 
-    expect(fillTexts.map((call) => call.text)).toEqual(["Punkte: 0"]);
+    expect(fillTexts.map((call) => call.text)).toEqual([
+      "Punkte: 0",
+      "Highscore: 0",
+    ]);
   });
 
   it("zeichnet den Kopf in der Kopf-Farbe", () => {
     const { ctx, fillRects } = createFakeContext();
 
-    draw(ctx, game());
+    draw(ctx, game(), 0);
 
     expect(fillRects.some((call) => call.fillStyle === SNAKE_HEAD_COLOR)).toBe(
       true,
