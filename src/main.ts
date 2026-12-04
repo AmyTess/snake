@@ -3,14 +3,25 @@ import { BOARD_HEIGHT, BOARD_WIDTH, MAX_FRAME_MS } from "./config";
 import type { Tempo } from "./config";
 import { createGame, startPauseOrRestart, step, turn } from "./game/state";
 import { tickIntervalMs } from "./game/timing";
-import { loadHighscore, resetHighscore, updateHighscore } from "./highscore";
+import {
+  loadHighscore,
+  loadScores,
+  recordScore,
+  resetHighscore,
+} from "./highscore";
 import { bindKeyboard } from "./input/keyboard";
 import type { InputAction } from "./input/keyboard";
 import { canvasSize, draw, fitCanvas } from "./render/canvas";
 import { isTempo, loadTempo, saveTempo } from "./settings";
 import type { StorageLike } from "./storage";
 
-type MenuScreen = "main" | "pause" | "instructions" | "settings" | "none";
+type MenuScreen =
+  | "main"
+  | "pause"
+  | "scores"
+  | "instructions"
+  | "settings"
+  | "none";
 
 function requireElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -22,16 +33,19 @@ function requireElement<T extends Element>(selector: string): T {
 }
 
 const canvas = requireElement<HTMLCanvasElement>("#game");
-const resetButton = requireElement<HTMLButtonElement>("#reset-highscore");
 const screens = {
   main: requireElement<HTMLElement>("#main-menu"),
   pause: requireElement<HTMLElement>("#pause-menu"),
+  scores: requireElement<HTMLElement>("#leaderboard"),
   instructions: requireElement<HTMLElement>("#instructions"),
   settings: requireElement<HTMLElement>("#settings"),
 };
+const scoreList = requireElement<HTMLOListElement>("#score-list");
+const scoreEmpty = requireElement<HTMLElement>("#score-empty");
 
 // Manche Browser (Privacy-Modus, Sandbox) verweigern localStorage; ohne Storage
-// läuft das Spiel weiter, Highscore und Tempo gelten nur bis zum Reload.
+// läuft das Spiel weiter, Highscore, Bestenliste und Tempo gelten nur bis zum
+// Reload.
 function getStorage(): StorageLike {
   try {
     return window.localStorage;
@@ -56,12 +70,29 @@ function render(): void {
   draw(ctx, state, highscore);
 }
 
+function renderScores(): void {
+  const scores = loadScores(storage);
+  scoreList.replaceChildren(
+    ...scores.map((score) => {
+      const item = document.createElement("li");
+      item.textContent = String(score);
+      return item;
+    }),
+  );
+  scoreEmpty.hidden = scores.length > 0;
+}
+
 function showScreen(screen: MenuScreen): void {
   menuScreen = screen;
   screens.main.hidden = screen !== "main";
   screens.pause.hidden = screen !== "pause";
+  screens.scores.hidden = screen !== "scores";
   screens.instructions.hidden = screen !== "instructions";
   screens.settings.hidden = screen !== "settings";
+
+  if (screen === "scores") {
+    renderScores();
+  }
 
   if (screen === "none") {
     canvas.focus();
@@ -109,7 +140,11 @@ function handleEscape(): void {
     resumeGame();
     return;
   }
-  if (menuScreen === "instructions" || menuScreen === "settings") {
+  if (
+    menuScreen === "scores" ||
+    menuScreen === "instructions" ||
+    menuScreen === "settings"
+  ) {
     showScreen("main");
     return;
   }
@@ -157,9 +192,16 @@ const actionHandlers: Record<string, () => void> = {
   resume: resumeGame,
   restart: startNewGame,
   menu: backToMenu,
+  scores: () => showScreen("scores"),
   instructions: () => showScreen("instructions"),
   settings: () => showScreen("settings"),
   back: () => showScreen("main"),
+  "reset-scores": () => {
+    resetHighscore(storage);
+    highscore = 0;
+    render();
+    renderScores();
+  },
 };
 
 for (const button of document.querySelectorAll<HTMLButtonElement>(
@@ -206,18 +248,6 @@ bindKeyboard(
   (action) => action.type === "toggleMenu" || menuScreen === "none",
 );
 
-resetButton.addEventListener("click", () => {
-  resetHighscore(storage);
-  highscore = 0;
-  render();
-
-  // Die Leertaste gehört dem Spiel; ohne Fokus bliebe sie am Button hängen.
-  // Ein offenes Menü behält seinen Fokus.
-  if (menuScreen === "none") {
-    canvas.focus();
-  }
-});
-
 let accumulatedMs = 0;
 let lastTimestamp = performance.now();
 
@@ -233,7 +263,8 @@ function frame(timestamp: number): void {
       accumulatedMs -= tickIntervalMs(state.score, tempo);
       state = step(state);
       if (state.status === "gameover" || state.status === "won") {
-        highscore = updateHighscore(storage, state.score);
+        const scores = recordScore(storage, state.score);
+        highscore = scores[0] ?? 0;
       }
       render();
       if (state.status !== "playing") {

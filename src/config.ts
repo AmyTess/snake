@@ -5,6 +5,9 @@ export const DEFAULT_INITIAL_LENGTH = 3;
 /** Obergrenze für geplante Richtungswechsel, damit Eingaben nicht beliebig stauen. */
 export const MAX_PENDING_DIRECTIONS = 2;
 
+// Bestenliste
+export const MAX_SCORES = 5;
+
 // Tick
 export type Tempo = "slow" | "normal" | "fast";
 

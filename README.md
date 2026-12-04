@@ -18,13 +18,15 @@ Dann die angezeigte URL öffnen (standardmäßig <http://localhost:5173>).
 > Deshalb `npm.cmd`. In cmd oder bash genügt `npm`.
 
 Aktueller Stand: P0–P7 und die folgenden Ausbaustufen sind umgesetzt. Ein
-Hauptmenü führt zu Spiel, Anleitung und Einstellungen; im Spiel öffnet Esc das
-Pausenmenü mit Fortsetzen, Neustart und Zurück zum Menü. In den Einstellungen
-lässt sich das Tempo (Langsam/Normal/Schnell) wählen. Leertaste oder P startet,
-pausiert und startet nach Game over neu, Pfeiltasten/WASD steuern die
-Schlange. Futter, Punktestand und Highscore werden direkt im Canvas angezeigt.
-Highscore und Tempo liegen im `localStorage`, überleben einen Reload und lassen
-sich zurücksetzen bzw. ändern. Alle Konstanten stehen in `src/config.ts`.
+Hauptmenü führt zu Spiel, Bestenliste, Anleitung und Einstellungen; im Spiel
+öffnet Esc das Pausenmenü mit Fortsetzen, Neustart und Zurück zum Menü. Die
+Bestenliste zeigt die besten fünf Runden und lässt sich dort zurücksetzen. In
+den Einstellungen lässt sich das Tempo (Langsam/Normal/Schnell) wählen.
+Leertaste oder P startet, pausiert und startet nach Game over neu,
+Pfeiltasten/WASD steuern die Schlange. Futter, Punktestand und Highscore werden
+direkt im Canvas angezeigt. Bestenliste und Tempo liegen im `localStorage`,
+überleben einen Reload und lassen sich zurücksetzen bzw. ändern. Alle
+Konstanten stehen in `src/config.ts`.
 
 ## Scripts
 
@@ -47,12 +49,12 @@ npm.cmd run preview     # Build lokal ansehen
 | `src/game/timing.ts`   | Tick-Intervall abhängig von Score und Tempo           |
 | `src/input/keyboard.ts` | Tastatur-Mapping und `bindKeyboard`                 |
 | `src/render/canvas.ts` | Board, Futter, Snake, HUD und Overlays; Maße und DPR |
-| `src/highscore.ts`     | Highscore laden, speichern und zurücksetzen          |
+| `src/highscore.ts`     | Highscore und Bestenliste (Top 5) laden, speichern und zurücksetzen |
 | `src/settings.ts`      | Tempo laden, speichern und validieren                 |
 | `src/storage.ts`       | abgesicherte `localStorage`-Zugriffe                  |
 | `src/main.ts`          | Menüs, Canvas, State und rAF-Loop                     |
-| `tests/`               | Vitest-Tests für Spiellogik, Eingabe, Rendering, Highscore und Einstellungen |
-| `index.html`           | Seite mit Canvas, Menüs und Reset-Schaltfläche        |
+| `tests/`               | Vitest-Tests für Spiellogik, Eingabe, Rendering, Bestenliste und Einstellungen |
+| `index.html`           | Seite mit Canvas und Menü-Overlays                    |
 
 ## Lernen
 

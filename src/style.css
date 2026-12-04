@@ -95,6 +95,36 @@ canvas:focus-visible {
   text-align: left;
 }
 
+.score-list {
+  counter-reset: rank;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 12rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.score-list li {
+  counter-increment: rank;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.35rem;
+  background: #0f172a;
+}
+
+.score-list li::before {
+  content: counter(rank) ".";
+  color: #94a3b8;
+}
+
+.score-empty {
+  margin: 0;
+  color: #94a3b8;
+}
+
 .tempo {
   display: flex;
   flex-direction: column;

@@ -15,6 +15,7 @@
           <h2>Menü</h2>
           <div class="menu-list">
             <button type="button" data-action="start">Spiel starten</button>
+            <button type="button" data-action="scores">Bestenliste</button>
             <button type="button" data-action="instructions">Anleitung</button>
             <button type="button" data-action="settings">Einstellungen</button>
           </div>
@@ -27,6 +28,18 @@
             <button type="button" data-action="restart">Neustart</button>
             <button type="button" data-action="menu">Zurück zum Menü</button>
           </div>
+        </section>
+
+        <section id="leaderboard" class="overlay" aria-label="Bestenliste" hidden>
+          <h2>Bestenliste</h2>
+          <ol id="score-list" class="score-list"></ol>
+          <p id="score-empty" class="score-empty" hidden>
+            Noch keine Einträge.
+          </p>
+          <button type="button" data-action="back">Zurück</button>
+          <button type="button" data-action="reset-scores">
+            Bestenliste zurücksetzen
+          </button>
         </section>
 
         <section id="instructions" class="overlay" aria-label="Anleitung" hidden>
@@ -66,9 +79,6 @@
         Leertaste oder P startet, pausiert und startet nach Game over neu.
         Pfeiltasten oder WASD steuern die Schlange. Esc öffnet Pause und Menü.
       </p>
-      <button id="reset-highscore" type="button">
-        Highscore zurücksetzen
-      </button>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -32,18 +32,18 @@ Definition of Done: `typecheck`, `test` und `build` sind grün.
 
 | Pfad                 | Zweck                                              |
 | -------------------- | -------------------------------------------------- |
-| `src/config.ts`      | zentrale Konstanten (Feldgröße, Tempo-Presets, Farben, Maße) |
+| `src/config.ts`      | zentrale Konstanten (Feldgröße, Tempo-Presets, Bestenliste, Farben, Maße) |
 | `src/game/types.ts`  | `Point`, `Direction`, `GameState`, `GameStatus`, `Rng` |
 | `src/game/state.ts`  | reine Spiellogik (`createGame`, `step`, `turn`, Kollisionen) |
 | `src/game/timing.ts` | Tick-Intervall abhängig von Score und Tempo       |
 | `src/input/keyboard.ts` | Tastatur-Mapping und `bindKeyboard` (DOM-seitig) |
 | `src/render/canvas.ts` | zeichnet Board, Futter, Snake, HUD und Overlays (DPR-fähig) |
-| `src/highscore.ts`   | Highscore laden, speichern und zurücksetzen (Storage injiziert, Fallback) |
+| `src/highscore.ts`   | Highscore und Bestenliste (Top 5) laden, speichern und zurücksetzen (Storage injiziert, Fallback) |
 | `src/settings.ts`    | Tempo laden, speichern und validieren             |
-| `src/storage.ts`     | abgesicherte Storage-Zugriffe für Highscore und Tempo |
+| `src/storage.ts`     | abgesicherte Storage-Zugriffe für Bestenliste und Tempo |
 | `src/main.ts`        | Verdrahtung: Menüs, Canvas, State, rAF-Loop, Rendern |
-| `tests/`             | Vitest-Tests für Spiellogik, Eingabe, Rendering, Highscore und Einstellungen |
-| `index.html`         | Seite mit Canvas, Menü-Overlays und Reset-Schaltfläche |
+| `tests/`             | Vitest-Tests für Spiellogik, Eingabe, Rendering, Bestenliste und Einstellungen |
+| `index.html`         | Seite mit Canvas und Menü-Overlays                |
 
 **Harte Regel:** `src/game/` importiert nichts aus `render/`, `main.ts` oder
 dem DOM. Spiellogik muss ohne Browser laufen und testbar bleiben.
@@ -109,7 +109,7 @@ rAF-Loop in `src/main.ts` ist dünn; die Zustandsübergänge liegen rein in
 `src/game/state.ts`, das Tick-Intervall in `src/game/timing.ts`, alle
 Konstanten in `src/config.ts`. P2 enthält zusätzlich die Review-Fixes
 (Eingabevalidierung in `createGame`, RNG-Vertrag in `spawnFood`, Sieg nur bei
-vollem Board); P7 schützt die Storage-Zugriffe und testet die Randfälle. Ein
-Haupt- und Pausenmenü liegen als HTML-Overlays in `index.html`; `src/main.ts`
-verdrahtet sie mit State und Tastatur. Highscore und Tempo nutzen gemeinsam die
-abgesicherten Helfer in `src/storage.ts`.
+vollem Board); P7 schützt die Storage-Zugriffe und testet die Randfälle. Haupt-
+und Pausenmenü sowie die Bestenliste liegen als HTML-Overlays in `index.html`;
+`src/main.ts` verdrahtet sie mit State und Tastatur. Bestenliste und Tempo
+nutzen gemeinsam die abgesicherten Helfer in `src/storage.ts`.
