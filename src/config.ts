@@ -7,9 +7,10 @@ export const MAX_PENDING_DIRECTIONS = 2;
 
 // Tick
 export const INITIAL_TICK_MS = 120;
-export const TICK_STEP_MS = 6;
+/** Bewusst klein: Die Schlange soll nur langsam schneller werden. */
+export const TICK_STEP_MS = 2;
 /** Untergrenze, damit das Spiel bei hohem Score nicht unspielbar schnell wird. */
-export const MIN_TICK_MS = 60;
+export const MIN_TICK_MS = 80;
 /** Nach Tab-Wechsel keine riesige Zeit aufholen. */
 export const MAX_FRAME_MS = 250;
 

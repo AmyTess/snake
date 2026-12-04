@@ -13,12 +13,18 @@ describe("tickIntervalMs", () => {
   });
 
   it("senkt das Intervall um einen festen Schritt pro Punkt", () => {
-    expect(tickIntervalMs(5)).toBe(90);
+    expect(tickIntervalMs(5)).toBe(110);
     expect(tickIntervalMs(5)).toBe(INITIAL_TICK_MS - 5 * TICK_STEP_MS);
   });
 
+  it("wird nur langsam schneller", () => {
+    expect(tickIntervalMs(10)).toBe(100);
+    expect(tickIntervalMs(19)).toBe(82);
+    expect(tickIntervalMs(20)).toBe(MIN_TICK_MS);
+  });
+
   it("bleibt bei hohem Score an der Untergrenze", () => {
-    expect(tickIntervalMs(50)).toBe(60);
+    expect(tickIntervalMs(50)).toBe(80);
     expect(tickIntervalMs(50)).toBe(MIN_TICK_MS);
   });
 
