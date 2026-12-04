@@ -48,6 +48,17 @@ describe("loadHighscore", () => {
       expect(loadHighscore(createStorage({ "snake.highscore": raw }))).toBe(0);
     },
   );
+
+  it("liefert 0, wenn getItem wirft", () => {
+    const storage: HighscoreStorage = {
+      getItem(): string | null {
+        throw new Error("Storage gesperrt");
+      },
+      setItem(): void {},
+    };
+
+    expect(loadHighscore(storage)).toBe(0);
+  });
 });
 
 describe("updateHighscore", () => {
@@ -82,6 +93,19 @@ describe("updateHighscore", () => {
     expect(updateHighscore(storage, 0)).toBe(0);
     expect(storage.setItemCalls).toBe(0);
   });
+
+  it("wirft nicht und liefert den Score, wenn setItem wirft", () => {
+    const storage: HighscoreStorage = {
+      getItem(): string | null {
+        return "3";
+      },
+      setItem(): void {
+        throw new Error("Storage gesperrt");
+      },
+    };
+
+    expect(updateHighscore(storage, 7)).toBe(7);
+  });
 });
 
 describe("resetHighscore", () => {
@@ -92,5 +116,18 @@ describe("resetHighscore", () => {
 
     expect(storage.values.get("snake.highscore")).toBe("0");
     expect(loadHighscore(storage)).toBe(0);
+  });
+
+  it("wirft nicht, wenn setItem wirft", () => {
+    const storage: HighscoreStorage = {
+      getItem(): string | null {
+        return "42";
+      },
+      setItem(): void {
+        throw new Error("Storage gesperrt");
+      },
+    };
+
+    expect(() => resetHighscore(storage)).not.toThrow();
   });
 });

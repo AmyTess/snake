@@ -1,23 +1,20 @@
+import {
+  BOARD_DARK_COLOR,
+  BOARD_LIGHT_COLOR,
+  DEFAULT_CELL_SIZE,
+  FOOD_COLOR,
+  HUD_BACKGROUND_COLOR,
+  HUD_FONT,
+  HUD_HEIGHT,
+  HUD_TEXT_COLOR,
+  OVERLAY_BACKGROUND_COLOR,
+  OVERLAY_DETAIL_FONT,
+  OVERLAY_TEXT_COLOR,
+  OVERLAY_TITLE_FONT,
+  SNAKE_BODY_COLOR,
+  SNAKE_HEAD_COLOR,
+} from "../config";
 import type { GameState, GameStatus } from "../game/types";
-
-export const DEFAULT_CELL_SIZE = 24;
-
-/** Höhe der HUD-Leiste über dem Spielfeld. */
-export const HUD_HEIGHT = 32;
-
-export const FOOD_COLOR = "#f97316";
-export const SNAKE_HEAD_COLOR = "#4ade80";
-const SNAKE_BODY_COLOR = "#22c55e";
-const BOARD_LIGHT_COLOR = "#111827";
-const BOARD_DARK_COLOR = "#0f172a";
-const HUD_BACKGROUND_COLOR = "#1e293b";
-const HUD_TEXT_COLOR = "#e2e8f0";
-const OVERLAY_BACKGROUND_COLOR = "rgba(2, 6, 23, 0.72)";
-const OVERLAY_TEXT_COLOR = "#f8fafc";
-
-const HUD_FONT = "16px system-ui, sans-serif";
-const OVERLAY_TITLE_FONT = "bold 28px system-ui, sans-serif";
-const OVERLAY_DETAIL_FONT = "16px system-ui, sans-serif";
 
 /** Einzige Quelle für die Canvas-Maße in logischen Pixeln. */
 export function canvasSize(

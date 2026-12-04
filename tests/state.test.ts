@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
-  createGame,
   DEFAULT_INITIAL_LENGTH,
+  MAX_PENDING_DIRECTIONS,
+} from "../src/config";
+import {
+  createGame,
   hitsSnake,
   hitsWall,
-  MAX_PENDING_DIRECTIONS,
   movePoint,
   spawnFood,
   startPauseOrRestart,
   step,
   turn,
 } from "../src/game/state";
-import type { GameState } from "../src/game/types";
+import type { Direction, GameState, Point } from "../src/game/types";
 
 /** Deterministischer RNG: wählt immer die erste freie Zelle. */
 const firstFree = () => 0;
@@ -185,6 +187,50 @@ describe("Kollisionen", () => {
   });
 });
 
+describe("Wandkollisionen in alle Richtungen", () => {
+  it.each<{ direction: Direction; snake: Point[] }>([
+    {
+      direction: "right",
+      snake: [
+        { x: 19, y: 10 },
+        { x: 18, y: 10 },
+        { x: 17, y: 10 },
+      ],
+    },
+    {
+      direction: "left",
+      snake: [
+        { x: 0, y: 10 },
+        { x: 1, y: 10 },
+        { x: 2, y: 10 },
+      ],
+    },
+    {
+      direction: "up",
+      snake: [
+        { x: 10, y: 0 },
+        { x: 10, y: 1 },
+        { x: 10, y: 2 },
+      ],
+    },
+    {
+      direction: "down",
+      snake: [
+        { x: 10, y: 19 },
+        { x: 10, y: 18 },
+        { x: 10, y: 17 },
+      ],
+    },
+  ])("endet bei $direction an der Wand mit gameover", ({ direction, snake }) => {
+    const state = playing({ direction, snake });
+
+    const next = step(state);
+
+    expect(next.status).toBe("gameover");
+    expect(next.snake).toEqual(state.snake);
+  });
+});
+
 describe("step ohne Fressen", () => {
   it("bewegt die Schlange und behält die Länge", () => {
     const next = step(playing());
@@ -326,6 +372,30 @@ describe("step mit Futter", () => {
       { x: 1, y: 0 },
     ]);
   });
+
+  it("gewinnt, wenn Futter auf der letzten freien Zelle liegt", () => {
+    const state: GameState = {
+      width: 2,
+      height: 2,
+      snake: [
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 1, y: 1 },
+      ],
+      direction: "down",
+      pendingDirections: [],
+      status: "playing",
+      score: 0,
+      food: { x: 0, y: 1 },
+    };
+
+    const next = step(state, firstFree);
+
+    expect(next.status).toBe("won");
+    expect(next.food).toBeNull();
+    expect(next.score).toBe(1);
+    expect(next.snake).toHaveLength(4);
+  });
 });
 
 describe("turn", () => {
@@ -333,6 +403,19 @@ describe("turn", () => {
     const state = playing();
 
     expect(turn(state, "left")).toBe(state);
+  });
+
+  it("ignoriert einen sofortigen Richtungswechsel und bewegt sich weiter", () => {
+    const state = playing();
+    const turned = turn(state, "left");
+
+    expect(turned).toBe(state);
+
+    const next = step(turned);
+
+    expect(next.status).toBe("playing");
+    expect(next.direction).toBe("right");
+    expect(next.snake[0]).toEqual({ x: 11, y: 10 });
   });
 
   it("ignoriert eine doppelte Richtung", () => {

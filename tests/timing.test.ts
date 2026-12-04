@@ -3,8 +3,8 @@ import {
   INITIAL_TICK_MS,
   MIN_TICK_MS,
   TICK_STEP_MS,
-  tickIntervalMs,
-} from "../src/game/timing";
+} from "../src/config";
+import { tickIntervalMs } from "../src/game/timing";
 
 describe("tickIntervalMs", () => {
   it("startet bei Score 0 mit dem Ausgangsintervall", () => {

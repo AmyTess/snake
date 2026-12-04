@@ -1,16 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  DEFAULT_CELL_SIZE,
+  FOOD_COLOR,
+  HUD_HEIGHT,
+  SNAKE_HEAD_COLOR,
+} from "../src/config";
 import { createGame } from "../src/game/state";
 import type { GameState } from "../src/game/types";
 import {
   canvasSize,
-  DEFAULT_CELL_SIZE,
   draw,
-  FOOD_COLOR,
+  fitCanvas,
   highscoreText,
-  HUD_HEIGHT,
   overlayLines,
   scoreText,
-  SNAKE_HEAD_COLOR,
 } from "../src/render/canvas";
 
 interface ClearRectCall {
@@ -75,6 +78,40 @@ function createFakeContext() {
   return { ctx, clearRects, fillRects, fillTexts };
 }
 
+/**
+ * Zeichnet nur `setTransform` auf. Der Fake deckt bewusst nur die von
+ * `fitCanvas` genutzte Methode ab.
+ */
+function createTransformRecorder() {
+  const transforms: number[][] = [];
+  const ctx = {
+    setTransform(
+      a: number,
+      b: number,
+      c: number,
+      d: number,
+      e: number,
+      f: number,
+    ): void {
+      transforms.push([a, b, c, d, e, f]);
+    },
+  } as unknown as CanvasRenderingContext2D;
+
+  return { ctx, transforms };
+}
+
+/** Canvas-Fake für `fitCanvas`; die echte DOM-API wird hier nicht gebraucht. */
+function createCanvasFake(context: CanvasRenderingContext2D | null) {
+  const canvas = {
+    width: 0,
+    height: 0,
+    style: { width: "", height: "" },
+    getContext: () => context,
+  };
+
+  return canvas as unknown as HTMLCanvasElement;
+}
+
 function game(overrides: Partial<GameState> = {}): GameState {
   return {
     ...createGame(20, 20, 3, () => 0),
@@ -102,6 +139,45 @@ describe("canvasSize", () => {
       width: 160,
       height: 80 + HUD_HEIGHT,
     });
+  });
+});
+
+describe("fitCanvas", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("skaliert Backing-Store und CSS-Größe mit devicePixelRatio", () => {
+    vi.stubGlobal("window", { devicePixelRatio: 2 });
+    const { ctx, transforms } = createTransformRecorder();
+    const canvas = createCanvasFake(ctx);
+
+    fitCanvas(canvas, 480, 512);
+
+    expect(canvas.width).toBe(960);
+    expect(canvas.height).toBe(1024);
+    expect(canvas.style.width).toBe("480px");
+    expect(canvas.style.height).toBe("512px");
+    expect(transforms).toEqual([[2, 0, 0, 2, 0, 0]]);
+  });
+
+  it("nutzt ohne devicePixelRatio den Faktor 1", () => {
+    vi.stubGlobal("window", {});
+    const { ctx, transforms } = createTransformRecorder();
+    const canvas = createCanvasFake(ctx);
+
+    fitCanvas(canvas, 480, 512);
+
+    expect(canvas.width).toBe(480);
+    expect(canvas.height).toBe(512);
+    expect(transforms).toEqual([[1, 0, 0, 1, 0, 0]]);
+  });
+
+  it("wirft einen klaren Fehler, wenn kein 2D-Kontext verfügbar ist", () => {
+    vi.stubGlobal("window", { devicePixelRatio: 1 });
+    const canvas = createCanvasFake(null);
+
+    expect(() => fitCanvas(canvas, 480, 512)).toThrow(/2D-Kontext/);
   });
 });
 

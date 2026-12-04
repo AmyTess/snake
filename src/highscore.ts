@@ -9,8 +9,28 @@ export interface HighscoreStorage {
 
 const HIGHSCORE_KEY = "snake.highscore";
 
+function readItem(storage: HighscoreStorage, key: string): string | null {
+  try {
+    return storage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeItem(
+  storage: HighscoreStorage,
+  key: string,
+  value: string,
+): void {
+  try {
+    storage.setItem(key, value);
+  } catch {
+    // Highscore gilt dann nur für diese Sitzung.
+  }
+}
+
 export function loadHighscore(storage: HighscoreStorage): number {
-  const raw = storage.getItem(HIGHSCORE_KEY);
+  const raw = readItem(storage, HIGHSCORE_KEY);
   if (raw === null) {
     return 0;
   }
@@ -34,10 +54,10 @@ export function updateHighscore(
     return current;
   }
 
-  storage.setItem(HIGHSCORE_KEY, String(score));
+  writeItem(storage, HIGHSCORE_KEY, String(score));
   return score;
 }
 
 export function resetHighscore(storage: HighscoreStorage): void {
-  storage.setItem(HIGHSCORE_KEY, "0");
+  writeItem(storage, HIGHSCORE_KEY, "0");
 }

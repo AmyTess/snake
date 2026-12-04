@@ -1,6 +1,4 @@
-export const INITIAL_TICK_MS = 120;
-export const TICK_STEP_MS = 6;
-export const MIN_TICK_MS = 60;
+import { INITIAL_TICK_MS, MIN_TICK_MS, TICK_STEP_MS } from "../config";
 
 /**
  * Liefert das Tick-Intervall für den aktuellen Score. Die Untergrenze ist

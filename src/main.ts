@@ -1,11 +1,13 @@
 import "./style.css";
+import { BOARD_HEIGHT, BOARD_WIDTH, MAX_FRAME_MS } from "./config";
 import { createGame, startPauseOrRestart, step, turn } from "./game/state";
 import { tickIntervalMs } from "./game/timing";
 import { loadHighscore, resetHighscore, updateHighscore } from "./highscore";
+import type { HighscoreStorage } from "./highscore";
 import { bindKeyboard } from "./input/keyboard";
 import { canvasSize, draw, fitCanvas } from "./render/canvas";
 
-let state = createGame(20, 20);
+let state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 const resetButton =
   document.querySelector<HTMLButtonElement>("#reset-highscore");
@@ -17,7 +19,20 @@ if (!resetButton) {
   throw new Error("Button #reset-highscore wurde nicht gefunden.");
 }
 
-const storage = window.localStorage;
+// Manche Browser (Privacy-Modus, Sandbox) verweigern localStorage; ohne Storage
+// läuft das Spiel weiter, der Highscore hält nur bis zum Reload.
+function getStorage(): HighscoreStorage {
+  try {
+    return window.localStorage;
+  } catch {
+    return {
+      getItem: () => null,
+      setItem: () => {},
+    };
+  }
+}
+
+const storage = getStorage();
 let highscore = loadHighscore(storage);
 
 const { width, height } = canvasSize(state);
@@ -50,7 +65,6 @@ resetButton.addEventListener("click", () => {
   canvas.focus();
 });
 
-const MAX_FRAME_MS = 250; // Nach Tab-Wechsel keine riesige Zeit aufholen.
 let accumulatedMs = 0;
 let lastTimestamp = performance.now();
 

@@ -1,3 +1,4 @@
+import { DEFAULT_INITIAL_LENGTH, MAX_PENDING_DIRECTIONS } from "../config";
 import type { Direction, GameState, Point, Rng } from "./types";
 
 const DELTAS: Record<Direction, Point> = {
@@ -13,12 +14,6 @@ const OPPOSITE: Record<Direction, Direction> = {
   left: "right",
   right: "left",
 };
-
-/** Obergrenze für geplante Richtungswechsel, damit Eingaben nicht beliebig stauen. */
-export const MAX_PENDING_DIRECTIONS = 2;
-
-/** Startlänge einer neuen Runde. */
-export const DEFAULT_INITIAL_LENGTH = 3;
 
 export function movePoint(point: Point, direction: Direction): Point {
   const delta = DELTAS[direction];

@@ -1,0 +1,34 @@
+// Spielfeld / Regeln
+export const BOARD_WIDTH = 20;
+export const BOARD_HEIGHT = 20;
+export const DEFAULT_INITIAL_LENGTH = 3;
+/** Obergrenze für geplante Richtungswechsel, damit Eingaben nicht beliebig stauen. */
+export const MAX_PENDING_DIRECTIONS = 2;
+
+// Tick
+export const INITIAL_TICK_MS = 120;
+export const TICK_STEP_MS = 6;
+/** Untergrenze, damit das Spiel bei hohem Score nicht unspielbar schnell wird. */
+export const MIN_TICK_MS = 60;
+/** Nach Tab-Wechsel keine riesige Zeit aufholen. */
+export const MAX_FRAME_MS = 250;
+
+// Darstellung
+export const DEFAULT_CELL_SIZE = 24;
+/** Höhe der HUD-Leiste über dem Spielfeld. */
+export const HUD_HEIGHT = 32;
+
+export const FOOD_COLOR = "#f97316";
+export const SNAKE_HEAD_COLOR = "#4ade80";
+export const SNAKE_BODY_COLOR = "#22c55e";
+export const BOARD_LIGHT_COLOR = "#111827";
+export const BOARD_DARK_COLOR = "#0f172a";
+export const HUD_BACKGROUND_COLOR = "#1e293b";
+export const HUD_TEXT_COLOR = "#e2e8f0";
+export const OVERLAY_BACKGROUND_COLOR = "rgba(2, 6, 23, 0.72)";
+export const OVERLAY_TEXT_COLOR = "#f8fafc";
+
+// Schrift
+export const HUD_FONT = "16px system-ui, sans-serif";
+export const OVERLAY_TITLE_FONT = "bold 28px system-ui, sans-serif";
+export const OVERLAY_DETAIL_FONT = "16px system-ui, sans-serif";

@@ -50,20 +50,14 @@ Score und Highscore, die Schaltfläche setzt ihn zurück. `localStorage` wird in
 `src/main.ts` injiziert, das Canvas hat Fokus und die Pfeiltasten scrollen
 nicht. Laden/Speichern sind mit einem Fake-Storage getestet.
 
-## P7 – Härtung und Doku
+## P7 – Härtung und Doku ✅
 
-**Ziel:** Projekt sauber abschließen.
-
-**Abnahmekriterien**
-- Randfälle getestet: Wand in alle Richtungen, Kollision in den Schwanz,
-  Futter auf letzter freier Zelle, sofortiger Richtungswechsel.
-- Konstanten (Feldgröße, Tick, Farben) an einer Stelle gebündelt.
-- README beschreibt Steuerung und Start; AGENTS.md ist aktuell.
-- `typecheck`, `test`, `build` grün.
-
-**Start-Prompt**
-> Lies AGENTS.md und ROADMAP.md. Setze P7 um: erst Lücken auflisten, dann
-> schließen. Keine Tests abschwächen.
+Randfälle sind getestet: Wandkollisionen in alle vier Richtungen, Zug in die
+alte Schwanzzelle, Futter auf der letzten freien Zelle und sofortige
+Richtungswechsel. Alle Konstanten (Feldgröße, Tick, Farben, Maße) liegen in
+`src/config.ts`, `fitCanvas` hat DPR-Tests. Storage-Zugriffe sind gekapselt und
+fallen in restriktiven Browsern auf einen Sitzungsspeicher zurück. README und
+AGENTS.md beschreiben den finalen Stand.
 
 ---
 
