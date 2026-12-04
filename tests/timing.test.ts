@@ -8,19 +8,19 @@ import { tickIntervalMs } from "../src/game/timing";
 
 describe("tickIntervalMs", () => {
   it("startet bei Score 0 mit dem Ausgangsintervall", () => {
-    expect(tickIntervalMs(0)).toBe(120);
+    expect(tickIntervalMs(0)).toBe(150);
     expect(tickIntervalMs(0)).toBe(INITIAL_TICK_MS);
   });
 
   it("senkt das Intervall um einen festen Schritt pro Punkt", () => {
-    expect(tickIntervalMs(5)).toBe(110);
+    expect(tickIntervalMs(5)).toBe(140);
     expect(tickIntervalMs(5)).toBe(INITIAL_TICK_MS - 5 * TICK_STEP_MS);
   });
 
   it("wird nur langsam schneller", () => {
-    expect(tickIntervalMs(10)).toBe(100);
-    expect(tickIntervalMs(19)).toBe(82);
-    expect(tickIntervalMs(20)).toBe(MIN_TICK_MS);
+    expect(tickIntervalMs(10)).toBe(130);
+    expect(tickIntervalMs(34)).toBe(82);
+    expect(tickIntervalMs(35)).toBe(MIN_TICK_MS);
   });
 
   it("bleibt bei hohem Score an der Untergrenze", () => {

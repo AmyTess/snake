@@ -6,7 +6,7 @@ export const DEFAULT_INITIAL_LENGTH = 3;
 export const MAX_PENDING_DIRECTIONS = 2;
 
 // Tick
-export const INITIAL_TICK_MS = 120;
+export const INITIAL_TICK_MS = 150;
 /** Bewusst klein: Die Schlange soll nur langsam schneller werden. */
 export const TICK_STEP_MS = 2;
 /** Untergrenze, damit das Spiel bei hohem Score nicht unspielbar schnell wird. */
