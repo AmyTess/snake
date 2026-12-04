@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_CELL_SIZE,
+  FOOD_BANANA_COLOR,
+  FOOD_CHERRY_COLOR,
   FOOD_COLOR,
+  FOOD_GRAPE_COLOR,
   FOOD_LEAF_COLOR,
   FOOD_STEM_COLOR,
   HUD_HEIGHT,
@@ -9,15 +12,17 @@ import {
   SNAKE_HEAD_COLOR,
 } from "../src/config";
 import { createGame } from "../src/game/state";
-import type { Direction, GameState } from "../src/game/types";
+import type { Direction, GameState, Point } from "../src/game/types";
 import {
   canvasSize,
   draw,
   fitCanvas,
+  fruitKindAt,
   highscoreText,
   overlayLines,
   scoreText,
 } from "../src/render/canvas";
+import type { FruitKind } from "../src/render/canvas";
 
 interface ClearRectCall {
   x: number;
@@ -51,6 +56,16 @@ interface ArcCall {
   radius: number;
 }
 
+interface PathCommand {
+  type: "moveTo" | "lineTo" | "quadraticCurveTo" | "arc" | "closePath";
+  points: number[];
+}
+
+interface FilledPath {
+  fillStyle: string;
+  commands: PathCommand[];
+}
+
 /**
  * Zeichnet nur mit und merkt sich die Aufrufe. `as unknown as` ist nötig, weil
  * der Fake bewusst nur die vom Rendering genutzten Methoden abdeckt.
@@ -60,7 +75,9 @@ function createFakeContext() {
   const fillRects: FillRectCall[] = [];
   const fillTexts: FillTextCall[] = [];
   const arcs: ArcCall[] = [];
+  const paths: FilledPath[] = [];
   let pendingArc: { x: number; y: number; radius: number } | null = null;
+  let currentPath: PathCommand[] = [];
 
   const fake = {
     fillStyle: "",
@@ -86,22 +103,54 @@ function createFakeContext() {
     },
     beginPath(): void {
       pendingArc = null;
+      currentPath = [];
     },
-    arc(x: number, y: number, radius: number): void {
+    moveTo(x: number, y: number): void {
+      currentPath.push({ type: "moveTo", points: [x, y] });
+    },
+    lineTo(x: number, y: number): void {
+      currentPath.push({ type: "lineTo", points: [x, y] });
+    },
+    quadraticCurveTo(
+      controlX: number,
+      controlY: number,
+      x: number,
+      y: number,
+    ): void {
+      currentPath.push({
+        type: "quadraticCurveTo",
+        points: [controlX, controlY, x, y],
+      });
+    },
+    closePath(): void {
+      currentPath.push({ type: "closePath", points: [] });
+    },
+    arc(
+      x: number,
+      y: number,
+      radius: number,
+      startAngle: number,
+      endAngle: number,
+    ): void {
       pendingArc = { x, y, radius };
+      currentPath.push({
+        type: "arc",
+        points: [x, y, radius, startAngle, endAngle],
+      });
     },
     fill(): void {
-      if (pendingArc === null) {
-        return;
+      if (pendingArc !== null) {
+        arcs.push({ fillStyle: this.fillStyle, ...pendingArc });
+        pendingArc = null;
       }
 
-      arcs.push({ fillStyle: this.fillStyle, ...pendingArc });
-      pendingArc = null;
+      paths.push({ fillStyle: this.fillStyle, commands: currentPath });
+      currentPath = [];
     },
   };
 
   const ctx = fake as unknown as CanvasRenderingContext2D;
-  return { ctx, clearRects, fillRects, fillTexts, arcs };
+  return { ctx, clearRects, fillRects, fillTexts, arcs, paths };
 }
 
 /**
@@ -236,6 +285,15 @@ describe("overlayLines", () => {
   });
 });
 
+describe("fruitKindAt", () => {
+  it("wechselt die Frucht mit der Futterzelle", () => {
+    expect(fruitKindAt({ x: 0, y: 0 })).toBe("apple");
+    expect(fruitKindAt({ x: 0, y: 1 })).toBe("cherry");
+    expect(fruitKindAt({ x: 2, y: 0 })).toBe("banana");
+    expect(fruitKindAt({ x: 1, y: 0 })).toBe("grape");
+  });
+});
+
 describe("draw", () => {
   it("verändert den übergebenen Zustand nicht", () => {
     const state = game({ status: "paused", score: 5 });
@@ -265,10 +323,26 @@ describe("draw", () => {
     expect(fillRects[0]?.y).toBe(HUD_HEIGHT);
   });
 
+  it.each<{ kind: FruitKind; food: Point; color: string }>([
+    { kind: "apple", food: { x: 0, y: 0 }, color: FOOD_COLOR },
+    { kind: "cherry", food: { x: 0, y: 1 }, color: FOOD_CHERRY_COLOR },
+    { kind: "banana", food: { x: 2, y: 0 }, color: FOOD_BANANA_COLOR },
+    { kind: "grape", food: { x: 1, y: 0 }, color: FOOD_GRAPE_COLOR },
+  ])("zeichnet $kind in der passenden Farbe", ({ food, color }) => {
+    const { ctx, paths } = createFakeContext();
+
+    draw(ctx, game({ food }), DEFAULT_CELL_SIZE);
+
+    expect(
+      paths.some((call) => call.fillStyle === color && call.commands.length > 0),
+    ).toBe(true);
+  });
+
   it("zeichnet den Apfelkörper mittig in der Futterzelle", () => {
     const { ctx, arcs } = createFakeContext();
 
-    draw(ctx, game({ food: { x: 3, y: 4 } }), DEFAULT_CELL_SIZE);
+    // Zelle (4, 0) ergibt einen Apfel und prüft den x-Versatz mit.
+    draw(ctx, game({ food: { x: 4, y: 0 } }), DEFAULT_CELL_SIZE);
 
     const body = arcs.find((call) => call.fillStyle === FOOD_COLOR);
 
@@ -277,16 +351,16 @@ describe("draw", () => {
       return;
     }
 
-    // Zelle (3, 4) bei 24 px: Mitte x = 3*24+12, y = HUD + 4*24+12+1.
-    expect(body.x).toBe(84);
-    expect(body.y).toBe(141);
+    // Zelle (4, 0) bei 24 px: Mitte x = 4*24+12, y = HUD + 12 + 1.
+    expect(body.x).toBe(108);
+    expect(body.y).toBe(45);
     expect(body.radius).toBeCloseTo(7.2);
   });
 
   it("ergänzt den Apfel um Stiel und Blatt", () => {
     const { ctx, arcs, fillRects } = createFakeContext();
 
-    draw(ctx, game({ food: { x: 3, y: 4 } }), DEFAULT_CELL_SIZE);
+    draw(ctx, game({ food: { x: 4, y: 0 } }), DEFAULT_CELL_SIZE);
 
     const stem = fillRects.find(
       (call) => call.fillStyle === FOOD_STEM_COLOR,
@@ -299,23 +373,32 @@ describe("draw", () => {
       return;
     }
 
-    expect(stem.x).toBe(83);
-    expect(stem.y).toBeCloseTo(129.72);
+    expect(stem.x).toBe(107);
+    expect(stem.y).toBeCloseTo(33.72);
     expect(stem.height).toBeCloseTo(5.04);
-    expect(leaf.x).toBeCloseTo(88.32);
-    expect(leaf.y).toBeCloseTo(130.72);
+    expect(leaf.x).toBeCloseTo(112.32);
+    expect(leaf.y).toBeCloseTo(34.72);
   });
 
   it("zeichnet ohne Futter kein Futter", () => {
-    const { ctx, arcs, fillRects } = createFakeContext();
+    const { ctx, paths, fillRects } = createFakeContext();
 
     draw(ctx, game({ food: null }), 0);
 
-    expect(arcs.some((call) => call.fillStyle === FOOD_COLOR)).toBe(false);
-    expect(arcs.some((call) => call.fillStyle === FOOD_LEAF_COLOR)).toBe(false);
-    expect(fillRects.some((call) => call.fillStyle === FOOD_STEM_COLOR)).toBe(
-      false,
-    );
+    const fruitColors = [
+      FOOD_COLOR,
+      FOOD_CHERRY_COLOR,
+      FOOD_BANANA_COLOR,
+      FOOD_GRAPE_COLOR,
+      FOOD_STEM_COLOR,
+      FOOD_LEAF_COLOR,
+    ];
+    const drawnColors = [
+      ...paths.map((call) => call.fillStyle),
+      ...fillRects.map((call) => call.fillStyle),
+    ];
+
+    expect(drawnColors.some((color) => fruitColors.includes(color))).toBe(false);
   });
 
   it("schreibt den Score in die HUD-Leiste", () => {
@@ -353,7 +436,7 @@ describe("draw", () => {
     ]);
   });
 
-  it("zeichnet den Kopf als Kreis mit zwei Augen", () => {
+  it("zeichnet den Kopf mit zwei Augen", () => {
     const { ctx, arcs } = createFakeContext();
 
     draw(ctx, game(), 0);
@@ -363,6 +446,37 @@ describe("draw", () => {
 
     expect(heads).toHaveLength(1);
     expect(eyes).toHaveLength(2);
+  });
+
+  it("macht den Kopf hinten gerade und vorne rund", () => {
+    const { ctx, paths } = createFakeContext();
+
+    draw(ctx, game({ direction: "right" }), 0);
+
+    const head = paths.find((call) => call.fillStyle === SNAKE_HEAD_COLOR);
+    expect(head).toBeDefined();
+    if (!head) {
+      return;
+    }
+
+    const arcsInHead = head.commands.filter(
+      (command) => command.type === "arc",
+    );
+    const backPoints = head.commands.filter(
+      (command) => command.type === "lineTo",
+    );
+    const frontX = arcsInHead[0]?.points[0] ?? 0;
+    const startAngle = arcsInHead[0]?.points[3] ?? 0;
+    const endAngle = arcsInHead[0]?.points[4] ?? 0;
+    const backX = backPoints.map((command) => command.points[0]);
+
+    expect(arcsInHead).toHaveLength(1);
+    expect(backPoints).toHaveLength(2);
+    // Der Bogen muss ein Halbkreis sein, nicht nur irgendein Bogen.
+    expect(Math.abs(endAngle - startAngle)).toBeCloseTo(Math.PI);
+    // Bei Blick nach rechts liegt die gerade Rückseite links vom Bogen.
+    expect(backX[0]).toBe(backX[1]);
+    expect(backX[0]).toBeLessThan(frontX);
   });
 
   const eyeIsAhead: Record<

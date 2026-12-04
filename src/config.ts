@@ -20,6 +20,9 @@ export const DEFAULT_CELL_SIZE = 24;
 export const HUD_HEIGHT = 32;
 
 export const FOOD_COLOR = "#ef4444";
+export const FOOD_CHERRY_COLOR = "#e11d48";
+export const FOOD_BANANA_COLOR = "#facc15";
+export const FOOD_GRAPE_COLOR = "#a855f7";
 export const FOOD_STEM_COLOR = "#78350f";
 export const FOOD_LEAF_COLOR = "#84cc16";
 export const SNAKE_HEAD_COLOR = "#4ade80";

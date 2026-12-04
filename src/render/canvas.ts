@@ -2,7 +2,10 @@ import {
   BOARD_DARK_COLOR,
   BOARD_LIGHT_COLOR,
   DEFAULT_CELL_SIZE,
+  FOOD_BANANA_COLOR,
+  FOOD_CHERRY_COLOR,
   FOOD_COLOR,
+  FOOD_GRAPE_COLOR,
   FOOD_LEAF_COLOR,
   FOOD_STEM_COLOR,
   HUD_BACKGROUND_COLOR,
@@ -98,6 +101,141 @@ function drawBoard(
   }
 }
 
+export type FruitKind = "apple" | "cherry" | "banana" | "grape";
+
+const FRUIT_KINDS: readonly FruitKind[] = [
+  "apple",
+  "cherry",
+  "banana",
+  "grape",
+];
+
+/**
+ * Wählt die Frucht anhand der Futterzelle. So wechselt die Optik mit jedem
+ * neuen Futter, ohne dass die Spiellogik etwas über Darstellung wissen muss.
+ */
+export function fruitKindAt(food: Point): FruitKind {
+  // Die Multiplikatoren mischen x und y, damit benachbarte Zellen möglichst
+  // unterschiedliche Früchte zeigen.
+  const index = (food.x * 7 + food.y * 13) % FRUIT_KINDS.length;
+  return FRUIT_KINDS[index] ?? "apple";
+}
+
+function drawApple(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  cellSize: number,
+): void {
+  const radius = cellSize * 0.3;
+  const stemTop = centerY - radius - cellSize * 0.17;
+
+  // Runder Körper, Stiel und Blatt ergeben einen kleinen Apfel.
+  ctx.fillStyle = FOOD_COLOR;
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = FOOD_STEM_COLOR;
+  ctx.fillRect(centerX - 1, stemTop, 2, cellSize * 0.21);
+
+  ctx.fillStyle = FOOD_LEAF_COLOR;
+  ctx.beginPath();
+  ctx.arc(
+    centerX + cellSize * 0.18,
+    stemTop + 1,
+    cellSize * 0.1,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
+}
+
+function drawCherry(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  cellSize: number,
+): void {
+  const radius = cellSize * 0.3;
+  const cherryRadius = radius * 0.45;
+
+  // Zwei kurze Stiele sitzen über den Kirschen.
+  ctx.fillStyle = FOOD_STEM_COLOR;
+  ctx.fillRect(centerX - 1, centerY - radius, 2, radius);
+  ctx.fillRect(
+    centerX - radius * 0.4,
+    centerY - radius * 0.4,
+    2,
+    radius * 0.7,
+  );
+
+  ctx.fillStyle = FOOD_CHERRY_COLOR;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(
+      centerX + side * radius * 0.5,
+      centerY + radius * 0.45,
+      cherryRadius,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+}
+
+function drawBanana(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  cellSize: number,
+): void {
+  const width = cellSize * 0.62;
+  const height = cellSize * 0.32;
+
+  // Zwei Kurven ergeben eine Banane mit konkaver Innenseite.
+  ctx.fillStyle = FOOD_BANANA_COLOR;
+  ctx.beginPath();
+  ctx.moveTo(centerX - width / 2, centerY + height / 2);
+  ctx.quadraticCurveTo(
+    centerX,
+    centerY - height,
+    centerX + width / 2,
+    centerY + height / 2,
+  );
+  ctx.quadraticCurveTo(
+    centerX,
+    centerY - height * 0.15,
+    centerX - width / 2,
+    centerY + height / 2,
+  );
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawGrape(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  cellSize: number,
+): void {
+  const radius = cellSize * 0.14;
+  const offsets: Point[] = [
+    { x: 0, y: -radius * 2 },
+    { x: -radius * 1.6, y: -radius * 0.2 },
+    { x: radius * 1.6, y: -radius * 0.2 },
+    { x: -radius * 0.9, y: radius * 1.6 },
+    { x: radius * 0.9, y: radius * 1.6 },
+  ];
+
+  ctx.fillStyle = FOOD_GRAPE_COLOR;
+  for (const offset of offsets) {
+    ctx.beginPath();
+    ctx.arc(centerX + offset.x, centerY + offset.y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function drawFood(
   ctx: CanvasRenderingContext2D,
   state: GameState,
@@ -109,23 +247,21 @@ function drawFood(
 
   const centerX = state.food.x * cellSize + cellSize / 2;
   const centerY = HUD_HEIGHT + state.food.y * cellSize + cellSize / 2 + 1;
-  const bodyRadius = cellSize * 0.3;
 
-  // Runder Körper, Stiel und Blatt ergeben einen kleinen Apfel.
-  ctx.fillStyle = FOOD_COLOR;
-  ctx.beginPath();
-  ctx.arc(centerX, centerY, bodyRadius, 0, Math.PI * 2);
-  ctx.fill();
-
-  const stemTop = centerY - bodyRadius - cellSize * 0.17;
-  ctx.fillStyle = FOOD_STEM_COLOR;
-  ctx.fillRect(centerX - 1, stemTop, 2, cellSize * 0.21);
-
-  const leafRadius = cellSize * 0.1;
-  ctx.fillStyle = FOOD_LEAF_COLOR;
-  ctx.beginPath();
-  ctx.arc(centerX + cellSize * 0.18, stemTop + 1, leafRadius, 0, Math.PI * 2);
-  ctx.fill();
+  switch (fruitKindAt(state.food)) {
+    case "apple":
+      drawApple(ctx, centerX, centerY, cellSize);
+      break;
+    case "cherry":
+      drawCherry(ctx, centerX, centerY, cellSize);
+      break;
+    case "banana":
+      drawBanana(ctx, centerX, centerY, cellSize);
+      break;
+    case "grape":
+      drawGrape(ctx, centerX, centerY, cellSize);
+      break;
+  }
 }
 
 /** Augen relativ zur Kopfmitte; "vorn" liegt in Bewegungsrichtung. */
@@ -157,6 +293,20 @@ function eyeOffsets(direction: Direction, cellSize: number): Point[] {
   }
 }
 
+/** Einheitsvektor in Bewegungsrichtung; die y-Achse zeigt nach unten. */
+function directionVector(direction: Direction): Point {
+  switch (direction) {
+    case "up":
+      return { x: 0, y: -1 };
+    case "down":
+      return { x: 0, y: 1 };
+    case "left":
+      return { x: -1, y: 0 };
+    case "right":
+      return { x: 1, y: 0 };
+  }
+}
+
 function drawSnakeHead(
   ctx: CanvasRenderingContext2D,
   head: Point,
@@ -165,12 +315,32 @@ function drawSnakeHead(
 ): void {
   const centerX = head.x * cellSize + cellSize / 2;
   const centerY = HUD_HEIGHT + head.y * cellSize + cellSize / 2;
+  const radius = cellSize / 2 - 1;
+  const forward = directionVector(direction);
+  const side = { x: -forward.y, y: forward.x };
+  const forwardAngle = Math.atan2(forward.y, forward.x);
   const eyeRadius = Math.max(2, cellSize * 0.09);
 
-  // Runder Kopf hebt sich klar vom eckigen Körper ab.
+  // Hinten gerade, vorne halbrund: Der Bogen spannt die halbe Vorderseite auf.
   ctx.fillStyle = SNAKE_HEAD_COLOR;
   ctx.beginPath();
-  ctx.arc(centerX, centerY, cellSize / 2 - 1, 0, Math.PI * 2);
+  ctx.moveTo(centerX - side.x * radius, centerY - side.y * radius);
+  ctx.arc(
+    centerX,
+    centerY,
+    radius,
+    forwardAngle - Math.PI / 2,
+    forwardAngle + Math.PI / 2,
+  );
+  ctx.lineTo(
+    centerX - forward.x * radius + side.x * radius,
+    centerY - forward.y * radius + side.y * radius,
+  );
+  ctx.lineTo(
+    centerX - forward.x * radius - side.x * radius,
+    centerY - forward.y * radius - side.y * radius,
+  );
+  ctx.closePath();
   ctx.fill();
 
   ctx.fillStyle = SNAKE_EYE_COLOR;
