@@ -12,9 +12,10 @@ import {
   OVERLAY_TEXT_COLOR,
   OVERLAY_TITLE_FONT,
   SNAKE_BODY_COLOR,
+  SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
 } from "../config";
-import type { GameState, GameStatus } from "../game/types";
+import type { Direction, GameState, GameStatus, Point } from "../game/types";
 
 /** Einzige Quelle für die Canvas-Maße in logischen Pixeln. */
 export function canvasSize(
@@ -115,13 +116,70 @@ function drawFood(
   );
 }
 
+/** Augen relativ zur Kopfmitte; "vorn" liegt in Bewegungsrichtung. */
+function eyeOffsets(direction: Direction, cellSize: number): Point[] {
+  const forward = cellSize * 0.18;
+  const side = cellSize * 0.2;
+
+  switch (direction) {
+    case "up":
+      return [
+        { x: -side, y: -forward },
+        { x: side, y: -forward },
+      ];
+    case "down":
+      return [
+        { x: -side, y: forward },
+        { x: side, y: forward },
+      ];
+    case "left":
+      return [
+        { x: -forward, y: -side },
+        { x: -forward, y: side },
+      ];
+    case "right":
+      return [
+        { x: forward, y: -side },
+        { x: forward, y: side },
+      ];
+  }
+}
+
+function drawSnakeHead(
+  ctx: CanvasRenderingContext2D,
+  head: Point,
+  direction: Direction,
+  cellSize: number,
+): void {
+  const centerX = head.x * cellSize + cellSize / 2;
+  const centerY = HUD_HEIGHT + head.y * cellSize + cellSize / 2;
+  const eyeRadius = Math.max(2, cellSize * 0.09);
+
+  // Runder Kopf hebt sich klar vom eckigen Körper ab.
+  ctx.fillStyle = SNAKE_HEAD_COLOR;
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, cellSize / 2 - 1, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = SNAKE_EYE_COLOR;
+  for (const eye of eyeOffsets(direction, cellSize)) {
+    ctx.beginPath();
+    ctx.arc(centerX + eye.x, centerY + eye.y, eyeRadius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function drawSnake(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   cellSize: number,
 ): void {
-  state.snake.forEach((segment, index) => {
-    ctx.fillStyle = index === 0 ? SNAKE_HEAD_COLOR : SNAKE_BODY_COLOR;
+  const head = state.snake[0];
+  const body = state.snake.slice(1);
+
+  // Erst den Körper, dann den Kopf, damit der Kopf oben liegt.
+  body.forEach((segment) => {
+    ctx.fillStyle = SNAKE_BODY_COLOR;
     ctx.fillRect(
       segment.x * cellSize + 1,
       HUD_HEIGHT + segment.y * cellSize + 1,
@@ -129,6 +187,10 @@ function drawSnake(
       cellSize - 2,
     );
   });
+
+  if (head) {
+    drawSnakeHead(ctx, head, state.direction, cellSize);
+  }
 }
 
 function drawHud(

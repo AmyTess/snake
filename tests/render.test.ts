@@ -3,10 +3,11 @@ import {
   DEFAULT_CELL_SIZE,
   FOOD_COLOR,
   HUD_HEIGHT,
+  SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
 } from "../src/config";
 import { createGame } from "../src/game/state";
-import type { GameState } from "../src/game/types";
+import type { Direction, GameState } from "../src/game/types";
 import {
   canvasSize,
   draw,
@@ -41,6 +42,13 @@ interface FillTextCall {
   y: number;
 }
 
+interface ArcCall {
+  fillStyle: string;
+  x: number;
+  y: number;
+  radius: number;
+}
+
 /**
  * Zeichnet nur mit und merkt sich die Aufrufe. `as unknown as` ist nötig, weil
  * der Fake bewusst nur die vom Rendering genutzten Methoden abdeckt.
@@ -49,6 +57,8 @@ function createFakeContext() {
   const clearRects: ClearRectCall[] = [];
   const fillRects: FillRectCall[] = [];
   const fillTexts: FillTextCall[] = [];
+  const arcs: ArcCall[] = [];
+  let pendingArc: { x: number; y: number; radius: number } | null = null;
 
   const fake = {
     fillStyle: "",
@@ -72,10 +82,24 @@ function createFakeContext() {
         y,
       });
     },
+    beginPath(): void {
+      pendingArc = null;
+    },
+    arc(x: number, y: number, radius: number): void {
+      pendingArc = { x, y, radius };
+    },
+    fill(): void {
+      if (pendingArc === null) {
+        return;
+      }
+
+      arcs.push({ fillStyle: this.fillStyle, ...pendingArc });
+      pendingArc = null;
+    },
   };
 
   const ctx = fake as unknown as CanvasRenderingContext2D;
-  return { ctx, clearRects, fillRects, fillTexts };
+  return { ctx, clearRects, fillRects, fillTexts, arcs };
 }
 
 /**
@@ -290,13 +314,55 @@ describe("draw", () => {
     ]);
   });
 
-  it("zeichnet den Kopf in der Kopf-Farbe", () => {
-    const { ctx, fillRects } = createFakeContext();
+  it("zeichnet den Kopf als Kreis mit zwei Augen", () => {
+    const { ctx, arcs } = createFakeContext();
 
     draw(ctx, game(), 0);
 
-    expect(fillRects.some((call) => call.fillStyle === SNAKE_HEAD_COLOR)).toBe(
-      true,
-    );
+    const heads = arcs.filter((call) => call.fillStyle === SNAKE_HEAD_COLOR);
+    const eyes = arcs.filter((call) => call.fillStyle === SNAKE_EYE_COLOR);
+
+    expect(heads).toHaveLength(1);
+    expect(eyes).toHaveLength(2);
   });
+
+  const eyeIsAhead: Record<
+    Direction,
+    (eye: ArcCall, head: ArcCall) => boolean
+  > = {
+    right: (eye, head) => eye.x > head.x,
+    left: (eye, head) => eye.x < head.x,
+    up: (eye, head) => eye.y < head.y,
+    down: (eye, head) => eye.y > head.y,
+  };
+
+  it.each(["right", "left", "up", "down"] as const)(
+    "setzt die Augen bei %s in Bewegungsrichtung",
+    (direction) => {
+      const { ctx, arcs } = createFakeContext();
+      const state = game({ direction });
+
+      draw(ctx, state, 0);
+
+      const head = arcs.find((call) => call.fillStyle === SNAKE_HEAD_COLOR);
+      const eyes = arcs.filter((call) => call.fillStyle === SNAKE_EYE_COLOR);
+
+      expect(head).toBeDefined();
+      if (!head) {
+        return;
+      }
+
+      const isAhead = eyeIsAhead[direction];
+      expect(eyes.every((eye) => isAhead(eye, head))).toBe(true);
+
+      const eyesAreOnBothSides =
+        direction === "left" || direction === "right"
+          ? eyes.some((eye) => eye.y < head.y) &&
+            eyes.some((eye) => eye.y > head.y)
+          : eyes.some((eye) => eye.x < head.x) &&
+            eyes.some((eye) => eye.x > head.x);
+
+      expect(eyesAreOnBothSides).toBe(true);
+    },
+  );
 });

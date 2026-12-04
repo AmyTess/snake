@@ -21,6 +21,7 @@ export const HUD_HEIGHT = 32;
 
 export const FOOD_COLOR = "#f97316";
 export const SNAKE_HEAD_COLOR = "#4ade80";
+export const SNAKE_EYE_COLOR = "#0b1120";
 export const SNAKE_BODY_COLOR = "#22c55e";
 export const BOARD_LIGHT_COLOR = "#111827";
 export const BOARD_DARK_COLOR = "#0f172a";
