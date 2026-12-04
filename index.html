@@ -77,7 +77,7 @@
 
         <section id="settings" class="overlay" aria-label="Einstellungen" hidden>
           <h2>Einstellungen</h2>
-          <fieldset class="tempo">
+          <fieldset class="settings-group">
             <legend>Tempo</legend>
             <label>
               <input type="radio" name="tempo" value="slow" />
@@ -90,6 +90,13 @@
             <label>
               <input type="radio" name="tempo" value="fast" />
               Schnell
+            </label>
+          </fieldset>
+          <fieldset class="settings-group">
+            <legend>Sound</legend>
+            <label>
+              <input type="checkbox" id="sound-enabled" />
+              Soundeffekte
             </label>
           </fieldset>
           <button type="button" data-action="back">Zurück</button>

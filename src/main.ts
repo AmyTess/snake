@@ -19,7 +19,14 @@ import { bindKeyboard } from "./input/keyboard";
 import type { InputAction } from "./input/keyboard";
 import { loadPlayerName, savePlayerName } from "./player-name";
 import { canvasSize, draw, fitCanvas } from "./render/canvas";
-import { isTempo, loadTempo, saveTempo } from "./settings";
+import {
+  isTempo,
+  loadSoundEnabled,
+  loadTempo,
+  saveSoundEnabled,
+  saveTempo,
+} from "./settings";
+import { playEatSound, playRecordSound, unlockSound } from "./sound";
 import type { StorageLike } from "./storage";
 
 type MenuScreen =
@@ -54,6 +61,7 @@ const scoreEmpty = requireElement<HTMLElement>("#score-empty");
 const saveScoreForm = requireElement<HTMLFormElement>("#save-score-form");
 const playerNameInput = requireElement<HTMLInputElement>("#player-name");
 const finalScore = requireElement<HTMLElement>("#final-score");
+const soundToggle = requireElement<HTMLInputElement>("#sound-enabled");
 
 playerNameInput.maxLength = MAX_PLAYER_NAME_LENGTH;
 
@@ -74,6 +82,7 @@ function getStorage(): StorageLike {
 const storage = getStorage();
 let highscore = loadHighscore(storage);
 let tempo: Tempo = loadTempo(storage);
+let soundEnabled = loadSoundEnabled(storage);
 let state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
 let menuScreen: MenuScreen = "main";
 let pendingScore: number | null = null;
@@ -131,6 +140,10 @@ function beginScoreEntry(): void {
     return;
   }
 
+  if (soundEnabled) {
+    playRecordSound();
+  }
+
   pendingScore = state.score;
   const unit = state.score === 1 ? "Punkt" : "Punkte";
   finalScore.textContent = `${state.score} ${unit}`;
@@ -159,6 +172,11 @@ function discardScore(): void {
 }
 
 function startNewGame(): void {
+  if (soundEnabled) {
+    // Innerhalb der Nutzeraktion freischalten, damit der Browser Audio erlaubt.
+    unlockSound();
+  }
+
   state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
   state = startPauseOrRestart(state);
   showScreen("none");
@@ -303,6 +321,17 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
   });
 }
 
+soundToggle.checked = soundEnabled;
+soundToggle.addEventListener("change", () => {
+  soundEnabled = soundToggle.checked;
+  saveSoundEnabled(storage, soundEnabled);
+
+  // Kurze Hörprobe, damit der Schalter sofort Rückmeldung gibt.
+  if (soundEnabled) {
+    playEatSound();
+  }
+});
+
 window.addEventListener("resize", () => {
   ctx = fitCanvas(canvas, width, height);
   render();
@@ -327,9 +356,14 @@ function frame(timestamp: number): void {
     accumulatedMs += elapsedMs;
     while (accumulatedMs >= tickIntervalMs(state.score, tempo)) {
       accumulatedMs -= tickIntervalMs(state.score, tempo);
+      const previousScore = state.score;
       state = step(state);
       if (state.status === "gameover" || state.status === "won") {
         beginScoreEntry();
+      }
+      const ate = state.score > previousScore;
+      if (ate && state.status === "playing" && soundEnabled) {
+        playEatSound();
       }
       render();
       if (state.status !== "playing") {

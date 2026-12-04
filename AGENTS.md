@@ -40,10 +40,11 @@ Definition of Done: `typecheck`, `test` und `build` sind grün.
 | `src/render/canvas.ts` | zeichnet Board, Futter, Snake, HUD und Overlays (DPR-fähig) |
 | `src/highscore.ts`   | Highscore und Bestenliste (Top 5) mit Namen laden, speichern und zurücksetzen (Storage injiziert, Fallback) |
 | `src/player-name.ts` | Spielernamen bereinigen, laden und speichern     |
-| `src/settings.ts`    | Tempo laden, speichern und validieren             |
-| `src/storage.ts`     | abgesicherte Storage-Zugriffe für Bestenliste, Spielernamen und Tempo |
+| `src/settings.ts`    | Tempo und Sound laden, speichern und validieren  |
+| `src/sound.ts`       | kurze, synthetische Soundeffekte (Web Audio API) |
+| `src/storage.ts`     | abgesicherte Storage-Zugriffe für Bestenliste, Spielernamen, Tempo und Sound |
 | `src/main.ts`        | Verdrahtung: Menüs, Canvas, State, rAF-Loop, Rendern |
-| `tests/`             | Vitest-Tests für Spiellogik, Eingabe, Rendering, Bestenliste und Einstellungen |
+| `tests/`             | Vitest-Tests für Spiellogik, Eingabe, Rendering, Bestenliste, Einstellungen und Sound |
 | `index.html`         | Seite mit Canvas und Menü-Overlays                |
 
 **Harte Regel:** `src/game/` importiert nichts aus `render/`, `main.ts` oder
@@ -113,5 +114,7 @@ Konstanten in `src/config.ts`. P2 enthält zusätzlich die Review-Fixes
 vollem Board); P7 schützt die Storage-Zugriffe und testet die Randfälle. Haupt-
 und Pausenmenü sowie die Bestenliste liegen als HTML-Overlays in `index.html`;
 `src/main.ts` verdrahtet sie mit State und Tastatur. Nach einem Top-5-Ergebnis
-fragt ein Overlay nach dem Spielernamen. Bestenliste, letzter Spielername und
-Tempo nutzen gemeinsam die abgesicherten Helfer in `src/storage.ts`.
+fragt ein Overlay nach dem Spielernamen. Bestenliste, letzter Spielername, Tempo
+und Sound-Einstellung nutzen gemeinsam die abgesicherten Helfer in
+`src/storage.ts`. Die Soundeffekte kommen synthetisch aus `src/sound.ts` (Web
+Audio, keine Audiodateien); sie begleiten nur Futter und neue Bestwerte.

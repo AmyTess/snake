@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isTempo, loadTempo, saveTempo } from "../src/settings";
+import {
+  isTempo,
+  loadSoundEnabled,
+  loadTempo,
+  saveSoundEnabled,
+  saveTempo,
+} from "../src/settings";
 import type { StorageLike } from "../src/storage";
 
 interface FakeStorage extends StorageLike {
@@ -82,5 +88,63 @@ describe("isTempo", () => {
     expect(isTempo("fast")).toBe(true);
     expect(isTempo("turbo")).toBe(false);
     expect(isTempo("")).toBe(false);
+  });
+});
+
+describe("loadSoundEnabled", () => {
+  it("ist standardmäßig an", () => {
+    expect(loadSoundEnabled(createStorage())).toBe(true);
+  });
+
+  it("liest den gespeicherten Zustand", () => {
+    expect(loadSoundEnabled(createStorage({ "snake.sound": "on" }))).toBe(true);
+    expect(loadSoundEnabled(createStorage({ "snake.sound": "off" }))).toBe(
+      false,
+    );
+  });
+
+  it("fällt bei kaputten Werten auf an zurück", () => {
+    expect(loadSoundEnabled(createStorage({ "snake.sound": "vielleicht" }))).toBe(
+      true,
+    );
+    expect(loadSoundEnabled(createStorage({ "snake.sound": "" }))).toBe(true);
+  });
+
+  it("liefert an, wenn getItem wirft", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        throw new Error("Storage gesperrt");
+      },
+      setItem(): void {},
+    };
+
+    expect(loadSoundEnabled(storage)).toBe(true);
+  });
+});
+
+describe("saveSoundEnabled", () => {
+  it("speichert an und aus und lädt den Zustand wieder", () => {
+    const storage = createStorage();
+
+    saveSoundEnabled(storage, false);
+    expect(storage.values.get("snake.sound")).toBe("off");
+    expect(loadSoundEnabled(storage)).toBe(false);
+
+    saveSoundEnabled(storage, true);
+    expect(storage.values.get("snake.sound")).toBe("on");
+    expect(loadSoundEnabled(storage)).toBe(true);
+  });
+
+  it("wirft nicht, wenn setItem wirft", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        return null;
+      },
+      setItem(): void {
+        throw new Error("Storage gesperrt");
+      },
+    };
+
+    expect(() => saveSoundEnabled(storage, false)).not.toThrow();
   });
 });
