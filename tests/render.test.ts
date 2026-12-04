@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_CELL_SIZE,
   FOOD_COLOR,
+  FOOD_LEAF_COLOR,
+  FOOD_STEM_COLOR,
   HUD_HEIGHT,
   SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
@@ -263,20 +265,57 @@ describe("draw", () => {
     expect(fillRects[0]?.y).toBe(HUD_HEIGHT);
   });
 
-  it("zeichnet das Futter in der Futterfarbe", () => {
-    const { ctx, fillRects } = createFakeContext();
+  it("zeichnet den Apfelkörper mittig in der Futterzelle", () => {
+    const { ctx, arcs } = createFakeContext();
 
-    draw(ctx, game({ food: { x: 3, y: 4 } }), 0);
+    draw(ctx, game({ food: { x: 3, y: 4 } }), DEFAULT_CELL_SIZE);
 
-    expect(fillRects.some((call) => call.fillStyle === FOOD_COLOR)).toBe(true);
+    const body = arcs.find((call) => call.fillStyle === FOOD_COLOR);
+
+    expect(body).toBeDefined();
+    if (!body) {
+      return;
+    }
+
+    // Zelle (3, 4) bei 24 px: Mitte x = 3*24+12, y = HUD + 4*24+12+1.
+    expect(body.x).toBe(84);
+    expect(body.y).toBe(141);
+    expect(body.radius).toBeCloseTo(7.2);
   });
 
-  it("zeichnet ohne Futter keine Futterfarbe", () => {
-    const { ctx, fillRects } = createFakeContext();
+  it("ergänzt den Apfel um Stiel und Blatt", () => {
+    const { ctx, arcs, fillRects } = createFakeContext();
+
+    draw(ctx, game({ food: { x: 3, y: 4 } }), DEFAULT_CELL_SIZE);
+
+    const stem = fillRects.find(
+      (call) => call.fillStyle === FOOD_STEM_COLOR,
+    );
+    const leaf = arcs.find((call) => call.fillStyle === FOOD_LEAF_COLOR);
+
+    expect(stem).toBeDefined();
+    expect(leaf).toBeDefined();
+    if (!stem || !leaf) {
+      return;
+    }
+
+    expect(stem.x).toBe(83);
+    expect(stem.y).toBeCloseTo(129.72);
+    expect(stem.height).toBeCloseTo(5.04);
+    expect(leaf.x).toBeCloseTo(88.32);
+    expect(leaf.y).toBeCloseTo(130.72);
+  });
+
+  it("zeichnet ohne Futter kein Futter", () => {
+    const { ctx, arcs, fillRects } = createFakeContext();
 
     draw(ctx, game({ food: null }), 0);
 
-    expect(fillRects.some((call) => call.fillStyle === FOOD_COLOR)).toBe(false);
+    expect(arcs.some((call) => call.fillStyle === FOOD_COLOR)).toBe(false);
+    expect(arcs.some((call) => call.fillStyle === FOOD_LEAF_COLOR)).toBe(false);
+    expect(fillRects.some((call) => call.fillStyle === FOOD_STEM_COLOR)).toBe(
+      false,
+    );
   });
 
   it("schreibt den Score in die HUD-Leiste", () => {

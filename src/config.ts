@@ -19,7 +19,9 @@ export const DEFAULT_CELL_SIZE = 24;
 /** Höhe der HUD-Leiste über dem Spielfeld. */
 export const HUD_HEIGHT = 32;
 
-export const FOOD_COLOR = "#f97316";
+export const FOOD_COLOR = "#ef4444";
+export const FOOD_STEM_COLOR = "#78350f";
+export const FOOD_LEAF_COLOR = "#84cc16";
 export const SNAKE_HEAD_COLOR = "#4ade80";
 export const SNAKE_EYE_COLOR = "#0b1120";
 export const SNAKE_BODY_COLOR = "#22c55e";

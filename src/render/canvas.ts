@@ -3,6 +3,8 @@ import {
   BOARD_LIGHT_COLOR,
   DEFAULT_CELL_SIZE,
   FOOD_COLOR,
+  FOOD_LEAF_COLOR,
+  FOOD_STEM_COLOR,
   HUD_BACKGROUND_COLOR,
   HUD_FONT,
   HUD_HEIGHT,
@@ -105,15 +107,25 @@ function drawFood(
     return;
   }
 
-  // Kleiner Rand, damit das Futter nicht mit den Kachelrändern verschmilzt.
-  const padding = 4;
+  const centerX = state.food.x * cellSize + cellSize / 2;
+  const centerY = HUD_HEIGHT + state.food.y * cellSize + cellSize / 2 + 1;
+  const bodyRadius = cellSize * 0.3;
+
+  // Runder Körper, Stiel und Blatt ergeben einen kleinen Apfel.
   ctx.fillStyle = FOOD_COLOR;
-  ctx.fillRect(
-    state.food.x * cellSize + padding,
-    HUD_HEIGHT + state.food.y * cellSize + padding,
-    cellSize - padding * 2,
-    cellSize - padding * 2,
-  );
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, bodyRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  const stemTop = centerY - bodyRadius - cellSize * 0.17;
+  ctx.fillStyle = FOOD_STEM_COLOR;
+  ctx.fillRect(centerX - 1, stemTop, 2, cellSize * 0.21);
+
+  const leafRadius = cellSize * 0.1;
+  ctx.fillStyle = FOOD_LEAF_COLOR;
+  ctx.beginPath();
+  ctx.arc(centerX + cellSize * 0.18, stemTop + 1, leafRadius, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 /** Augen relativ zur Kopfmitte; "vorn" liegt in Bewegungsrichtung. */
