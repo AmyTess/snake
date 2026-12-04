@@ -20,13 +20,15 @@ Dann die angezeigte URL öffnen (standardmäßig <http://localhost:5173>).
 Aktueller Stand: P0–P7 und die folgenden Ausbaustufen sind umgesetzt. Ein
 Hauptmenü führt zu Spiel, Bestenliste, Anleitung und Einstellungen; im Spiel
 öffnet Esc das Pausenmenü mit Fortsetzen, Neustart und Zurück zum Menü. Die
-Bestenliste zeigt die besten fünf Runden und lässt sich dort zurücksetzen. In
-den Einstellungen lässt sich das Tempo (Langsam/Normal/Schnell) wählen.
-Leertaste oder P startet, pausiert und startet nach Game over neu,
-Pfeiltasten/WASD steuern die Schlange. Futter, Punktestand und Highscore werden
-direkt im Canvas angezeigt. Bestenliste und Tempo liegen im `localStorage`,
-überleben einen Reload und lassen sich zurücksetzen bzw. ändern. Alle
-Konstanten stehen in `src/config.ts`.
+Bestenliste zeigt die besten fünf Runden mit Name und lässt sich dort
+zurücksetzen. Nach einem Top-5-Ergebnis fragt das Spiel nach einem Namen; der
+zuletzt genutzte Name wird beim nächsten Mal vorgeschlagen. In den Einstellungen
+lässt sich das Tempo (Langsam/Normal/Schnell) wählen. Leertaste oder P startet,
+pausiert und startet nach Game over neu, Pfeiltasten/WASD steuern die Schlange.
+Futter, Punktestand und Highscore werden direkt im Canvas angezeigt. Bestenliste,
+letzter Spielername und Tempo liegen im `localStorage`, überleben einen Reload
+und lassen sich zurücksetzen bzw. ändern. Alle Konstanten stehen in
+`src/config.ts`.
 
 ## Scripts
 
@@ -49,7 +51,8 @@ npm.cmd run preview     # Build lokal ansehen
 | `src/game/timing.ts`   | Tick-Intervall abhängig von Score und Tempo           |
 | `src/input/keyboard.ts` | Tastatur-Mapping und `bindKeyboard`                 |
 | `src/render/canvas.ts` | Board, Futter, Snake, HUD und Overlays; Maße und DPR |
-| `src/highscore.ts`     | Highscore und Bestenliste (Top 5) laden, speichern und zurücksetzen |
+| `src/highscore.ts`     | Highscore und Bestenliste (Top 5) mit Namen laden, speichern und zurücksetzen |
+| `src/player-name.ts`   | Spielernamen bereinigen, laden und speichern         |
 | `src/settings.ts`      | Tempo laden, speichern und validieren                 |
 | `src/storage.ts`       | abgesicherte `localStorage`-Zugriffe                  |
 | `src/main.ts`          | Menüs, Canvas, State und rAF-Loop                     |

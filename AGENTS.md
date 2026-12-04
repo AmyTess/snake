@@ -38,9 +38,10 @@ Definition of Done: `typecheck`, `test` und `build` sind grün.
 | `src/game/timing.ts` | Tick-Intervall abhängig von Score und Tempo       |
 | `src/input/keyboard.ts` | Tastatur-Mapping und `bindKeyboard` (DOM-seitig) |
 | `src/render/canvas.ts` | zeichnet Board, Futter, Snake, HUD und Overlays (DPR-fähig) |
-| `src/highscore.ts`   | Highscore und Bestenliste (Top 5) laden, speichern und zurücksetzen (Storage injiziert, Fallback) |
+| `src/highscore.ts`   | Highscore und Bestenliste (Top 5) mit Namen laden, speichern und zurücksetzen (Storage injiziert, Fallback) |
+| `src/player-name.ts` | Spielernamen bereinigen, laden und speichern     |
 | `src/settings.ts`    | Tempo laden, speichern und validieren             |
-| `src/storage.ts`     | abgesicherte Storage-Zugriffe für Bestenliste und Tempo |
+| `src/storage.ts`     | abgesicherte Storage-Zugriffe für Bestenliste, Spielernamen und Tempo |
 | `src/main.ts`        | Verdrahtung: Menüs, Canvas, State, rAF-Loop, Rendern |
 | `tests/`             | Vitest-Tests für Spiellogik, Eingabe, Rendering, Bestenliste und Einstellungen |
 | `index.html`         | Seite mit Canvas und Menü-Overlays                |
@@ -111,5 +112,6 @@ Konstanten in `src/config.ts`. P2 enthält zusätzlich die Review-Fixes
 (Eingabevalidierung in `createGame`, RNG-Vertrag in `spawnFood`, Sieg nur bei
 vollem Board); P7 schützt die Storage-Zugriffe und testet die Randfälle. Haupt-
 und Pausenmenü sowie die Bestenliste liegen als HTML-Overlays in `index.html`;
-`src/main.ts` verdrahtet sie mit State und Tastatur. Bestenliste und Tempo
-nutzen gemeinsam die abgesicherten Helfer in `src/storage.ts`.
+`src/main.ts` verdrahtet sie mit State und Tastatur. Nach einem Top-5-Ergebnis
+fragt ein Overlay nach dem Spielernamen. Bestenliste, letzter Spielername und
+Tempo nutzen gemeinsam die abgesicherten Helfer in `src/storage.ts`.

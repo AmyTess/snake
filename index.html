@@ -42,6 +42,27 @@
           </button>
         </section>
 
+        <section id="save-score" class="overlay" aria-label="Score speichern" hidden>
+          <h2>Neuer Highscore</h2>
+          <p id="final-score" class="final-score"></p>
+          <form id="save-score-form" class="save-score-form">
+            <label for="player-name">Name</label>
+            <input
+              id="player-name"
+              name="player-name"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div class="menu-list">
+              <button type="submit">Eintragen</button>
+              <button type="button" data-action="discard-score">
+                Nicht speichern
+              </button>
+            </div>
+          </form>
+        </section>
+
         <section id="instructions" class="overlay" aria-label="Anleitung" hidden>
           <h2>Anleitung</h2>
           <ul class="rules">

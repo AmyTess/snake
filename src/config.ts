@@ -7,6 +7,8 @@ export const MAX_PENDING_DIRECTIONS = 2;
 
 // Bestenliste
 export const MAX_SCORES = 5;
+export const DEFAULT_PLAYER_NAME = "Spieler";
+export const MAX_PLAYER_NAME_LENGTH = 12;
 
 // Tick
 export type Tempo = "slow" | "normal" | "fast";

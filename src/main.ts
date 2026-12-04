@@ -1,16 +1,23 @@
 import "./style.css";
-import { BOARD_HEIGHT, BOARD_WIDTH, MAX_FRAME_MS } from "./config";
+import {
+  BOARD_HEIGHT,
+  BOARD_WIDTH,
+  MAX_FRAME_MS,
+  MAX_PLAYER_NAME_LENGTH,
+} from "./config";
 import type { Tempo } from "./config";
 import { createGame, startPauseOrRestart, step, turn } from "./game/state";
 import { tickIntervalMs } from "./game/timing";
 import {
   loadHighscore,
   loadScores,
+  qualifiesForScores,
   recordScore,
   resetHighscore,
 } from "./highscore";
 import { bindKeyboard } from "./input/keyboard";
 import type { InputAction } from "./input/keyboard";
+import { loadPlayerName, savePlayerName } from "./player-name";
 import { canvasSize, draw, fitCanvas } from "./render/canvas";
 import { isTempo, loadTempo, saveTempo } from "./settings";
 import type { StorageLike } from "./storage";
@@ -19,6 +26,7 @@ type MenuScreen =
   | "main"
   | "pause"
   | "scores"
+  | "save-score"
   | "instructions"
   | "settings"
   | "none";
@@ -37,11 +45,17 @@ const screens = {
   main: requireElement<HTMLElement>("#main-menu"),
   pause: requireElement<HTMLElement>("#pause-menu"),
   scores: requireElement<HTMLElement>("#leaderboard"),
+  "save-score": requireElement<HTMLElement>("#save-score"),
   instructions: requireElement<HTMLElement>("#instructions"),
   settings: requireElement<HTMLElement>("#settings"),
 };
 const scoreList = requireElement<HTMLOListElement>("#score-list");
 const scoreEmpty = requireElement<HTMLElement>("#score-empty");
+const saveScoreForm = requireElement<HTMLFormElement>("#save-score-form");
+const playerNameInput = requireElement<HTMLInputElement>("#player-name");
+const finalScore = requireElement<HTMLElement>("#final-score");
+
+playerNameInput.maxLength = MAX_PLAYER_NAME_LENGTH;
 
 // Manche Browser (Privacy-Modus, Sandbox) verweigern localStorage; ohne Storage
 // läuft das Spiel weiter, Highscore, Bestenliste und Tempo gelten nur bis zum
@@ -62,6 +76,7 @@ let highscore = loadHighscore(storage);
 let tempo: Tempo = loadTempo(storage);
 let state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
 let menuScreen: MenuScreen = "main";
+let pendingScore: number | null = null;
 
 const { width, height } = canvasSize(state);
 let ctx = fitCanvas(canvas, width, height);
@@ -73,9 +88,17 @@ function render(): void {
 function renderScores(): void {
   const scores = loadScores(storage);
   scoreList.replaceChildren(
-    ...scores.map((score) => {
+    ...scores.map((entry) => {
       const item = document.createElement("li");
-      item.textContent = String(score);
+      const name = document.createElement("span");
+      const points = document.createElement("span");
+
+      name.className = "score-name";
+      name.textContent = entry.name;
+      points.className = "score-score";
+      points.textContent = String(entry.score);
+
+      item.append(name, points);
       return item;
     }),
   );
@@ -87,6 +110,7 @@ function showScreen(screen: MenuScreen): void {
   screens.main.hidden = screen !== "main";
   screens.pause.hidden = screen !== "pause";
   screens.scores.hidden = screen !== "scores";
+  screens["save-score"].hidden = screen !== "save-score";
   screens.instructions.hidden = screen !== "instructions";
   screens.settings.hidden = screen !== "settings";
 
@@ -100,6 +124,38 @@ function showScreen(screen: MenuScreen): void {
   }
 
   screens[screen].querySelector<HTMLElement>("button, input")?.focus();
+}
+
+function beginScoreEntry(): void {
+  if (!qualifiesForScores(storage, state.score)) {
+    return;
+  }
+
+  pendingScore = state.score;
+  const unit = state.score === 1 ? "Punkt" : "Punkte";
+  finalScore.textContent = `${state.score} ${unit}`;
+  playerNameInput.value = loadPlayerName(storage);
+  showScreen("save-score");
+  playerNameInput.select();
+}
+
+function submitScore(): void {
+  if (pendingScore === null) {
+    return;
+  }
+
+  savePlayerName(storage, playerNameInput.value);
+  const scores = recordScore(storage, playerNameInput.value, pendingScore);
+  highscore = scores[0]?.score ?? 0;
+  pendingScore = null;
+  render();
+  showScreen("scores");
+}
+
+function discardScore(): void {
+  pendingScore = null;
+  showScreen("none");
+  render();
 }
 
 function startNewGame(): void {
@@ -138,6 +194,10 @@ function backToMenu(): void {
 function handleEscape(): void {
   if (menuScreen === "pause") {
     resumeGame();
+    return;
+  }
+  if (menuScreen === "save-score") {
+    discardScore();
     return;
   }
   if (
@@ -196,6 +256,7 @@ const actionHandlers: Record<string, () => void> = {
   instructions: () => showScreen("instructions"),
   settings: () => showScreen("settings"),
   back: () => showScreen("main"),
+  "discard-score": discardScore,
   "reset-scores": () => {
     resetHighscore(storage);
     highscore = 0;
@@ -216,6 +277,11 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
     actionHandlers[action]?.();
   });
 }
+
+saveScoreForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  submitScore();
+});
 
 function applyTempo(value: string): void {
   if (!isTempo(value)) {
@@ -263,8 +329,7 @@ function frame(timestamp: number): void {
       accumulatedMs -= tickIntervalMs(state.score, tempo);
       state = step(state);
       if (state.status === "gameover" || state.status === "won") {
-        const scores = recordScore(storage, state.score);
-        highscore = scores[0] ?? 0;
+        beginScoreEntry();
       }
       render();
       if (state.status !== "playing") {

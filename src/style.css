@@ -107,9 +107,10 @@ canvas:focus-visible {
 
 .score-list li {
   counter-increment: rank;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
   padding: 0.4rem 0.75rem;
   border-radius: 0.35rem;
   background: #0f172a;
@@ -120,9 +121,53 @@ canvas:focus-visible {
   color: #94a3b8;
 }
 
+.score-name {
+  color: #cbd5e1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-score {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
 .score-empty {
   margin: 0;
   color: #94a3b8;
+}
+
+.final-score {
+  margin: 0;
+  color: #cbd5e1;
+}
+
+.save-score-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.save-score-form label {
+  color: #94a3b8;
+}
+
+.save-score-form input {
+  font: inherit;
+  color: #e2e8f0;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  width: 12rem;
+  text-align: center;
+}
+
+.save-score-form input:focus-visible {
+  outline: 2px solid #4ade80;
+  outline-offset: 2px;
 }
 
 .tempo {
