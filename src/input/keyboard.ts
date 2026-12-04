@@ -2,7 +2,8 @@ import type { Direction } from "../game/types";
 
 export type InputAction =
   | { type: "turn"; direction: Direction }
-  | { type: "startPauseRestart" };
+  | { type: "startPauseRestart" }
+  | { type: "toggleMenu" };
 
 /** Übersetzt eine Taste in eine Aktion. Unbekannte Tasten liefern `null`. */
 export function actionForKey(key: string): InputAction | null {
@@ -27,6 +28,8 @@ export function actionForKey(key: string): InputAction | null {
     case "p":
     case "P":
       return { type: "startPauseRestart" };
+    case "Escape":
+      return { type: "toggleMenu" };
     default:
       return null;
   }
@@ -46,6 +49,7 @@ function hasModifier(event: ModifierEvent): boolean {
 export function bindKeyboard(
   target: Window,
   onAction: (action: InputAction) => void,
+  isEnabled: (action: InputAction) => boolean = () => true,
 ): () => void {
   function handleKeyDown(event: KeyboardEvent): void {
     if (hasModifier(event)) {
@@ -53,7 +57,7 @@ export function bindKeyboard(
     }
 
     const action = actionForKey(event.key);
-    if (action === null) {
+    if (action === null || !isEnabled(action)) {
       return;
     }
 

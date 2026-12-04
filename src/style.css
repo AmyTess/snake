@@ -45,6 +45,77 @@ canvas:focus-visible {
   outline-offset: 4px;
 }
 
+.game-shell {
+  position: relative;
+  display: inline-block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  background: rgba(2, 6, 23, 0.92);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.menu-list button {
+  min-width: 12rem;
+}
+
+.rules {
+  margin: 0;
+  padding-left: 1.25rem;
+  max-width: 22rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: #cbd5e1;
+  text-align: left;
+}
+
+.tempo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #334155;
+  border-radius: 0.5rem;
+}
+
+.tempo legend {
+  padding: 0 0.35rem;
+  color: #94a3b8;
+}
+
+.tempo label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 button {
   font: inherit;
   color: #e2e8f0;

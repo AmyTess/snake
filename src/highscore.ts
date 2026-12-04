@@ -1,33 +1,10 @@
-/**
- * Speicher, den die Highscore-Funktionen brauchen. Im Browser ist das
- * `window.localStorage`, in Tests ein einfaches Fake-Objekt.
- */
-export interface HighscoreStorage {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
+import { readItem, writeItem } from "./storage";
+import type { StorageLike } from "./storage";
+
+/** Speicher, den die Highscore-Funktionen brauchen. */
+export type HighscoreStorage = StorageLike;
 
 const HIGHSCORE_KEY = "snake.highscore";
-
-function readItem(storage: HighscoreStorage, key: string): string | null {
-  try {
-    return storage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeItem(
-  storage: HighscoreStorage,
-  key: string,
-  value: string,
-): void {
-  try {
-    storage.setItem(key, value);
-  } catch {
-    // Highscore gilt dann nur für diese Sitzung.
-  }
-}
 
 export function loadHighscore(storage: HighscoreStorage): number {
   const raw = readItem(storage, HIGHSCORE_KEY);

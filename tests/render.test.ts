@@ -274,8 +274,14 @@ describe("overlayLines", () => {
   it.each([
     ["ready", ["Leertaste zum Starten", "Pfeiltasten oder WASD zum Lenken"]],
     ["paused", ["Pause", "Leertaste zum Weiter"]],
-    ["gameover", ["Game over", "Leertaste für eine neue Runde"]],
-    ["won", ["Gewonnen!", "Leertaste für eine neue Runde"]],
+    [
+      "gameover",
+      ["Game over", "Leertaste für eine neue Runde", "Esc für das Menü"],
+    ],
+    [
+      "won",
+      ["Gewonnen!", "Leertaste für eine neue Runde", "Esc für das Menü"],
+    ],
   ] as const)("liefert die Texte für %s", (status, expected) => {
     expect(overlayLines(status)).toEqual(expected);
   });

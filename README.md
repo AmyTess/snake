@@ -17,13 +17,14 @@ Dann die angezeigte URL öffnen (standardmäßig <http://localhost:5173>).
 > Windows/PowerShell: `npm.ps1` ist oft durch die Execution Policy blockiert.
 > Deshalb `npm.cmd`. In cmd oder bash genügt `npm`.
 
-Aktueller Stand: P0–P7, die Roadmap ist abgeschlossen. Das Spiel ist
-vollständig spielbar: Leertaste oder P startet, pausiert und startet nach Game
-over neu, Pfeiltasten/WASD steuern die Schlange. Futter, Punktestand und
-Highscore werden direkt im Canvas angezeigt, Overlays führen durch Start,
-Pause, Game over und Sieg. Der Highscore liegt im `localStorage`, überlebt
-einen Reload und lässt sich mit einer Schaltfläche zurücksetzen. Alle
-Konstanten stehen in `src/config.ts`.
+Aktueller Stand: P0–P7 und die folgenden Ausbaustufen sind umgesetzt. Ein
+Hauptmenü führt zu Spiel, Anleitung und Einstellungen; im Spiel öffnet Esc das
+Pausenmenü mit Fortsetzen, Neustart und Zurück zum Menü. In den Einstellungen
+lässt sich das Tempo (Langsam/Normal/Schnell) wählen. Leertaste oder P startet,
+pausiert und startet nach Game over neu, Pfeiltasten/WASD steuern die
+Schlange. Futter, Punktestand und Highscore werden direkt im Canvas angezeigt.
+Highscore und Tempo liegen im `localStorage`, überleben einen Reload und lassen
+sich zurücksetzen bzw. ändern. Alle Konstanten stehen in `src/config.ts`.
 
 ## Scripts
 
@@ -40,16 +41,18 @@ npm.cmd run preview     # Build lokal ansehen
 
 | Pfad                   | Zweck                                                |
 | ---------------------- | ---------------------------------------------------- |
-| `src/config.ts`        | zentrale Konstanten: Feldgröße, Tick, Farben, Maße   |
+| `src/config.ts`        | zentrale Konstanten: Feldgröße, Tempo, Farben, Maße  |
 | `src/game/types.ts`    | `Point`, `Direction`, `GameState`, `GameStatus`, `Rng` |
 | `src/game/state.ts`    | reine Spiellogik: `createGame`, `step`, `turn`, Statusübergänge |
-| `src/game/timing.ts`   | Tick-Intervall abhängig vom Score                     |
+| `src/game/timing.ts`   | Tick-Intervall abhängig von Score und Tempo           |
 | `src/input/keyboard.ts` | Tastatur-Mapping und `bindKeyboard`                 |
 | `src/render/canvas.ts` | Board, Futter, Snake, HUD und Overlays; Maße und DPR |
 | `src/highscore.ts`     | Highscore laden, speichern und zurücksetzen          |
-| `src/main.ts`          | Canvas, State und rAF-Loop                            |
-| `tests/`               | Vitest-Tests für Spiellogik, Eingabe, Rendering und Highscore |
-| `index.html`           | Seite mit Canvas und Reset-Schaltfläche              |
+| `src/settings.ts`      | Tempo laden, speichern und validieren                 |
+| `src/storage.ts`       | abgesicherte `localStorage`-Zugriffe                  |
+| `src/main.ts`          | Menüs, Canvas, State und rAF-Loop                     |
+| `tests/`               | Vitest-Tests für Spiellogik, Eingabe, Rendering, Highscore und Einstellungen |
+| `index.html`           | Seite mit Canvas, Menüs und Reset-Schaltfläche        |
 
 ## Lernen
 

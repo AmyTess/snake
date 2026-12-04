@@ -8,11 +8,63 @@
   <body>
     <main>
       <h1>Snake</h1>
-      <canvas id="game" tabindex="0" aria-label="Spielfeld"></canvas>
+      <div class="game-shell">
+        <canvas id="game" tabindex="0" aria-label="Spielfeld"></canvas>
+
+        <section id="main-menu" class="overlay" aria-label="Hauptmenü">
+          <h2>Menü</h2>
+          <div class="menu-list">
+            <button type="button" data-action="start">Spiel starten</button>
+            <button type="button" data-action="instructions">Anleitung</button>
+            <button type="button" data-action="settings">Einstellungen</button>
+          </div>
+        </section>
+
+        <section id="pause-menu" class="overlay" aria-label="Pausenmenü" hidden>
+          <h2>Pause</h2>
+          <div class="menu-list">
+            <button type="button" data-action="resume">Fortsetzen</button>
+            <button type="button" data-action="restart">Neustart</button>
+            <button type="button" data-action="menu">Zurück zum Menü</button>
+          </div>
+        </section>
+
+        <section id="instructions" class="overlay" aria-label="Anleitung" hidden>
+          <h2>Anleitung</h2>
+          <ul class="rules">
+            <li>Friss das Futter, um zu wachsen und Punkte zu sammeln.</li>
+            <li>Triff keine Wand und beiße dich nicht selbst.</li>
+            <li>Pfeiltasten oder WASD steuern die Schlange.</li>
+            <li>Leertaste oder P pausiert und startet neu.</li>
+            <li>Esc öffnet die Pause bzw. das Menü.</li>
+          </ul>
+          <button type="button" data-action="back">Zurück</button>
+        </section>
+
+        <section id="settings" class="overlay" aria-label="Einstellungen" hidden>
+          <h2>Einstellungen</h2>
+          <fieldset class="tempo">
+            <legend>Tempo</legend>
+            <label>
+              <input type="radio" name="tempo" value="slow" />
+              Langsam
+            </label>
+            <label>
+              <input type="radio" name="tempo" value="normal" />
+              Normal
+            </label>
+            <label>
+              <input type="radio" name="tempo" value="fast" />
+              Schnell
+            </label>
+          </fieldset>
+          <button type="button" data-action="back">Zurück</button>
+        </section>
+      </div>
+
       <p class="hint">
         Leertaste oder P startet, pausiert und startet nach Game over neu.
-        Pfeiltasten oder WASD steuern die Schlange. Futter und Punktestand sind
-        direkt im Spielfeld sichtbar, der Highscore wird im Browser gespeichert.
+        Pfeiltasten oder WASD steuern die Schlange. Esc öffnet Pause und Menü.
       </p>
       <button id="reset-highscore" type="button">
         Highscore zurücksetzen

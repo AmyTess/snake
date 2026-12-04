@@ -6,11 +6,20 @@ export const DEFAULT_INITIAL_LENGTH = 3;
 export const MAX_PENDING_DIRECTIONS = 2;
 
 // Tick
-export const INITIAL_TICK_MS = 150;
-/** Bewusst klein: Die Schlange soll nur langsam schneller werden. */
-export const TICK_STEP_MS = 2;
-/** Untergrenze, damit das Spiel bei hohem Score nicht unspielbar schnell wird. */
-export const MIN_TICK_MS = 80;
+export type Tempo = "slow" | "normal" | "fast";
+
+export interface TempoPreset {
+  initialMs: number;
+  stepMs: number;
+  minMs: number;
+}
+
+export const TEMPO_PRESETS: Record<Tempo, TempoPreset> = {
+  slow: { initialMs: 180, stepMs: 2, minMs: 100 },
+  normal: { initialMs: 150, stepMs: 2, minMs: 80 },
+  fast: { initialMs: 120, stepMs: 2, minMs: 70 },
+};
+
 /** Nach Tab-Wechsel keine riesige Zeit aufholen. */
 export const MAX_FRAME_MS = 250;
 

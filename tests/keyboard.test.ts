@@ -36,6 +36,10 @@ describe("actionForKey", () => {
     expect(actionForKey("P")).toEqual({ type: "startPauseRestart" });
   });
 
+  it("liefert für Escape toggleMenu", () => {
+    expect(actionForKey("Escape")).toEqual({ type: "toggleMenu" });
+  });
+
   it("liefert für unbekannte Tasten null", () => {
     expect(actionForKey("Enter")).toBeNull();
     expect(actionForKey("q")).toBeNull();
@@ -145,6 +149,26 @@ describe("bindKeyboard", () => {
     }
 
     expect(actions).toEqual([]);
+  });
+
+  it("fragt vor dem Auslösen, ob eine Aktion erlaubt ist", () => {
+    const { target, listeners } = createTarget();
+    const actions: InputAction[] = [];
+    bindKeyboard(
+      target,
+      (action) => actions.push(action),
+      (action) => action.type === "toggleMenu",
+    );
+
+    const space = createEvent(" ");
+    dispatch(listeners, space.event);
+    expect(actions).toEqual([]);
+    expect(space.isPrevented()).toBe(false);
+
+    const escape = createEvent("Escape");
+    dispatch(listeners, escape.event);
+    expect(actions).toEqual([{ type: "toggleMenu" }]);
+    expect(escape.isPrevented()).toBe(true);
   });
 
   it("ignoriert unbekannte Tasten", () => {

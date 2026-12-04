@@ -75,9 +75,9 @@ export function overlayLines(status: GameStatus): string[] {
     case "paused":
       return ["Pause", "Leertaste zum Weiter"];
     case "gameover":
-      return ["Game over", "Leertaste für eine neue Runde"];
+      return ["Game over", "Leertaste für eine neue Runde", "Esc für das Menü"];
     case "won":
-      return ["Gewonnen!", "Leertaste für eine neue Runde"];
+      return ["Gewonnen!", "Leertaste für eine neue Runde", "Esc für das Menü"];
     case "playing":
       return [];
   }
