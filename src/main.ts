@@ -1,4 +1,5 @@
 import "./style.css";
+import { unlockAudio } from "./audio";
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -17,16 +18,19 @@ import {
 } from "./highscore";
 import { bindKeyboard } from "./input/keyboard";
 import type { InputAction } from "./input/keyboard";
+import { setMusicLevel, startMusic, stopMusic } from "./music";
 import { loadPlayerName, savePlayerName } from "./player-name";
 import { canvasSize, draw, fitCanvas } from "./render/canvas";
 import {
   isTempo,
+  loadMusicEnabled,
   loadSoundEnabled,
   loadTempo,
+  saveMusicEnabled,
   saveSoundEnabled,
   saveTempo,
 } from "./settings";
-import { playEatSound, playRecordSound, unlockSound } from "./sound";
+import { playEatSound, playRecordSound } from "./sound";
 import type { StorageLike } from "./storage";
 
 type MenuScreen =
@@ -62,6 +66,7 @@ const saveScoreForm = requireElement<HTMLFormElement>("#save-score-form");
 const playerNameInput = requireElement<HTMLInputElement>("#player-name");
 const finalScore = requireElement<HTMLElement>("#final-score");
 const soundToggle = requireElement<HTMLInputElement>("#sound-enabled");
+const musicToggle = requireElement<HTMLInputElement>("#music-enabled");
 
 playerNameInput.maxLength = MAX_PLAYER_NAME_LENGTH;
 
@@ -83,6 +88,7 @@ const storage = getStorage();
 let highscore = loadHighscore(storage);
 let tempo: Tempo = loadTempo(storage);
 let soundEnabled = loadSoundEnabled(storage);
+let musicEnabled = loadMusicEnabled(storage);
 let state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
 let menuScreen: MenuScreen = "main";
 let pendingScore: number | null = null;
@@ -92,6 +98,19 @@ let ctx = fitCanvas(canvas, width, height);
 
 function render(): void {
   draw(ctx, state, highscore);
+}
+
+function applyMusicLevel(): void {
+  setMusicLevel(menuScreen === "none" ? "game" : "menu");
+}
+
+function startMusicIfEnabled(): void {
+  if (!musicEnabled) {
+    return;
+  }
+
+  startMusic();
+  applyMusicLevel();
 }
 
 function renderScores(): void {
@@ -122,6 +141,7 @@ function showScreen(screen: MenuScreen): void {
   screens["save-score"].hidden = screen !== "save-score";
   screens.instructions.hidden = screen !== "instructions";
   screens.settings.hidden = screen !== "settings";
+  applyMusicLevel();
 
   if (screen === "scores") {
     renderScores();
@@ -172,14 +192,16 @@ function discardScore(): void {
 }
 
 function startNewGame(): void {
-  if (soundEnabled) {
-    // Innerhalb der Nutzeraktion freischalten, damit der Browser Audio erlaubt.
-    unlockSound();
-  }
-
   state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
   state = startPauseOrRestart(state);
   showScreen("none");
+
+  // Innerhalb der Nutzeraktion freischalten, damit der Browser Audio erlaubt.
+  if (soundEnabled) {
+    unlockAudio();
+  }
+  startMusicIfEnabled();
+
   render();
 }
 
@@ -331,6 +353,29 @@ soundToggle.addEventListener("change", () => {
     playEatSound();
   }
 });
+
+musicToggle.checked = musicEnabled;
+musicToggle.addEventListener("change", () => {
+  musicEnabled = musicToggle.checked;
+  saveMusicEnabled(storage, musicEnabled);
+
+  if (musicEnabled) {
+    startMusicIfEnabled();
+  } else {
+    stopMusic();
+  }
+});
+
+// Browser erlauben Audio erst nach einer echten Nutzeraktion. Der erste Klick
+// oder Tastendruck startet daher die Titelmusik.
+function handleFirstGesture(): void {
+  window.removeEventListener("pointerdown", handleFirstGesture);
+  window.removeEventListener("keydown", handleFirstGesture);
+  startMusicIfEnabled();
+}
+
+window.addEventListener("pointerdown", handleFirstGesture);
+window.addEventListener("keydown", handleFirstGesture);
 
 window.addEventListener("resize", () => {
   ctx = fitCanvas(canvas, width, height);

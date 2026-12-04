@@ -23,14 +23,16 @@ Hauptmenü führt zu Spiel, Bestenliste, Anleitung und Einstellungen; im Spiel
 Bestenliste zeigt die besten fünf Runden mit Name und lässt sich dort
 zurücksetzen. Nach einem Top-5-Ergebnis fragt das Spiel nach einem Namen; der
 zuletzt genutzte Name wird beim nächsten Mal vorgeschlagen. In den Einstellungen
-lassen sich das Tempo (Langsam/Normal/Schnell) und die Soundeffekte wählen.
-Kurze, leise Töne begleiten gefressenes Futter und neue Bestwerte; Game over
-ohne neuen Bestwert und Menüklicks bleiben still. Leertaste oder P startet,
-pausiert und startet nach Game over neu, Pfeiltasten/WASD steuern die Schlange. Futter, Punktestand und
-Highscore werden direkt im Canvas angezeigt. Bestenliste, letzter Spielername,
-Tempo und Sound-Einstellung liegen im `localStorage`, überleben einen Reload und
-lassen sich zurücksetzen bzw. ändern. Alle Konstanten stehen in
-`src/config.ts`.
+lassen sich das Tempo (Langsam/Normal/Schnell), die Soundeffekte und die
+Titelmusik wählen. Eine kurze, eingängige Musikschleife begleitet das Spiel – im
+Menü lauter, im Spiel leiser – und startet erst nach der ersten Nutzeraktion,
+wie es Browser für Audio verlangen. Kurze, leise Töne begleiten gefressenes
+Futter und neue Bestwerte; Game over ohne neuen Bestwert und Menüklicks bleiben
+still. Leertaste oder P startet, pausiert und startet nach Game over neu,
+Pfeiltasten/WASD steuern die Schlange. Futter, Punktestand und Highscore werden
+direkt im Canvas angezeigt. Bestenliste, letzter Spielername, Tempo, Sound- und
+Musik-Einstellung liegen im `localStorage`, überleben einen Reload und lassen
+sich zurücksetzen bzw. ändern. Alle Konstanten stehen in `src/config.ts`.
 
 ## Scripts
 

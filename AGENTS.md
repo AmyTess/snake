@@ -40,11 +40,13 @@ Definition of Done: `typecheck`, `test` und `build` sind grün.
 | `src/render/canvas.ts` | zeichnet Board, Futter, Snake, HUD und Overlays (DPR-fähig) |
 | `src/highscore.ts`   | Highscore und Bestenliste (Top 5) mit Namen laden, speichern und zurücksetzen (Storage injiziert, Fallback) |
 | `src/player-name.ts` | Spielernamen bereinigen, laden und speichern     |
-| `src/settings.ts`    | Tempo und Sound laden, speichern und validieren  |
+| `src/settings.ts`    | Tempo, Sound und Musik laden, speichern und validieren |
+| `src/audio.ts`       | gemeinsamer AudioContext für Effekte und Musik   |
 | `src/sound.ts`       | kurze, synthetische Soundeffekte (Web Audio API) |
-| `src/storage.ts`     | abgesicherte Storage-Zugriffe für Bestenliste, Spielernamen, Tempo und Sound |
+| `src/music.ts`       | eingängige Titelmusik mit leiser Spiel-Untermalung |
+| `src/storage.ts`     | abgesicherte Storage-Zugriffe für Bestenliste, Spielernamen, Tempo, Sound und Musik |
 | `src/main.ts`        | Verdrahtung: Menüs, Canvas, State, rAF-Loop, Rendern |
-| `tests/`             | Vitest-Tests für Spiellogik, Eingabe, Rendering, Bestenliste, Einstellungen und Sound |
+| `tests/`             | Vitest-Tests für Spiellogik, Eingabe, Rendering, Bestenliste, Einstellungen, Sound und Musik |
 | `index.html`         | Seite mit Canvas und Menü-Overlays                |
 
 **Harte Regel:** `src/game/` importiert nichts aus `render/`, `main.ts` oder
@@ -114,7 +116,9 @@ Konstanten in `src/config.ts`. P2 enthält zusätzlich die Review-Fixes
 vollem Board); P7 schützt die Storage-Zugriffe und testet die Randfälle. Haupt-
 und Pausenmenü sowie die Bestenliste liegen als HTML-Overlays in `index.html`;
 `src/main.ts` verdrahtet sie mit State und Tastatur. Nach einem Top-5-Ergebnis
-fragt ein Overlay nach dem Spielernamen. Bestenliste, letzter Spielername, Tempo
-und Sound-Einstellung nutzen gemeinsam die abgesicherten Helfer in
-`src/storage.ts`. Die Soundeffekte kommen synthetisch aus `src/sound.ts` (Web
-Audio, keine Audiodateien); sie begleiten nur Futter und neue Bestwerte.
+fragt ein Overlay nach dem Spielernamen. Bestenliste, letzter Spielername, Tempo,
+Sound- und Musik-Einstellung nutzen gemeinsam die abgesicherten Helfer in
+`src/storage.ts`. Soundeffekte und Titelmusik kommen synthetisch aus
+`src/sound.ts` und `src/music.ts` (Web Audio, keine Audiodateien). Die Effekte
+begleiten nur Futter und neue Bestwerte; die Musik läuft im Menü lauter als im
+Spiel und startet erst nach der ersten Nutzeraktion.

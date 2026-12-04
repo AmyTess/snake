@@ -1,3 +1,5 @@
+import { getAudioContext } from "./audio";
+
 /** Ein Ton im einfachen Synthesizer. */
 interface Tone {
   frequency: number;
@@ -17,23 +19,6 @@ const RECORD_TONES: readonly Tone[] = [
   { frequency: 659.25, delayMs: 100, durationMs: 130 },
   { frequency: 783.99, delayMs: 200, durationMs: 220 },
 ];
-
-// Der AudioContext wird erst beim ersten Ton erzeugt. So startet die Seite
-// ohne Audio und Browser können den Ton an eine echte Nutzeraktion knüpfen.
-let audioContext: AudioContext | null = null;
-
-function getAudioContext(): AudioContext | null {
-  try {
-    audioContext ??= new AudioContext();
-    if (audioContext.state === "suspended") {
-      void audioContext.resume();
-    }
-    return audioContext;
-  } catch {
-    // Ohne Web Audio bleibt das Spiel einfach stumm.
-    return null;
-  }
-}
 
 function playTones(tones: readonly Tone[]): void {
   const context = getAudioContext();
@@ -61,14 +46,6 @@ function playTones(tones: readonly Tone[]): void {
     oscillator.start(start);
     oscillator.stop(end + 0.02);
   }
-}
-
-/**
- * Gibt den AudioContext frei, wenn der Spieler den Ton aktiviert. Muss aus
- * einer Nutzeraktion heraus aufgerufen werden, damit Browser den Ton erlauben.
- */
-export function unlockSound(): void {
-  getAudioContext();
 }
 
 export function playEatSound(): void {

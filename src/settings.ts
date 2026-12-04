@@ -4,6 +4,7 @@ import type { StorageLike } from "./storage";
 
 const TEMPO_KEY = "snake.tempo";
 const SOUND_KEY = "snake.sound";
+const MUSIC_KEY = "snake.music";
 
 export function isTempo(value: string): value is Tempo {
   return value === "slow" || value === "normal" || value === "fast";
@@ -23,13 +24,33 @@ export function saveTempo(storage: StorageLike, tempo: Tempo): void {
 }
 
 /**
- * Sound ist standardmäßig an. Nur ein ausdrückliches "off" schaltet ihn aus;
- * unbekannte oder kaputte Werte fallen auf den Standard zurück.
+ * Schalter sind standardmäßig an. Nur ein ausdrückliches "off" schaltet sie
+ * aus; unbekannte oder kaputte Werte fallen auf den Standard zurück.
  */
+function loadEnabled(storage: StorageLike, key: string): boolean {
+  return readItem(storage, key) !== "off";
+}
+
+function saveEnabled(
+  storage: StorageLike,
+  key: string,
+  enabled: boolean,
+): void {
+  writeItem(storage, key, enabled ? "on" : "off");
+}
+
 export function loadSoundEnabled(storage: StorageLike): boolean {
-  return readItem(storage, SOUND_KEY) !== "off";
+  return loadEnabled(storage, SOUND_KEY);
 }
 
 export function saveSoundEnabled(storage: StorageLike, enabled: boolean): void {
-  writeItem(storage, SOUND_KEY, enabled ? "on" : "off");
+  saveEnabled(storage, SOUND_KEY, enabled);
+}
+
+export function loadMusicEnabled(storage: StorageLike): boolean {
+  return loadEnabled(storage, MUSIC_KEY);
+}
+
+export function saveMusicEnabled(storage: StorageLike, enabled: boolean): void {
+  saveEnabled(storage, MUSIC_KEY, enabled);
 }

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   isTempo,
+  loadMusicEnabled,
   loadSoundEnabled,
   loadTempo,
+  saveMusicEnabled,
   saveSoundEnabled,
   saveTempo,
 } from "../src/settings";
@@ -146,5 +148,63 @@ describe("saveSoundEnabled", () => {
     };
 
     expect(() => saveSoundEnabled(storage, false)).not.toThrow();
+  });
+});
+
+describe("loadMusicEnabled", () => {
+  it("ist standardmäßig an", () => {
+    expect(loadMusicEnabled(createStorage())).toBe(true);
+  });
+
+  it("liest den gespeicherten Zustand", () => {
+    expect(loadMusicEnabled(createStorage({ "snake.music": "on" }))).toBe(true);
+    expect(loadMusicEnabled(createStorage({ "snake.music": "off" }))).toBe(
+      false,
+    );
+  });
+
+  it("fällt bei kaputten Werten auf an zurück", () => {
+    expect(loadMusicEnabled(createStorage({ "snake.music": "vielleicht" }))).toBe(
+      true,
+    );
+    expect(loadMusicEnabled(createStorage({ "snake.music": "" }))).toBe(true);
+  });
+
+  it("liefert an, wenn getItem wirft", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        throw new Error("Storage gesperrt");
+      },
+      setItem(): void {},
+    };
+
+    expect(loadMusicEnabled(storage)).toBe(true);
+  });
+});
+
+describe("saveMusicEnabled", () => {
+  it("speichert an und aus und lädt den Zustand wieder", () => {
+    const storage = createStorage();
+
+    saveMusicEnabled(storage, false);
+    expect(storage.values.get("snake.music")).toBe("off");
+    expect(loadMusicEnabled(storage)).toBe(false);
+
+    saveMusicEnabled(storage, true);
+    expect(storage.values.get("snake.music")).toBe("on");
+    expect(loadMusicEnabled(storage)).toBe(true);
+  });
+
+  it("wirft nicht, wenn setItem wirft", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        return null;
+      },
+      setItem(): void {
+        throw new Error("Storage gesperrt");
+      },
+    };
+
+    expect(() => saveMusicEnabled(storage, false)).not.toThrow();
   });
 });
