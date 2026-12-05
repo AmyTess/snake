@@ -2,6 +2,7 @@ import {
   DEFAULT_INITIAL_LENGTH,
   DEFAULT_MODE,
   MAX_PENDING_DIRECTIONS,
+  TIME_ATTACK_BONUS_MS,
   TIME_ATTACK_DURATION_MS,
 } from "../config";
 import type { GameMode } from "../config";
@@ -254,7 +255,7 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
     nextHead.x === state.food.x &&
     nextHead.y === state.food.y;
 
-  // Beim Wachstum bleibt der Schwanz stehen und ist damit nicht frei.
+  // While growing, the tail stays in place and is therefore not free.
   const body = eats ? state.snake : state.snake.slice(0, -1);
   if (
     hitsWall(nextHead, state.width, state.height) ||
@@ -279,6 +280,13 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
 
   const score = state.score + 1;
   const food = spawnFood(snake, state.width, state.height, rng);
+  const timeRemainingMs =
+    state.timeRemainingMs === null
+      ? null
+      : Math.min(
+          TIME_ATTACK_DURATION_MS,
+          state.timeRemainingMs + TIME_ATTACK_BONUS_MS,
+        );
   return {
     ...state,
     direction,
@@ -286,6 +294,7 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
     snake,
     score,
     food,
+    timeRemainingMs,
     status: food === null ? "won" : "playing",
   };
 }

@@ -501,6 +501,75 @@ describe("step mit Futter", () => {
   });
 });
 
+describe("step mit Zeitbonus", () => {
+  function eatingTimed(timeRemainingMs: number): GameState {
+    return playing({
+      mode: "time_attack",
+      timeRemainingMs,
+      snake: [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 },
+      ],
+      food: { x: 11, y: 10 },
+    });
+  }
+
+  it("gibt im Zeitmodus beim Fressen 3 Sekunden Bonus und einen Punkt", () => {
+    const next = step(eatingTimed(30_000), firstFree);
+
+    expect(next.score).toBe(1);
+    expect(next.timeRemainingMs).toBe(33_000);
+  });
+
+  it("begrenzt den Bonus auf die maximale Dauer", () => {
+    const next = step(eatingTimed(59_000), firstFree);
+
+    expect(next.timeRemainingMs).toBe(TIME_ATTACK_DURATION_MS);
+  });
+
+  it("gibt ohne Fressen keinen Bonus", () => {
+    const state = playing({
+      mode: "time_attack",
+      timeRemainingMs: 30_000,
+    });
+
+    const next = step(state);
+
+    expect(next.timeRemainingMs).toBe(30_000);
+  });
+
+  it.each(["classic", "endless"] as const)(
+    "lässt den %s-Modus ohne Countdown unverändert",
+    (mode) => {
+      const state = playing({
+        mode,
+        timeRemainingMs: null,
+        snake: [
+          { x: 10, y: 10 },
+          { x: 9, y: 10 },
+          { x: 8, y: 10 },
+        ],
+        food: { x: 11, y: 10 },
+      });
+
+      const next = step(state, firstFree);
+
+      expect(next.timeRemainingMs).toBeNull();
+      expect(next.score).toBe(1);
+    },
+  );
+
+  it("verändert den Ausgangszustand nicht", () => {
+    const state = eatingTimed(30_000);
+
+    step(state, firstFree);
+
+    expect(state.timeRemainingMs).toBe(30_000);
+    expect(state.score).toBe(0);
+  });
+});
+
 describe("turn", () => {
   it("ignoriert die Gegenrichtung der aktuellen Richtung", () => {
     const state = playing();

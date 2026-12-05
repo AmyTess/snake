@@ -21,6 +21,8 @@ export type GameMode = "classic" | "endless" | "time_attack";
 
 /** Countdown for time attack mode: score as much as possible before it ends. */
 export const TIME_ATTACK_DURATION_MS = 60_000;
+/** Time gained in time attack mode for each eaten food, capped at the duration. */
+export const TIME_ATTACK_BONUS_MS = 3_000;
 
 export interface TempoPreset {
   initialMs: number;
