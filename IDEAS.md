@@ -7,7 +7,10 @@ When an item is shipped, mark it as done (`[x]`) and keep it in the list.
 - [ ] Wrap-around mode (optional): leaving one edge enters from the opposite edge.
 - [ ] Obstacles/levels: fixed or random blocks on the board.
 - [ ] Power-ups with timed effects (slow down, bonus points, shrink).
-- [ ] Game modes: Classic, Endless (no speed-up), Time attack.
+- [ ] Game modes
+  - [x] Classic (current default gameplay)
+  - [x] Endless (no speed-up)
+  - [ ] Time attack
 
 ## Controls & UX
 - [ ] Touch/swipe controls for mobile.
@@ -24,6 +27,7 @@ When an item is shipped, mark it as done (`[x]`) and keep it in the list.
 - [ ] Game-over stats: length, time, food eaten, best run this session.
 - [ ] Color themes (light/dark or high contrast).
 - [ ] Accessibility: ARIA live region for score, pause, and game over.
+- [ ] Language setting: German/English for UI text.
 
 ## Tech / Maintenance
 - [ ] Deploy (e.g. GitHub Pages).

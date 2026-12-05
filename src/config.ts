@@ -17,6 +17,7 @@ export const MAX_VOLUME = 100;
 
 // Tick
 export type Tempo = "slow" | "normal" | "fast";
+export type GameMode = "classic" | "endless";
 
 export interface TempoPreset {
   initialMs: number;
@@ -29,6 +30,8 @@ export const TEMPO_PRESETS: Record<Tempo, TempoPreset> = {
   normal: { initialMs: 150, stepMs: 2, minMs: 80 },
   fast: { initialMs: 120, stepMs: 2, minMs: 70 },
 };
+
+export const DEFAULT_MODE: GameMode = "classic";
 
 /** Avoid catching up a huge amount of time after a tab switch. */
 export const MAX_FRAME_MS = 250;

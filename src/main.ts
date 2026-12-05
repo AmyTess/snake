@@ -6,7 +6,7 @@ import {
   MAX_FRAME_MS,
   MAX_PLAYER_NAME_LENGTH,
 } from "./config";
-import type { Tempo } from "./config";
+import type { GameMode, Tempo } from "./config";
 import { createGame, startPauseOrRestart, step, turn } from "./game/state";
 import { tickIntervalMs } from "./game/timing";
 import {
@@ -22,10 +22,13 @@ import { setMusicLevel, setMusicVolume, startMusic, stopMusic } from "./music";
 import { loadPlayerName, savePlayerName } from "./player-name";
 import { canvasSize, draw, fitCanvas } from "./render/canvas";
 import {
+  isMode,
   isTempo,
+  loadMode,
   loadMusicVolume,
   loadSoundVolume,
   loadTempo,
+  saveMode,
   saveMusicVolume,
   saveSoundVolume,
   saveTempo,
@@ -88,6 +91,7 @@ function getStorage(): StorageLike {
 const storage = getStorage();
 let highscore = loadHighscore(storage);
 let tempo: Tempo = loadTempo(storage);
+let mode: GameMode = loadMode(storage);
 let soundVolume = loadSoundVolume(storage);
 let musicVolume = loadMusicVolume(storage);
 let state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
@@ -342,6 +346,26 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
   });
 }
 
+function applyMode(value: string): void {
+  if (!isMode(value)) {
+    return;
+  }
+
+  mode = value;
+  saveMode(storage, mode);
+}
+
+for (const input of document.querySelectorAll<HTMLInputElement>(
+  "input[name='mode']",
+)) {
+  input.checked = input.value === mode;
+  input.addEventListener("change", () => {
+    if (input.checked) {
+      applyMode(input.value);
+    }
+  });
+}
+
 function formatVolume(volume: number): string {
   return `${volume}%`;
 }
@@ -424,8 +448,8 @@ function frame(timestamp: number): void {
     accumulatedMs = 0;
   } else {
     accumulatedMs += elapsedMs;
-    while (accumulatedMs >= tickIntervalMs(state.score, tempo)) {
-      accumulatedMs -= tickIntervalMs(state.score, tempo);
+    while (accumulatedMs >= tickIntervalMs(state.score, tempo, mode)) {
+      accumulatedMs -= tickIntervalMs(state.score, tempo, mode);
       const previousScore = state.score;
       state = step(state);
       if (state.status === "gameover" || state.status === "won") {

@@ -1,9 +1,12 @@
 ﻿import { describe, expect, it } from "vitest";
 import {
+  isMode,
   isTempo,
+  loadMode,
   loadMusicVolume,
   loadSoundVolume,
   loadTempo,
+  saveMode,
   saveMusicVolume,
   saveSoundVolume,
   saveTempo,
@@ -90,6 +93,68 @@ describe("isTempo", () => {
     expect(isTempo("fast")).toBe(true);
     expect(isTempo("turbo")).toBe(false);
     expect(isTempo("")).toBe(false);
+  });
+});
+
+describe("loadMode", () => {
+  it("returns classic when no value is stored", () => {
+    expect(loadMode(createStorage())).toBe("classic");
+  });
+
+  it("reads a valid mode", () => {
+    expect(loadMode(createStorage({ "snake.mode": "classic" }))).toBe("classic");
+    expect(loadMode(createStorage({ "snake.mode": "endless" }))).toBe("endless");
+  });
+
+  it("falls back to classic for broken values", () => {
+    expect(loadMode(createStorage({ "snake.mode": "time-attack" }))).toBe(
+      "classic",
+    );
+    expect(loadMode(createStorage({ "snake.mode": "" }))).toBe("classic");
+  });
+
+  it("returns classic when getItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        throw new Error("Storage blocked");
+      },
+      setItem(): void {},
+    };
+
+    expect(loadMode(storage)).toBe("classic");
+  });
+});
+
+describe("saveMode", () => {
+  it("writes the mode and reads it back", () => {
+    const storage = createStorage();
+
+    saveMode(storage, "endless");
+
+    expect(storage.values.get("snake.mode")).toBe("endless");
+    expect(loadMode(storage)).toBe("endless");
+  });
+
+  it("does not throw when setItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        return null;
+      },
+      setItem(): void {
+        throw new Error("Storage blocked");
+      },
+    };
+
+    expect(() => saveMode(storage, "endless")).not.toThrow();
+  });
+});
+
+describe("isMode", () => {
+  it("recognizes only allowed modes", () => {
+    expect(isMode("classic")).toBe(true);
+    expect(isMode("endless")).toBe(true);
+    expect(isMode("time-attack")).toBe(false);
+    expect(isMode("")).toBe(false);
   });
 });
 

@@ -1,8 +1,10 @@
-﻿import type { Tempo } from "./config";
+﻿import type { GameMode, Tempo } from "./config";
+import { DEFAULT_MODE } from "./config";
 import { readItem, writeItem } from "./storage";
 import type { StorageLike } from "./storage";
 
 const TEMPO_KEY = "snake.tempo";
+const MODE_KEY = "snake.mode";
 const SOUND_KEY = "snake.sound";
 const MUSIC_KEY = "snake.music";
 const SOUND_VOLUME_KEY = "snake.sound-volume";
@@ -24,6 +26,23 @@ export function loadTempo(storage: StorageLike): Tempo {
 
 export function saveTempo(storage: StorageLike, tempo: Tempo): void {
   writeItem(storage, TEMPO_KEY, tempo);
+}
+
+export function isMode(value: string): value is GameMode {
+  return value === "classic" || value === "endless";
+}
+
+export function loadMode(storage: StorageLike): GameMode {
+  const raw = readItem(storage, MODE_KEY);
+  if (raw === null || !isMode(raw)) {
+    return DEFAULT_MODE;
+  }
+
+  return raw;
+}
+
+export function saveMode(storage: StorageLike, mode: GameMode): void {
+  writeItem(storage, MODE_KEY, mode);
 }
 
 function clampVolume(value: number): number {
