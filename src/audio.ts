@@ -1,6 +1,5 @@
-// Ein gemeinsamer AudioContext für Soundeffekte und Musik. Er wird erst beim
-// ersten Ton erzeugt, damit Browser den Ton an eine echte Nutzeraktion knüpfen
-// können.
+﻿// One shared AudioContext for sound effects and music. It is created lazily on
+// the first sound so browsers can tie audio to a real user action.
 let audioContext: AudioContext | null = null;
 
 export function getAudioContext(): AudioContext | null {
@@ -11,14 +10,14 @@ export function getAudioContext(): AudioContext | null {
     }
     return audioContext;
   } catch {
-    // Ohne Web Audio bleibt das Spiel einfach stumm.
+    // Without Web Audio the game simply stays silent.
     return null;
   }
 }
 
 /**
- * Erzeugt den AudioContext aus einer Nutzeraktion heraus, ohne einen Ton zu
- * spielen. So erlauben Browser später auch die Musik.
+ * Create the AudioContext from a user action without playing a tone. This lets
+ * browsers allow music playback later as well.
  */
 export function unlockAudio(): void {
   getAudioContext();

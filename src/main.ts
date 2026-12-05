@@ -1,4 +1,4 @@
-import "./style.css";
+﻿import "./style.css";
 import { unlockAudio } from "./audio";
 import {
   BOARD_HEIGHT,
@@ -18,16 +18,16 @@ import {
 } from "./highscore";
 import { bindKeyboard } from "./input/keyboard";
 import type { InputAction } from "./input/keyboard";
-import { setMusicLevel, startMusic, stopMusic } from "./music";
+import { setMusicLevel, setMusicVolume, startMusic, stopMusic } from "./music";
 import { loadPlayerName, savePlayerName } from "./player-name";
 import { canvasSize, draw, fitCanvas } from "./render/canvas";
 import {
   isTempo,
-  loadMusicEnabled,
-  loadSoundEnabled,
+  loadMusicVolume,
+  loadSoundVolume,
   loadTempo,
-  saveMusicEnabled,
-  saveSoundEnabled,
+  saveMusicVolume,
+  saveSoundVolume,
   saveTempo,
 } from "./settings";
 import { playEatSound, playRecordSound } from "./sound";
@@ -45,7 +45,7 @@ type MenuScreen =
 function requireElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
   if (element === null) {
-    throw new Error(`Element ${selector} wurde nicht gefunden.`);
+    throw new Error(`Element ${selector} was not found.`);
   }
 
   return element;
@@ -65,14 +65,15 @@ const scoreEmpty = requireElement<HTMLElement>("#score-empty");
 const saveScoreForm = requireElement<HTMLFormElement>("#save-score-form");
 const playerNameInput = requireElement<HTMLInputElement>("#player-name");
 const finalScore = requireElement<HTMLElement>("#final-score");
-const soundToggle = requireElement<HTMLInputElement>("#sound-enabled");
-const musicToggle = requireElement<HTMLInputElement>("#music-enabled");
+const soundVolumeInput = requireElement<HTMLInputElement>("#sound-volume");
+const musicVolumeInput = requireElement<HTMLInputElement>("#music-volume");
+const soundVolumeValue = requireElement<HTMLElement>("#sound-volume-value");
+const musicVolumeValue = requireElement<HTMLElement>("#music-volume-value");
 
 playerNameInput.maxLength = MAX_PLAYER_NAME_LENGTH;
 
-// Manche Browser (Privacy-Modus, Sandbox) verweigern localStorage; ohne Storage
-// läuft das Spiel weiter, Highscore, Bestenliste und Tempo gelten nur bis zum
-// Reload.
+// Some browsers block localStorage (privacy mode, sandbox). Without storage the
+// game still runs, but high scores and settings only last until reload.
 function getStorage(): StorageLike {
   try {
     return window.localStorage;
@@ -87,8 +88,8 @@ function getStorage(): StorageLike {
 const storage = getStorage();
 let highscore = loadHighscore(storage);
 let tempo: Tempo = loadTempo(storage);
-let soundEnabled = loadSoundEnabled(storage);
-let musicEnabled = loadMusicEnabled(storage);
+let soundVolume = loadSoundVolume(storage);
+let musicVolume = loadMusicVolume(storage);
 let state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
 let menuScreen: MenuScreen = "main";
 let pendingScore: number | null = null;
@@ -105,7 +106,7 @@ function applyMusicLevel(): void {
 }
 
 function startMusicIfEnabled(): void {
-  if (!musicEnabled) {
+  if (musicVolume <= 0) {
     return;
   }
 
@@ -160,12 +161,10 @@ function beginScoreEntry(): void {
     return;
   }
 
-  if (soundEnabled) {
-    playRecordSound();
-  }
+  playRecordSound(soundVolume / 100);
 
   pendingScore = state.score;
-  const unit = state.score === 1 ? "Punkt" : "Punkte";
+  const unit = state.score === 1 ? "point" : "points";
   finalScore.textContent = `${state.score} ${unit}`;
   playerNameInput.value = loadPlayerName(storage);
   showScreen("save-score");
@@ -196,8 +195,8 @@ function startNewGame(): void {
   state = startPauseOrRestart(state);
   showScreen("none");
 
-  // Innerhalb der Nutzeraktion freischalten, damit der Browser Audio erlaubt.
-  if (soundEnabled) {
+  // Unlock audio inside a user action so the browser allows playback.
+  if (soundVolume > 0 || musicVolume > 0) {
     unlockAudio();
   }
   startMusicIfEnabled();
@@ -266,7 +265,7 @@ function handleAction(action: InputAction): void {
     return;
   }
 
-  // Solange ein Menü offen ist, gehören Tasten den Buttons und Eingabefeldern.
+  // While a menu is open, keys belong to buttons and form fields.
   if (menuScreen !== "none") {
     return;
   }
@@ -343,31 +342,57 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
   });
 }
 
-soundToggle.checked = soundEnabled;
-soundToggle.addEventListener("change", () => {
-  soundEnabled = soundToggle.checked;
-  saveSoundEnabled(storage, soundEnabled);
+function formatVolume(volume: number): string {
+  return `${volume}%`;
+}
 
-  // Kurze Hörprobe, damit der Schalter sofort Rückmeldung gibt.
-  if (soundEnabled) {
-    playEatSound();
+function showSoundVolume(volume: number): void {
+  soundVolumeInput.value = String(volume);
+  soundVolumeValue.textContent = formatVolume(volume);
+}
+
+function showMusicVolume(volume: number): void {
+  musicVolumeInput.value = String(volume);
+  musicVolumeValue.textContent = formatVolume(volume);
+}
+
+showSoundVolume(soundVolume);
+soundVolumeInput.addEventListener("input", () => {
+  soundVolume = Number(soundVolumeInput.value);
+  saveSoundVolume(storage, soundVolume);
+  showSoundVolume(soundVolume);
+
+  // A short preview gives immediate feedback when adjusting the slider.
+  if (soundVolume > 0) {
+    unlockAudio();
+    playEatSound(soundVolume / 100);
   }
 });
 
-musicToggle.checked = musicEnabled;
-musicToggle.addEventListener("change", () => {
-  musicEnabled = musicToggle.checked;
-  saveMusicEnabled(storage, musicEnabled);
+showMusicVolume(musicVolume);
+setMusicVolume(musicVolume);
+musicVolumeInput.addEventListener("input", () => {
+  const previousVolume = musicVolume;
+  musicVolume = Number(musicVolumeInput.value);
+  saveMusicVolume(storage, musicVolume);
+  showMusicVolume(musicVolume);
 
-  if (musicEnabled) {
-    startMusicIfEnabled();
-  } else {
+  if (musicVolume <= 0) {
+    // Stop first to avoid a second fade, then store the muted volume factor.
     stopMusic();
+    setMusicVolume(0);
+    return;
+  }
+
+  setMusicVolume(musicVolume);
+  if (previousVolume <= 0) {
+    unlockAudio();
+    startMusicIfEnabled();
   }
 });
 
-// Browser erlauben Audio erst nach einer echten Nutzeraktion. Der erste Klick
-// oder Tastendruck startet daher die Titelmusik.
+// Browsers allow audio only after a real user gesture. The first click or key
+// press starts the title music.
 function handleFirstGesture(): void {
   window.removeEventListener("pointerdown", handleFirstGesture);
   window.removeEventListener("keydown", handleFirstGesture);
@@ -407,8 +432,8 @@ function frame(timestamp: number): void {
         beginScoreEntry();
       }
       const ate = state.score > previousScore;
-      if (ate && state.status === "playing" && soundEnabled) {
-        playEatSound();
+      if (ate && state.status === "playing") {
+        playEatSound(soundVolume / 100);
       }
       render();
       if (state.status !== "playing") {

@@ -1,12 +1,12 @@
-import { DEFAULT_PLAYER_NAME, MAX_PLAYER_NAME_LENGTH } from "./config";
+﻿import { DEFAULT_PLAYER_NAME, MAX_PLAYER_NAME_LENGTH } from "./config";
 import { readItem, writeItem } from "./storage";
 import type { StorageLike } from "./storage";
 
 const PLAYER_NAME_KEY = "snake.player-name";
 
 /**
- * Entfernt Leerzeichen am Rand, kürzt lange Namen und ersetzt leere Eingaben
- * durch den Standardnamen.
+ * Trim whitespace, limit the length, and fall back to the default name when the
+ * input is empty.
  */
 export function normalizePlayerName(name: string): string {
   const trimmed = name.trim().slice(0, MAX_PLAYER_NAME_LENGTH);

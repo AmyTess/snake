@@ -1,5 +1,5 @@
-<!doctype html>
-<html lang="de">
+﻿<!doctype html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,79 +9,71 @@
     <main>
       <h1>Snake</h1>
       <div class="game-shell">
-        <canvas id="game" tabindex="0" aria-label="Spielfeld"></canvas>
+        <canvas id="game" aria-label="Game board" role="img" tabindex="0"></canvas>
 
-        <section id="main-menu" class="overlay" aria-label="Hauptmenü">
-          <h2>Menü</h2>
-          <div class="menu-list">
-            <button type="button" data-action="start">Spiel starten</button>
-            <button type="button" data-action="scores">Bestenliste</button>
-            <button type="button" data-action="instructions">Anleitung</button>
-            <button type="button" data-action="settings">Einstellungen</button>
-          </div>
+        <section id="main-menu" class="overlay" aria-labelledby="main-menu-title">
+          <h2 id="main-menu-title">Menu</h2>
+          <nav class="menu-list" aria-label="Main menu">
+            <button type="button" data-action="start">Start game</button>
+            <button type="button" data-action="scores">High scores</button>
+            <button type="button" data-action="instructions">Instructions</button>
+            <button type="button" data-action="settings">Settings</button>
+          </nav>
         </section>
 
-        <section id="pause-menu" class="overlay" aria-label="Pausenmenü" hidden>
-          <h2>Pause</h2>
-          <div class="menu-list">
-            <button type="button" data-action="resume">Fortsetzen</button>
-            <button type="button" data-action="restart">Neustart</button>
-            <button type="button" data-action="menu">Zurück zum Menü</button>
-          </div>
+        <section id="pause-menu" class="overlay" aria-labelledby="pause-menu-title" hidden>
+          <h2 id="pause-menu-title">Paused</h2>
+          <nav class="menu-list" aria-label="Pause menu">
+            <button type="button" data-action="resume">Resume</button>
+            <button type="button" data-action="restart">Restart</button>
+            <button type="button" data-action="menu">Back to menu</button>
+          </nav>
         </section>
 
-        <section id="leaderboard" class="overlay" aria-label="Bestenliste" hidden>
-          <h2>Bestenliste</h2>
+        <section id="leaderboard" class="overlay" aria-labelledby="leaderboard-title" hidden>
+          <h2 id="leaderboard-title">High scores</h2>
+          <p id="score-empty" class="score-empty">No scores yet.</p>
           <ol id="score-list" class="score-list"></ol>
-          <p id="score-empty" class="score-empty" hidden>
-            Noch keine Einträge.
-          </p>
-          <button type="button" data-action="back">Zurück</button>
-          <button type="button" data-action="reset-scores">
-            Bestenliste zurücksetzen
-          </button>
+          <button type="button" data-action="reset-scores">Reset scores</button>
+          <button type="button" data-action="back">Back</button>
         </section>
 
-        <section id="save-score" class="overlay" aria-label="Score speichern" hidden>
-          <h2>Neuer Highscore</h2>
+        <section id="save-score" class="overlay" aria-labelledby="save-score-title" hidden>
+          <h2 id="save-score-title">New high score</h2>
           <p id="final-score" class="final-score"></p>
           <form id="save-score-form" class="save-score-form">
-            <label for="player-name">Name</label>
+            <label for="player-name">Your name</label>
             <input
               id="player-name"
               name="player-name"
               type="text"
-              autocomplete="off"
-              spellcheck="false"
+              maxlength="12"
+              autocomplete="nickname"
+              required
             />
-            <div class="menu-list">
-              <button type="submit">Eintragen</button>
-              <button type="button" data-action="discard-score">
-                Nicht speichern
-              </button>
-            </div>
+            <button type="submit">Save score</button>
+            <button type="button" data-action="discard-score">No thanks</button>
           </form>
         </section>
 
-        <section id="instructions" class="overlay" aria-label="Anleitung" hidden>
-          <h2>Anleitung</h2>
+        <section id="instructions" class="overlay" aria-labelledby="instructions-title" hidden>
+          <h2 id="instructions-title">Instructions</h2>
           <ul class="rules">
-            <li>Friss das Futter, um zu wachsen und Punkte zu sammeln.</li>
-            <li>Triff keine Wand und beiße dich nicht selbst.</li>
-            <li>Pfeiltasten oder WASD steuern die Schlange.</li>
-            <li>Leertaste oder P pausiert und startet neu.</li>
-            <li>Esc öffnet die Pause bzw. das Menü.</li>
+            <li>Arrow keys or WASD control the snake.</li>
+            <li>Eat food to grow and earn points.</li>
+            <li>Space or P pauses the game.</li>
+            <li>The game ends when you hit a wall or yourself.</li>
           </ul>
-          <button type="button" data-action="back">Zurück</button>
+          <button type="button" data-action="back">Back</button>
         </section>
 
-        <section id="settings" class="overlay" aria-label="Einstellungen" hidden>
-          <h2>Einstellungen</h2>
+        <section id="settings" class="overlay" aria-labelledby="settings-title" hidden>
+          <h2 id="settings-title">Settings</h2>
           <fieldset class="settings-group">
-            <legend>Tempo</legend>
+            <legend>Speed</legend>
             <label>
               <input type="radio" name="tempo" value="slow" />
-              Langsam
+              Slow
             </label>
             <label>
               <input type="radio" name="tempo" value="normal" />
@@ -89,28 +81,40 @@
             </label>
             <label>
               <input type="radio" name="tempo" value="fast" />
-              Schnell
+              Fast
             </label>
           </fieldset>
           <fieldset class="settings-group">
-            <legend>Sound</legend>
-            <label>
-              <input type="checkbox" id="sound-enabled" />
-              Soundeffekte
+            <legend>Audio</legend>
+            <label class="volume-control" for="sound-volume">
+              <span>Sound effects</span>
+              <input
+                type="range"
+                id="sound-volume"
+                name="sound-volume"
+                min="0"
+                max="100"
+                value="100"
+              />
+              <span id="sound-volume-value" class="volume-value">100%</span>
             </label>
-            <label>
-              <input type="checkbox" id="music-enabled" />
-              Titelmusik
+            <label class="volume-control" for="music-volume">
+              <span>Title music</span>
+              <input
+                type="range"
+                id="music-volume"
+                name="music-volume"
+                min="0"
+                max="100"
+                value="100"
+              />
+              <span id="music-volume-value" class="volume-value">100%</span>
             </label>
           </fieldset>
-          <button type="button" data-action="back">Zurück</button>
+          <button type="button" data-action="back">Back</button>
         </section>
       </div>
-
-      <p class="hint">
-        Leertaste oder P startet, pausiert und startet nach Game over neu.
-        Pfeiltasten oder WASD steuern die Schlange. Esc öffnet Pause und Menü.
-      </p>
+      <p class="hint">Arrow keys or WASD control the snake. Space or P pauses.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

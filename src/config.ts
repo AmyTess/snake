@@ -1,14 +1,19 @@
-// Spielfeld / Regeln
+﻿// Board / rules
 export const BOARD_WIDTH = 20;
 export const BOARD_HEIGHT = 20;
 export const DEFAULT_INITIAL_LENGTH = 3;
-/** Obergrenze für geplante Richtungswechsel, damit Eingaben nicht beliebig stauen. */
+/** Upper limit for queued direction changes so inputs cannot pile up forever. */
 export const MAX_PENDING_DIRECTIONS = 2;
 
-// Bestenliste
+// Scoreboard
 export const MAX_SCORES = 5;
 export const DEFAULT_PLAYER_NAME = "Spieler";
 export const MAX_PLAYER_NAME_LENGTH = 12;
+
+// Audio
+export const DEFAULT_VOLUME = 100;
+export const MIN_VOLUME = 0;
+export const MAX_VOLUME = 100;
 
 // Tick
 export type Tempo = "slow" | "normal" | "fast";
@@ -25,12 +30,12 @@ export const TEMPO_PRESETS: Record<Tempo, TempoPreset> = {
   fast: { initialMs: 120, stepMs: 2, minMs: 70 },
 };
 
-/** Nach Tab-Wechsel keine riesige Zeit aufholen. */
+/** Avoid catching up a huge amount of time after a tab switch. */
 export const MAX_FRAME_MS = 250;
 
-// Darstellung
+// Rendering
 export const DEFAULT_CELL_SIZE = 24;
-/** Höhe der HUD-Leiste über dem Spielfeld. */
+/** Height of the HUD bar above the board. */
 export const HUD_HEIGHT = 32;
 
 export const FOOD_COLOR = "#ef4444";
@@ -49,7 +54,7 @@ export const HUD_TEXT_COLOR = "#e2e8f0";
 export const OVERLAY_BACKGROUND_COLOR = "rgba(2, 6, 23, 0.72)";
 export const OVERLAY_TEXT_COLOR = "#f8fafc";
 
-// Schrift
+// Fonts
 export const HUD_FONT = "16px system-ui, sans-serif";
 export const OVERLAY_TITLE_FONT = "bold 28px system-ui, sans-serif";
 export const OVERLAY_DETAIL_FONT = "16px system-ui, sans-serif";

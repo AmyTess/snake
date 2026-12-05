@@ -1,31 +1,38 @@
-import { getAudioContext } from "./audio";
+﻿import { getAudioContext } from "./audio";
 
-/** Ein Ton im einfachen Synthesizer. */
+/** A single tone in the simple synthesizer. */
 interface Tone {
   frequency: number;
   delayMs: number;
   durationMs: number;
 }
 
-// Zwei weiche Töne im Abstand einer Quarte: kurz, hell und schnell vorbei.
+// Two soft tones a fourth apart: short, bright, and over quickly.
 const EAT_TONES: readonly Tone[] = [
   { frequency: 660, delayMs: 0, durationMs: 90 },
   { frequency: 880, delayMs: 45, durationMs: 120 },
 ];
 
-// Aufsteigendes C-Dur-Arpeggio als leiser Erfolgsklang.
+// A rising C-major arpeggio as a quiet success sound.
 const RECORD_TONES: readonly Tone[] = [
   { frequency: 523.25, delayMs: 0, durationMs: 130 },
   { frequency: 659.25, delayMs: 100, durationMs: 130 },
   { frequency: 783.99, delayMs: 200, durationMs: 220 },
 ];
 
-function playTones(tones: readonly Tone[]): void {
+const BASE_GAIN = 0.05;
+
+function playTones(tones: readonly Tone[], volume: number): void {
+  if (volume <= 0) {
+    return;
+  }
+
   const context = getAudioContext();
   if (context === null) {
     return;
   }
 
+  const peakGain = BASE_GAIN * volume;
   const now = context.currentTime;
   for (const tone of tones) {
     const oscillator = context.createOscillator();
@@ -36,9 +43,9 @@ function playTones(tones: readonly Tone[]): void {
     oscillator.type = "triangle";
     oscillator.frequency.value = tone.frequency;
 
-    // Leises Ein- und Ausblenden vermeidet harte Klicks und klingt weicher.
+    // Soft fade-in and fade-out avoid clicks and keep the sound gentle.
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.05, start + 0.012);
+    gain.gain.linearRampToValueAtTime(peakGain, start + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, end);
 
     oscillator.connect(gain);
@@ -48,10 +55,10 @@ function playTones(tones: readonly Tone[]): void {
   }
 }
 
-export function playEatSound(): void {
-  playTones(EAT_TONES);
+export function playEatSound(volume: number): void {
+  playTones(EAT_TONES, volume);
 }
 
-export function playRecordSound(): void {
-  playTones(RECORD_TONES);
+export function playRecordSound(volume: number): void {
+  playTones(RECORD_TONES, volume);
 }

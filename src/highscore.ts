@@ -1,12 +1,12 @@
-import { DEFAULT_PLAYER_NAME, MAX_SCORES } from "./config";
+﻿import { DEFAULT_PLAYER_NAME, MAX_SCORES } from "./config";
 import { normalizePlayerName } from "./player-name";
 import { readItem, writeItem } from "./storage";
 import type { StorageLike } from "./storage";
 
-/** Speicher, den die Highscore-Funktionen brauchen. */
+/** Storage required by the high score functions. */
 export type HighscoreStorage = StorageLike;
 
-/** Ein Eintrag der Bestenliste. */
+/** One entry in the scoreboard. */
 export interface ScoreEntry {
   name: string;
   score: number;
@@ -24,8 +24,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Wandelt einen gespeicherten Eintrag in einen Score um. Frühere Versionen
- * speicherten nur die Punktzahl; solche Zahlen bekommen den Standardnamen.
+ * Convert a stored entry into a score. Older versions stored only the number;
+ * those numbers get the default name.
  */
 function parseEntry(value: unknown): ScoreEntry | null {
   if (isValidScore(value)) {
@@ -47,8 +47,8 @@ function sortEntries(entries: ScoreEntry[]): ScoreEntry[] {
 }
 
 /**
- * Wandelt den gespeicherten JSON-Text in eine sortierte Liste um. `null`
- * bedeutet: kein brauchbarer Wert vorhanden, dann greift der alte Highscore.
+ * Convert stored JSON into a sorted list. `null` means no usable value was
+ * found, so the legacy high score is used instead.
  */
 function parseScores(raw: string | null): ScoreEntry[] | null {
   if (raw === null) {
@@ -75,14 +75,14 @@ function parseScores(raw: string | null): ScoreEntry[] | null {
   }
 }
 
-/** Liest den einzelnen Highscore aus früheren Versionen. */
+/** Read the single high score from older versions. */
 function parseLegacyHighscore(storage: HighscoreStorage): number {
   const raw = readItem(storage, LEGACY_HIGHSCORE_KEY);
   if (raw === null) {
     return 0;
   }
 
-  // Der Wert kann von Hand verändert oder aus einer alten Version stammen.
+  // The value may have been changed manually or come from an old version.
   const value = Number(raw);
   if (!Number.isInteger(value) || value < 0) {
     return 0;
@@ -92,8 +92,8 @@ function parseLegacyHighscore(storage: HighscoreStorage): number {
 }
 
 /**
- * Lädt die besten Ergebnisse, das höchste zuerst. Ältere Versionen speicherten
- * nur einen einzelnen Highscore; der wird als erster Eintrag übernommen.
+ * Load the best results, highest first. Older versions stored only one high
+ * score; that value is adopted as the first entry.
  */
 export function loadScores(storage: HighscoreStorage): ScoreEntry[] {
   const stored = parseScores(readItem(storage, SCORES_KEY));
@@ -110,9 +110,8 @@ export function loadHighscore(storage: HighscoreStorage): number {
 }
 
 /**
- * Prüft, ob ein Score noch in die Top 5 käme. Nur dann lohnt die Namensfrage
- * nach dem Spiel; bei punktgleichem letzten Platz würde der neue Eintrag
- * herausfallen.
+ * Check whether a score would still make the top 5. Only then is asking for a
+ * name worthwhile; a score tied with the last place would be pushed out.
  */
 export function qualifiesForScores(
   storage: HighscoreStorage,
@@ -132,8 +131,8 @@ export function qualifiesForScores(
 }
 
 /**
- * Fügt einen Score mit Namen hinzu und liefert die neue Bestenliste zurück.
- * Null oder negative Werte werden nicht gespeichert.
+ * Add a named score and return the new scoreboard. Zero or negative values are
+ * not stored.
  */
 export function recordScore(
   storage: HighscoreStorage,
@@ -148,7 +147,7 @@ export function recordScore(
   const entry: ScoreEntry = { name: normalizePlayerName(name), score };
   const best = sortEntries([...scores, entry]);
   writeItem(storage, SCORES_KEY, JSON.stringify(best));
-  // Den alten Einzel-Highscore weiter pflegen, falls eine ältere Version läuft.
+  // Keep the old single high score for compatibility with older versions.
   writeItem(storage, LEGACY_HIGHSCORE_KEY, String(best[0]?.score ?? 0));
   return best;
 }

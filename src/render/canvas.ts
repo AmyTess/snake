@@ -1,4 +1,4 @@
-import {
+﻿import {
   BOARD_DARK_COLOR,
   BOARD_LIGHT_COLOR,
   DEFAULT_CELL_SIZE,
@@ -22,7 +22,7 @@ import {
 } from "../config";
 import type { Direction, GameState, GameStatus, Point } from "../game/types";
 
-/** Einzige Quelle für die Canvas-Maße in logischen Pixeln. */
+/** Single source of truth for logical canvas dimensions. */
 export function canvasSize(
   state: GameState,
   cellSize: number = DEFAULT_CELL_SIZE,
@@ -34,9 +34,8 @@ export function canvasSize(
 }
 
 /**
- * Setzt den Backing-Store auf physische Pixel und die CSS-Größe auf logische
- * Pixel. Der zurückgegebene Kontext zeichnet dadurch in logischen Pixeln,
- * unabhängig vom devicePixelRatio.
+ * Set the backing store to physical pixels and the CSS size to logical pixels.
+ * The returned context draws in logical pixels regardless of devicePixelRatio.
  */
 export function fitCanvas(
   canvas: HTMLCanvasElement,
@@ -52,7 +51,7 @@ export function fitCanvas(
 
   const ctx = canvas.getContext("2d");
   if (ctx === null) {
-    throw new Error("2D-Kontext ist nicht verfügbar.");
+    throw new Error("2D context is not available.");
   }
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -60,24 +59,24 @@ export function fitCanvas(
 }
 
 export function scoreText(score: number): string {
-  return `Punkte: ${score}`;
+  return `Score: ${score}`;
 }
 
 export function highscoreText(score: number): string {
   return `Highscore: ${score}`;
 }
 
-/** Texte für das Overlay; ein leeres Array bedeutet "nichts zeichnen". */
+/** Overlay text; an empty array means "draw nothing". */
 export function overlayLines(status: GameStatus): string[] {
   switch (status) {
     case "ready":
-      return ["Leertaste zum Starten", "Pfeiltasten oder WASD zum Lenken"];
+      return ["Press Space to start", "Arrow keys or WASD to move"];
     case "paused":
-      return ["Pause", "Leertaste zum Weiter"];
+      return ["Paused", "Press Space to continue"];
     case "gameover":
-      return ["Game over", "Leertaste für eine neue Runde", "Esc für das Menü"];
+      return ["Game over", "Press Space for a new round", "Esc for the menu"];
     case "won":
-      return ["Gewonnen!", "Leertaste für eine neue Runde", "Esc für das Menü"];
+      return ["You won!", "Press Space for a new round", "Esc for the menu"];
     case "playing":
       return [];
   }
@@ -91,32 +90,21 @@ function drawBoard(
   for (let y = 0; y < state.height; y += 1) {
     for (let x = 0; x < state.width; x += 1) {
       ctx.fillStyle = (x + y) % 2 === 0 ? BOARD_LIGHT_COLOR : BOARD_DARK_COLOR;
-      ctx.fillRect(
-        x * cellSize,
-        HUD_HEIGHT + y * cellSize,
-        cellSize,
-        cellSize,
-      );
+      ctx.fillRect(x * cellSize, HUD_HEIGHT + y * cellSize, cellSize, cellSize);
     }
   }
 }
 
 export type FruitKind = "apple" | "cherry" | "banana" | "grape";
 
-const FRUIT_KINDS: readonly FruitKind[] = [
-  "apple",
-  "cherry",
-  "banana",
-  "grape",
-];
+const FRUIT_KINDS: readonly FruitKind[] = ["apple", "cherry", "banana", "grape"];
 
 /**
- * Wählt die Frucht anhand der Futterzelle. So wechselt die Optik mit jedem
- * neuen Futter, ohne dass die Spiellogik etwas über Darstellung wissen muss.
+ * Pick the fruit based on the food cell. The look changes with each new food
+ * without making the game logic aware of rendering details.
  */
 export function fruitKindAt(food: Point): FruitKind {
-  // Die Multiplikatoren mischen x und y, damit benachbarte Zellen möglichst
-  // unterschiedliche Früchte zeigen.
+  // The multipliers mix x and y so nearby cells usually show different fruit.
   const index = (food.x * 7 + food.y * 13) % FRUIT_KINDS.length;
   return FRUIT_KINDS[index] ?? "apple";
 }
@@ -130,7 +118,7 @@ function drawApple(
   const radius = cellSize * 0.3;
   const stemTop = centerY - radius - cellSize * 0.17;
 
-  // Runder Körper, Stiel und Blatt ergeben einen kleinen Apfel.
+  // A round body, stem, and leaf form a small apple.
   ctx.fillStyle = FOOD_COLOR;
   ctx.beginPath();
   ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
@@ -141,13 +129,7 @@ function drawApple(
 
   ctx.fillStyle = FOOD_LEAF_COLOR;
   ctx.beginPath();
-  ctx.arc(
-    centerX + cellSize * 0.18,
-    stemTop + 1,
-    cellSize * 0.1,
-    0,
-    Math.PI * 2,
-  );
+  ctx.arc(centerX + cellSize * 0.18, stemTop + 1, cellSize * 0.1, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -160,15 +142,10 @@ function drawCherry(
   const radius = cellSize * 0.3;
   const cherryRadius = radius * 0.45;
 
-  // Zwei kurze Stiele sitzen über den Kirschen.
+  // Two short stems sit above the cherries.
   ctx.fillStyle = FOOD_STEM_COLOR;
   ctx.fillRect(centerX - 1, centerY - radius, 2, radius);
-  ctx.fillRect(
-    centerX - radius * 0.4,
-    centerY - radius * 0.4,
-    2,
-    radius * 0.7,
-  );
+  ctx.fillRect(centerX - radius * 0.4, centerY - radius * 0.4, 2, radius * 0.7);
 
   ctx.fillStyle = FOOD_CHERRY_COLOR;
   for (const side of [-1, 1]) {
@@ -193,22 +170,12 @@ function drawBanana(
   const width = cellSize * 0.62;
   const height = cellSize * 0.32;
 
-  // Zwei Kurven ergeben eine Banane mit konkaver Innenseite.
+  // Two curves create a banana with a concave inner side.
   ctx.fillStyle = FOOD_BANANA_COLOR;
   ctx.beginPath();
   ctx.moveTo(centerX - width / 2, centerY + height / 2);
-  ctx.quadraticCurveTo(
-    centerX,
-    centerY - height,
-    centerX + width / 2,
-    centerY + height / 2,
-  );
-  ctx.quadraticCurveTo(
-    centerX,
-    centerY - height * 0.15,
-    centerX - width / 2,
-    centerY + height / 2,
-  );
+  ctx.quadraticCurveTo(centerX, centerY - height, centerX + width / 2, centerY + height / 2);
+  ctx.quadraticCurveTo(centerX, centerY - height * 0.15, centerX - width / 2, centerY + height / 2);
   ctx.closePath();
   ctx.fill();
 }
@@ -264,7 +231,7 @@ function drawFood(
   }
 }
 
-/** Augen relativ zur Kopfmitte; "vorn" liegt in Bewegungsrichtung. */
+/** Eye positions relative to the head center; "forward" follows movement. */
 function eyeOffsets(direction: Direction, cellSize: number): Point[] {
   const forward = cellSize * 0.18;
   const side = cellSize * 0.2;
@@ -293,7 +260,7 @@ function eyeOffsets(direction: Direction, cellSize: number): Point[] {
   }
 }
 
-/** Einheitsvektor in Bewegungsrichtung; die y-Achse zeigt nach unten. */
+/** Unit vector in movement direction; the y axis points downward. */
 function directionVector(direction: Direction): Point {
   switch (direction) {
     case "up":
@@ -321,25 +288,13 @@ function drawSnakeHead(
   const forwardAngle = Math.atan2(forward.y, forward.x);
   const eyeRadius = Math.max(2, cellSize * 0.09);
 
-  // Hinten gerade, vorne halbrund: Der Bogen spannt die halbe Vorderseite auf.
+  // Flat at the back, rounded at the front: the arc spans the front half.
   ctx.fillStyle = SNAKE_HEAD_COLOR;
   ctx.beginPath();
   ctx.moveTo(centerX - side.x * radius, centerY - side.y * radius);
-  ctx.arc(
-    centerX,
-    centerY,
-    radius,
-    forwardAngle - Math.PI / 2,
-    forwardAngle + Math.PI / 2,
-  );
-  ctx.lineTo(
-    centerX - forward.x * radius + side.x * radius,
-    centerY - forward.y * radius + side.y * radius,
-  );
-  ctx.lineTo(
-    centerX - forward.x * radius - side.x * radius,
-    centerY - forward.y * radius - side.y * radius,
-  );
+  ctx.arc(centerX, centerY, radius, forwardAngle - Math.PI / 2, forwardAngle + Math.PI / 2);
+  ctx.lineTo(centerX - forward.x * radius + side.x * radius, centerY - forward.y * radius + side.y * radius);
+  ctx.lineTo(centerX - forward.x * radius - side.x * radius, centerY - forward.y * radius - side.y * radius);
   ctx.closePath();
   ctx.fill();
 
@@ -359,7 +314,7 @@ function drawSnake(
   const head = state.snake[0];
   const body = state.snake.slice(1);
 
-  // Erst den Körper, dann den Kopf, damit der Kopf oben liegt.
+  // Draw the body first so the head stays on top.
   body.forEach((segment) => {
     ctx.fillStyle = SNAKE_BODY_COLOR;
     ctx.fillRect(

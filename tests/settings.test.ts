@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import {
   isTempo,
-  loadMusicEnabled,
-  loadSoundEnabled,
+  loadMusicVolume,
+  loadSoundVolume,
   loadTempo,
-  saveMusicEnabled,
-  saveSoundEnabled,
+  saveMusicVolume,
+  saveSoundVolume,
   saveTempo,
 } from "../src/settings";
 import type { StorageLike } from "../src/storage";
@@ -33,24 +33,24 @@ function createStorage(initial: Record<string, string> = {}): FakeStorage {
 }
 
 describe("loadTempo", () => {
-  it("liefert ohne gespeicherten Wert das normale Tempo", () => {
+  it("returns normal tempo when no value is stored", () => {
     expect(loadTempo(createStorage())).toBe("normal");
   });
 
-  it("liest ein gültiges Tempo", () => {
+  it("reads a valid tempo", () => {
     expect(loadTempo(createStorage({ "snake.tempo": "slow" }))).toBe("slow");
     expect(loadTempo(createStorage({ "snake.tempo": "fast" }))).toBe("fast");
   });
 
-  it("fällt bei kaputten Werten auf normal zurück", () => {
+  it("falls back to normal for broken values", () => {
     expect(loadTempo(createStorage({ "snake.tempo": "turbo" }))).toBe("normal");
     expect(loadTempo(createStorage({ "snake.tempo": "" }))).toBe("normal");
   });
 
-  it("liefert normal, wenn getItem wirft", () => {
+  it("returns normal when getItem throws", () => {
     const storage: StorageLike = {
       getItem(): string | null {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage blocked");
       },
       setItem(): void {},
     };
@@ -60,7 +60,7 @@ describe("loadTempo", () => {
 });
 
 describe("saveTempo", () => {
-  it("schreibt das Tempo und lädt es danach wieder", () => {
+  it("writes the tempo and reads it back", () => {
     const storage = createStorage();
 
     saveTempo(storage, "fast");
@@ -69,13 +69,13 @@ describe("saveTempo", () => {
     expect(loadTempo(storage)).toBe("fast");
   });
 
-  it("wirft nicht, wenn setItem wirft", () => {
+  it("does not throw when setItem throws", () => {
     const storage: StorageLike = {
       getItem(): string | null {
         return null;
       },
       setItem(): void {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage blocked");
       },
     };
 
@@ -84,7 +84,7 @@ describe("saveTempo", () => {
 });
 
 describe("isTempo", () => {
-  it("erkennt nur die erlaubten Tempi", () => {
+  it("recognizes only allowed tempos", () => {
     expect(isTempo("slow")).toBe(true);
     expect(isTempo("normal")).toBe(true);
     expect(isTempo("fast")).toBe(true);
@@ -93,118 +93,116 @@ describe("isTempo", () => {
   });
 });
 
-describe("loadSoundEnabled", () => {
-  it("ist standardmäßig an", () => {
-    expect(loadSoundEnabled(createStorage())).toBe(true);
+describe("loadSoundVolume", () => {
+  it("defaults to 100", () => {
+    expect(loadSoundVolume(createStorage())).toBe(100);
   });
 
-  it("liest den gespeicherten Zustand", () => {
-    expect(loadSoundEnabled(createStorage({ "snake.sound": "on" }))).toBe(true);
-    expect(loadSoundEnabled(createStorage({ "snake.sound": "off" }))).toBe(
-      false,
-    );
+  it("reads a stored volume", () => {
+    expect(loadSoundVolume(createStorage({ "snake.sound-volume": "40" }))).toBe(40);
+    expect(loadSoundVolume(createStorage({ "snake.sound-volume": "0" }))).toBe(0);
   });
 
-  it("fällt bei kaputten Werten auf an zurück", () => {
-    expect(loadSoundEnabled(createStorage({ "snake.sound": "vielleicht" }))).toBe(
-      true,
-    );
-    expect(loadSoundEnabled(createStorage({ "snake.sound": "" }))).toBe(true);
+  it("maps the legacy on/off setting", () => {
+    expect(loadSoundVolume(createStorage({ "snake.sound": "off" }))).toBe(0);
+    expect(loadSoundVolume(createStorage({ "snake.sound": "on" }))).toBe(100);
   });
 
-  it("liefert an, wenn getItem wirft", () => {
+  it("clamps out-of-range and broken values", () => {
+    expect(loadSoundVolume(createStorage({ "snake.sound-volume": "150" }))).toBe(100);
+    expect(loadSoundVolume(createStorage({ "snake.sound-volume": "-2" }))).toBe(0);
+    expect(loadSoundVolume(createStorage({ "snake.sound-volume": "loud" }))).toBe(100);
+    expect(loadSoundVolume(createStorage({ "snake.sound": "maybe" }))).toBe(100);
+  });
+
+  it("returns 100 when getItem throws", () => {
     const storage: StorageLike = {
       getItem(): string | null {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage blocked");
       },
       setItem(): void {},
     };
 
-    expect(loadSoundEnabled(storage)).toBe(true);
+    expect(loadSoundVolume(storage)).toBe(100);
   });
 });
 
-describe("saveSoundEnabled", () => {
-  it("speichert an und aus und lädt den Zustand wieder", () => {
-    const storage = createStorage();
+describe("saveSoundVolume", () => {
+  it("stores the volume and reads it back", () => {
+    const storage = createStorage({ "snake.sound": "off" });
 
-    saveSoundEnabled(storage, false);
-    expect(storage.values.get("snake.sound")).toBe("off");
-    expect(loadSoundEnabled(storage)).toBe(false);
+    saveSoundVolume(storage, 35);
+    expect(storage.values.get("snake.sound-volume")).toBe("35");
+    expect(loadSoundVolume(storage)).toBe(35);
 
-    saveSoundEnabled(storage, true);
-    expect(storage.values.get("snake.sound")).toBe("on");
-    expect(loadSoundEnabled(storage)).toBe(true);
+    saveSoundVolume(storage, 0);
+    expect(storage.values.get("snake.sound-volume")).toBe("0");
+    expect(loadSoundVolume(storage)).toBe(0);
   });
 
-  it("wirft nicht, wenn setItem wirft", () => {
+  it("clamps stored values", () => {
+    const storage = createStorage();
+
+    saveSoundVolume(storage, 999);
+    expect(storage.values.get("snake.sound-volume")).toBe("100");
+  });
+
+  it("does not throw when setItem throws", () => {
     const storage: StorageLike = {
       getItem(): string | null {
         return null;
       },
       setItem(): void {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage blocked");
       },
     };
 
-    expect(() => saveSoundEnabled(storage, false)).not.toThrow();
+    expect(() => saveSoundVolume(storage, 20)).not.toThrow();
   });
 });
 
-describe("loadMusicEnabled", () => {
-  it("ist standardmäßig an", () => {
-    expect(loadMusicEnabled(createStorage())).toBe(true);
+describe("loadMusicVolume", () => {
+  it("defaults to 100", () => {
+    expect(loadMusicVolume(createStorage())).toBe(100);
   });
 
-  it("liest den gespeicherten Zustand", () => {
-    expect(loadMusicEnabled(createStorage({ "snake.music": "on" }))).toBe(true);
-    expect(loadMusicEnabled(createStorage({ "snake.music": "off" }))).toBe(
-      false,
-    );
+  it("reads a stored volume", () => {
+    expect(loadMusicVolume(createStorage({ "snake.music-volume": "25" }))).toBe(25);
   });
 
-  it("fällt bei kaputten Werten auf an zurück", () => {
-    expect(loadMusicEnabled(createStorage({ "snake.music": "vielleicht" }))).toBe(
-      true,
-    );
-    expect(loadMusicEnabled(createStorage({ "snake.music": "" }))).toBe(true);
+  it("maps the legacy on/off setting", () => {
+    expect(loadMusicVolume(createStorage({ "snake.music": "off" }))).toBe(0);
+    expect(loadMusicVolume(createStorage({ "snake.music": "on" }))).toBe(100);
   });
 
-  it("liefert an, wenn getItem wirft", () => {
-    const storage: StorageLike = {
-      getItem(): string | null {
-        throw new Error("Storage gesperrt");
-      },
-      setItem(): void {},
-    };
-
-    expect(loadMusicEnabled(storage)).toBe(true);
+  it("falls back to default for broken values", () => {
+    expect(loadMusicVolume(createStorage({ "snake.music-volume": "nope" }))).toBe(100);
   });
 });
 
-describe("saveMusicEnabled", () => {
-  it("speichert an und aus und lädt den Zustand wieder", () => {
-    const storage = createStorage();
+describe("saveMusicVolume", () => {
+  it("stores the volume and reads it back", () => {
+    const storage = createStorage({ "snake.music": "off" });
 
-    saveMusicEnabled(storage, false);
-    expect(storage.values.get("snake.music")).toBe("off");
-    expect(loadMusicEnabled(storage)).toBe(false);
+    saveMusicVolume(storage, 60);
+    expect(storage.values.get("snake.music-volume")).toBe("60");
+    expect(loadMusicVolume(storage)).toBe(60);
 
-    saveMusicEnabled(storage, true);
-    expect(storage.values.get("snake.music")).toBe("on");
-    expect(loadMusicEnabled(storage)).toBe(true);
+    saveMusicVolume(storage, 0);
+    expect(storage.values.get("snake.music-volume")).toBe("0");
+    expect(loadMusicVolume(storage)).toBe(0);
   });
 
-  it("wirft nicht, wenn setItem wirft", () => {
+  it("does not throw when setItem throws", () => {
     const storage: StorageLike = {
       getItem(): string | null {
         return null;
       },
       setItem(): void {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage blocked");
       },
     };
 
-    expect(() => saveMusicEnabled(storage, false)).not.toThrow();
+    expect(() => saveMusicVolume(storage, 0)).not.toThrow();
   });
 });

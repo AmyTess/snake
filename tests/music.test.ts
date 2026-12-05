@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+﻿import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFakeAudio } from "./fake-audio";
 
 afterEach(() => {
@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 describe("startMusic", () => {
-  it("plant eine Schleife mit Melodie und Bass", async () => {
+  it("schedules a loop with melody and bass", async () => {
     vi.useFakeTimers();
     const audio = createFakeAudio();
     vi.stubGlobal("AudioContext", audio.FakeAudioContext);
@@ -23,15 +23,13 @@ describe("startMusic", () => {
       frequency: 440,
       startAt: 10.05,
     });
-    expect(
-      audio.tones.find((tone) => tone.frequency === 110)?.type,
-    ).toBe("sine");
-    expect(
-      audio.tones.map((tone) => tone.frequency).slice(0, 6),
-    ).toEqual([440, 523.25, 659.25, 880, 783.99, 659.25]);
+    expect(audio.tones.find((tone) => tone.frequency === 110)?.type).toBe("sine");
+    expect(audio.tones.map((tone) => tone.frequency).slice(0, 6)).toEqual([
+      440, 523.25, 659.25, 880, 783.99, 659.25,
+    ]);
   });
 
-  it("startet nicht doppelt", async () => {
+  it("does not start twice", async () => {
     vi.useFakeTimers();
     const audio = createFakeAudio();
     vi.stubGlobal("AudioContext", audio.FakeAudioContext);
@@ -44,7 +42,7 @@ describe("startMusic", () => {
     expect(audio.contextCount()).toBe(1);
   });
 
-  it("plant den nächsten Durchlauf rechtzeitig ein", async () => {
+  it("schedules the next loop pass ahead of time", async () => {
     vi.useFakeTimers();
     const audio = createFakeAudio();
     vi.stubGlobal("AudioContext", audio.FakeAudioContext);
@@ -59,7 +57,7 @@ describe("startMusic", () => {
 });
 
 describe("setMusicLevel", () => {
-  it("regelt im Menü lauter als im Spiel", async () => {
+  it("uses a louder gain in menu than in game", async () => {
     vi.useFakeTimers();
     const audio = createFakeAudio();
     vi.stubGlobal("AudioContext", audio.FakeAudioContext);
@@ -80,7 +78,7 @@ describe("setMusicLevel", () => {
     });
   });
 
-  it("hält den aktuellen Pegel während eines laufenden Fades", async () => {
+  it("holds the current gain during a fade", async () => {
     vi.useFakeTimers();
     const audio = createFakeAudio();
     vi.stubGlobal("AudioContext", audio.FakeAudioContext);
@@ -94,13 +92,11 @@ describe("setMusicLevel", () => {
       { kind: "hold" },
       { kind: "linear", value: 0.12 },
     ]);
-    // Kein hartes Setzen auf den alten Zielwert mitten im Fade.
-    expect(
-      master?.calls.some((call) => call.kind === "set" && call.value === 0.5),
-    ).toBe(false);
+    // No hard jump back to the old target during the fade.
+    expect(master?.calls.some((call) => call.kind === "set" && call.value === 0.5)).toBe(false);
   });
 
-  it("hält den Pegel auch ohne cancelAndHoldAtTime", async () => {
+  it("holds the gain without cancelAndHoldAtTime", async () => {
     vi.useFakeTimers();
     const audio = createFakeAudio(10, { cancelAndHold: false });
     vi.stubGlobal("AudioContext", audio.FakeAudioContext);
@@ -124,8 +120,38 @@ describe("setMusicLevel", () => {
   });
 });
 
+describe("setMusicVolume", () => {
+  it("scales menu and game gain by the volume factor", async () => {
+    vi.useFakeTimers();
+    const audio = createFakeAudio();
+    vi.stubGlobal("AudioContext", audio.FakeAudioContext);
+    const music = await import("../src/music");
+
+    music.setMusicVolume(50);
+    music.startMusic();
+    const master = audio.gains.find((gain) => gain.isMaster);
+    expect(master?.calls.at(-1)).toMatchObject({ kind: "linear", value: 0.25 });
+
+    music.setMusicLevel("game");
+    expect(master?.calls.at(-1)).toMatchObject({ kind: "linear", value: 0.06 });
+  });
+
+  it("fades to silence at volume 0", async () => {
+    vi.useFakeTimers();
+    const audio = createFakeAudio();
+    vi.stubGlobal("AudioContext", audio.FakeAudioContext);
+    const music = await import("../src/music");
+
+    music.startMusic();
+    music.setMusicVolume(0);
+
+    const master = audio.gains.find((gain) => gain.isMaster);
+    expect(master?.calls.at(-1)).toMatchObject({ kind: "linear", value: 0 });
+  });
+});
+
 describe("stopMusic", () => {
-  it("blendet aus und plant keine weiteren Töne", async () => {
+  it("fades out and does not schedule more notes", async () => {
     vi.useFakeTimers();
     const audio = createFakeAudio();
     vi.stubGlobal("AudioContext", audio.FakeAudioContext);
@@ -146,7 +172,7 @@ describe("stopMusic", () => {
     expect(audio.tones).toHaveLength(28);
   });
 
-  it("startet danach mit einem frischen Master-Gain", async () => {
+  it("creates a fresh master gain after a restart", async () => {
     vi.useFakeTimers();
     const audio = createFakeAudio();
     vi.stubGlobal("AudioContext", audio.FakeAudioContext);
@@ -159,17 +185,11 @@ describe("stopMusic", () => {
 
     const masters = audio.gains.filter((gain) => gain.isMaster);
     expect(masters).toHaveLength(2);
-    expect(masters[1]?.calls[0]).toMatchObject({
-      kind: "set",
-      value: 0.0001,
-    });
-    expect(masters[1]?.calls.at(-1)).toMatchObject({
-      kind: "linear",
-      value: 0.5,
-    });
+    expect(masters[1]?.calls[0]).toMatchObject({ kind: "set", value: 0.0001 });
+    expect(masters[1]?.calls.at(-1)).toMatchObject({ kind: "linear", value: 0.5 });
     expect(audio.tones).toHaveLength(56);
 
-    // Der alte Lauf wird erst nach dem Ausblenden getrennt.
+    // The old run is disconnected only after the fade-out.
     expect(oldMaster?.disconnectCalls).toBe(0);
     vi.advanceTimersByTime(500);
     expect(oldMaster?.disconnectCalls).toBe(1);
@@ -177,13 +197,14 @@ describe("stopMusic", () => {
   });
 });
 
-describe("Musik ohne Web Audio", () => {
-  it("bleibt stumm, ohne zu werfen", async () => {
+describe("Music without Web Audio", () => {
+  it("stays silent without throwing", async () => {
     vi.stubGlobal("AudioContext", undefined);
     const music = await import("../src/music");
 
     expect(() => music.startMusic()).not.toThrow();
     expect(() => music.setMusicLevel("game")).not.toThrow();
+    expect(() => music.setMusicVolume(30)).not.toThrow();
     expect(() => music.stopMusic()).not.toThrow();
   });
 });

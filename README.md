@@ -1,72 +1,73 @@
-# Snake
+﻿# Snake
 
-Snake im Browser – und ein Lernprojekt für Agentic Coding. Die Spiellogik ist
-DOM-frei, vollständig getestet und in kleine Pakete zerlegt. Der Code ist
-bewusst anfängerfreundlich: einfache Struktur, sprechende Namen, keine
-spekulativen Abstraktionen.
+A browser Snake game and a learning project for agentic coding. The game logic
+is DOM-free, fully tested, and split into small packages. The code is
+intentionally beginner-friendly: simple structure, clear names, no speculative
+abstractions.
 
-## Schnellstart
+## Quick start
 
 ```bash
 npm.cmd install
 npm.cmd run dev
 ```
 
-Dann die angezeigte URL öffnen (standardmäßig <http://localhost:5173>).
+Then open the printed URL (usually <http://localhost:5173>).
 
-> Windows/PowerShell: `npm.ps1` ist oft durch die Execution Policy blockiert.
-> Deshalb `npm.cmd`. In cmd oder bash genügt `npm`.
+> Windows/PowerShell: `npm.ps1` is often blocked by execution policy, so use
+> `npm.cmd`. In cmd or bash, `npm` is enough.
 
-Aktueller Stand: P0–P7 und die folgenden Ausbaustufen sind umgesetzt. Ein
-Hauptmenü führt zu Spiel, Bestenliste, Anleitung und Einstellungen; im Spiel
-öffnet Esc das Pausenmenü mit Fortsetzen, Neustart und Zurück zum Menü. Die
-Bestenliste zeigt die besten fünf Runden mit Name und lässt sich dort
-zurücksetzen. Nach einem Top-5-Ergebnis fragt das Spiel nach einem Namen; der
-zuletzt genutzte Name wird beim nächsten Mal vorgeschlagen. In den Einstellungen
-lassen sich das Tempo (Langsam/Normal/Schnell), die Soundeffekte und die
-Titelmusik wählen. Eine kurze, eingängige Musikschleife begleitet das Spiel – im
-Menü lauter, im Spiel leiser – und startet erst nach der ersten Nutzeraktion,
-wie es Browser für Audio verlangen. Kurze, leise Töne begleiten gefressenes
-Futter und neue Bestwerte; Game over ohne neuen Bestwert und Menüklicks bleiben
-still. Leertaste oder P startet, pausiert und startet nach Game over neu,
-Pfeiltasten/WASD steuern die Schlange. Futter, Punktestand und Highscore werden
-direkt im Canvas angezeigt. Bestenliste, letzter Spielername, Tempo, Sound- und
-Musik-Einstellung liegen im `localStorage`, überleben einen Reload und lassen
-sich zurücksetzen bzw. ändern. Alle Konstanten stehen in `src/config.ts`.
+Current state: P0-P7 and the follow-up packages are implemented. A main menu
+leads to game, high scores, instructions, and settings. During the game, Esc
+opens the pause menu with resume, restart, and back-to-menu actions. The high
+score list shows the best five runs with names and can be reset there. After a
+top-5 result, the game asks for a name; the last used name is suggested next
+time. In settings you can choose speed (Slow/Normal/Fast) and adjust separate
+volume sliders for sound effects and title music. A short, catchy music loop
+accompanies the game - louder in menus, quieter during play - and starts only
+after the first user action, as browsers require for audio. Short, soft sounds
+accompany eaten food and new records; game over without a new record and menu
+clicks stay silent. Space or P starts, pauses, and restarts after game over.
+Arrow keys/WASD steer the snake. Food, score, and high score are shown directly
+on the canvas. High scores, last player name, speed, and volume settings are
+stored in `localStorage`, survive reloads, and can be reset or changed. All
+constants live in `src/config.ts`.
 
 ## Scripts
 
 ```bash
-npm.cmd run dev         # Dev-Server mit Hot Reload
-npm.cmd test            # Tests einmalig
-npm.cmd run test:watch  # Tests im Watch-Modus
-npm.cmd run typecheck   # TypeScript prüfen
-npm.cmd run build       # Typecheck + Produktions-Build nach dist/
-npm.cmd run preview     # Build lokal ansehen
+npm.cmd run dev         # Dev server with hot reload
+npm.cmd test            # Run tests once
+npm.cmd run test:watch  # Tests in watch mode
+npm.cmd run typecheck   # TypeScript check
+npm.cmd run build       # Typecheck + production build to dist/
+npm.cmd run preview     # Preview the build locally
 ```
 
-## Struktur
+## Structure
 
-| Pfad                   | Zweck                                                |
+| Path                   | Purpose                                              |
 | ---------------------- | ---------------------------------------------------- |
-| `src/config.ts`        | zentrale Konstanten: Feldgröße, Tempo, Farben, Maße  |
+| `src/config.ts`        | Central constants: board size, tempo, colors, sizes  |
 | `src/game/types.ts`    | `Point`, `Direction`, `GameState`, `GameStatus`, `Rng` |
-| `src/game/state.ts`    | reine Spiellogik: `createGame`, `step`, `turn`, Statusübergänge |
-| `src/game/timing.ts`   | Tick-Intervall abhängig von Score und Tempo           |
-| `src/input/keyboard.ts` | Tastatur-Mapping und `bindKeyboard`                 |
-| `src/render/canvas.ts` | Board, Futter, Snake, HUD und Overlays; Maße und DPR |
-| `src/highscore.ts`     | Highscore und Bestenliste (Top 5) mit Namen laden, speichern und zurücksetzen |
-| `src/player-name.ts`   | Spielernamen bereinigen, laden und speichern         |
-| `src/settings.ts`      | Tempo und Sound laden, speichern und validieren      |
-| `src/sound.ts`         | kurze, synthetische Soundeffekte über die Web Audio API |
-| `src/storage.ts`       | abgesicherte `localStorage`-Zugriffe                  |
-| `src/main.ts`          | Menüs, Canvas, State und rAF-Loop                     |
-| `tests/`               | Vitest-Tests für Spiellogik, Eingabe, Rendering, Bestenliste, Einstellungen und Sound |
-| `index.html`           | Seite mit Canvas und Menü-Overlays                    |
+| `src/game/state.ts`    | Pure game logic: `createGame`, `step`, `turn`, status transitions |
+| `src/game/timing.ts`   | Tick interval based on score and tempo               |
+| `src/input/keyboard.ts`| Keyboard mapping and `bindKeyboard`                  |
+| `src/render/canvas.ts` | Board, food, snake, HUD, overlays; sizes and DPR     |
+| `src/highscore.ts`     | High score and top-5 list with names                 |
+| `src/player-name.ts`   | Clean, load, and save player name                    |
+| `src/settings.ts`      | Load, save, and validate tempo and volume settings   |
+| `src/audio.ts`         | Shared AudioContext for effects and music            |
+| `src/sound.ts`         | Short synthetic sound effects (Web Audio API)        |
+| `src/music.ts`         | Catchy title music with quieter in-game background   |
+| `src/storage.ts`       | Safe `localStorage` access                           |
+| `src/main.ts`          | Menus, canvas, state, and rAF loop                   |
+| `tests/`               | Vitest tests for logic, input, rendering, scores, settings, sound, music |
+| `index.html`           | Page with canvas and menu overlays                   |
 
-## Lernen
+## Learning
 
-- `AGENTS.md` – Regeln, Architektur, Lesbarkeitsleitfaden und Befehle
-- `ROADMAP.md` – Pakete P0–P7 mit Abnahmekriterien und Start-Prompts
-- Ein Paket pro Session; nach jedem Paket `typecheck`, `test`, `build`
-- Lesbarkeit vor Cleverness: der Code soll ohne Vorwissen verständlich sein
+- `AGENTS.md` - rules, architecture, readability guide, and commands
+- `ROADMAP.md` - packages P0-P7 with acceptance criteria and starter prompts
+- One package per session; after each package run `typecheck`, `test`, `build`
+- Readability before cleverness: the code should be understandable without prior context

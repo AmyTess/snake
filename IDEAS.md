@@ -1,0 +1,33 @@
+# Ideas
+
+Backlog of possible improvements for the Snake project.
+When an item is shipped, mark it as done (`[x]`) and keep it in the list.
+
+## Gameplay
+- [ ] Wrap-around mode (optional): leaving one edge enters from the opposite edge.
+- [ ] Obstacles/levels: fixed or random blocks on the board.
+- [ ] Power-ups with timed effects (slow down, bonus points, shrink).
+- [ ] Game modes: Classic, Endless (no speed-up), Time attack.
+
+## Controls & UX
+- [ ] Touch/swipe controls for mobile.
+- [ ] Gamepad support (Gamepad API).
+- [ ] Optional key remapping.
+- [ ] Pause/start countdown to avoid instant collisions.
+
+## Audio
+- [x] Separate volume sliders for music and sound effects (0 = muted).
+- [ ] More sound variants (start, pause, game over, menu click), kept subtle.
+- [ ] Short game-over motif.
+
+## UI / Polish
+- [ ] Game-over stats: length, time, food eaten, best run this session.
+- [ ] Color themes (light/dark or high contrast).
+- [ ] Accessibility: ARIA live region for score, pause, and game over.
+
+## Tech / Maintenance
+- [ ] Deploy (e.g. GitHub Pages).
+- [ ] PWA/offline support.
+- [ ] Refactor `src/main.ts`: split menu/audio/session wiring into small modules.
+- [ ] Targeted browser/input integration tests where unit tests are not enough.
+- [ ] Translate existing German code comments and docs to English.

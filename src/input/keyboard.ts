@@ -1,11 +1,11 @@
-import type { Direction } from "../game/types";
+﻿import type { Direction } from "../game/types";
 
 export type InputAction =
   | { type: "turn"; direction: Direction }
   | { type: "startPauseRestart" }
   | { type: "toggleMenu" };
 
-/** Übersetzt eine Taste in eine Aktion. Unbekannte Tasten liefern `null`. */
+/** Map a key to an action. Unknown keys return `null`. */
 export function actionForKey(key: string): InputAction | null {
   switch (key) {
     case "ArrowUp":
@@ -38,13 +38,13 @@ export function actionForKey(key: string): InputAction | null {
 type ModifierEvent = Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "altKey">;
 
 function hasModifier(event: ModifierEvent): boolean {
-  // Mit Modifiern gehören Tastenkürzel wie Ctrl+S oder Cmd+P dem Browser.
+  // With modifiers, shortcuts like Ctrl+S or Cmd+P belong to the browser.
   return event.ctrlKey || event.metaKey || event.altKey;
 }
 
 /**
- * Horcht auf Tastendrücke und meldet nur gemappte Aktionen. Liefert eine
- * Funktion, die den Listener wieder entfernt.
+ * Listen for key presses and report only mapped actions. Returns a function
+ * that removes the listener again.
  */
 export function bindKeyboard(
   target: Window,
@@ -61,8 +61,7 @@ export function bindKeyboard(
       return;
     }
 
-    // Auch Auto-Repeat blockiert das Scrollen, soll die Aktion aber nicht
-    // erneut auslösen.
+    // Auto-repeat should still block scrolling, but not trigger the action again.
     event.preventDefault();
 
     if (event.repeat) {

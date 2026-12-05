@@ -1,6 +1,6 @@
-import { getAudioContext } from "./audio";
+﻿import { getAudioContext } from "./audio";
 
-/** Im Menü klingt die Musik lauter als während des Spiels. */
+/** The menu is louder than gameplay. */
 export type MusicLevel = "menu" | "game";
 
 interface MusicEvent {
@@ -10,7 +10,7 @@ interface MusicEvent {
 }
 
 const BPM = 116;
-/** Ein Schritt ist eine Achtelnote. */
+/** One step is an eighth note. */
 const STEP_SECONDS = 60 / BPM / 2;
 const LOOP_STEPS = 32;
 const LOOP_SECONDS = LOOP_STEPS * STEP_SECONDS;
@@ -19,7 +19,7 @@ const SCHEDULER_INTERVAL_MS = 100;
 const FADE_SECONDS = 0.4;
 const SILENT_GAIN = 0.0001;
 
-// Titel deutlich hörbar, im Spiel nur als leise Untermalung.
+// The title is clearly audible; during gameplay it stays in the background.
 const MENU_GAIN = 0.5;
 const GAME_GAIN = 0.12;
 const MELODY_GAIN = 0.08;
@@ -43,8 +43,8 @@ const NOTE_FREQUENCIES = {
 
 type NoteName = keyof typeof NOTE_FREQUENCIES;
 
-// Vier Takte über Am–F–C–G. Die Melodie steigt im ersten Takt, fällt zurück
-// und endet mit einem G5, das beim Wiederholen zurück nach A4 zieht.
+// Four bars over Am-F-C-G. The melody rises in the first bar, falls back,
+// and ends on G5 so the loop resolves naturally back to A4.
 const MELODY: readonly MusicEvent[] = [
   { step: 0, note: "A4", lengthSteps: 2 },
   { step: 2, note: "C5", lengthSteps: 1 },
@@ -72,7 +72,7 @@ const MELODY: readonly MusicEvent[] = [
   { step: 30, note: "G5", lengthSteps: 2 },
 ];
 
-// Ein Bass pro Takt hält die Harmonien zusammen.
+// One bass note per bar holds the harmony together.
 const BASS: readonly MusicEvent[] = [
   { step: 0, note: "A2", lengthSteps: 8 },
   { step: 8, note: "F2", lengthSteps: 8 },
@@ -84,15 +84,17 @@ let musicGain: GainNode | null = null;
 let schedulerId: ReturnType<typeof setInterval> | null = null;
 let loopStartTime = 0;
 let level: MusicLevel = "menu";
+let volumeFactor = 1;
 const activeOscillators: OscillatorNode[] = [];
 
 function targetGain(): number {
-  return level === "menu" ? MENU_GAIN : GAME_GAIN;
+  const base = level === "menu" ? MENU_GAIN : GAME_GAIN;
+  return base * volumeFactor;
 }
 
 /**
- * Hält den aktuellen Pegel an, bevor eine neue Rampe beginnt. Firefox kennt
- * `cancelAndHoldAtTime` nicht; dort wird der bisherige Wert explizit gesetzt.
+ * Hold the current gain before starting a new ramp. Firefox does not support
+ * `cancelAndHoldAtTime`, so we fall back to reading the current value.
  */
 function holdCurrentGain(gain: AudioParam, time: number): void {
   if (typeof gain.cancelAndHoldAtTime === "function") {
@@ -169,7 +171,7 @@ function scheduleLoop(
   }
 }
 
-/** Plant rechtzeitig den nächsten Durchlauf der Schleife ein. */
+/** Schedule the next loop pass ahead of time. */
 function fillSchedule(): void {
   const context = getAudioContext();
   if (context === null || musicGain === null) {
@@ -178,7 +180,7 @@ function fillSchedule(): void {
 
   const horizon = context.currentTime + SCHEDULE_AHEAD_SECONDS;
   while (loopStartTime < horizon) {
-    // Nach einem Tab-Wechsel nicht viele verpasste Noten auf einmal abspielen.
+    // After a tab switch, skip missed notes instead of playing them all at once.
     if (loopStartTime < context.currentTime) {
       loopStartTime = context.currentTime + 0.05;
     }
@@ -186,6 +188,24 @@ function fillSchedule(): void {
     scheduleLoop(context, musicGain, loopStartTime);
     loopStartTime += LOOP_SECONDS;
   }
+}
+
+export function setMusicVolume(volume: number): void {
+  const clamped = Math.min(100, Math.max(0, Math.round(volume)));
+  volumeFactor = clamped / 100;
+
+  if (musicGain === null || schedulerId === null) {
+    return;
+  }
+
+  const context = getAudioContext();
+  if (context === null) {
+    return;
+  }
+
+  const now = context.currentTime;
+  holdCurrentGain(musicGain.gain, now);
+  musicGain.gain.linearRampToValueAtTime(targetGain(), now + FADE_SECONDS);
 }
 
 export function startMusic(): void {
@@ -198,8 +218,7 @@ export function startMusic(): void {
     return;
   }
 
-  // Jeder Lauf bekommt einen eigenen Master-Gain. Ein alter, noch ausblendender
-  // Lauf kann so nicht in die neue Musik hineinklingen.
+  // Each run gets its own master gain. A previous fading run cannot leak into it.
   const gain = context.createGain();
   const now = context.currentTime;
   gain.gain.setValueAtTime(SILENT_GAIN, now);
@@ -258,6 +277,6 @@ export function stopMusic(): void {
   }
   activeOscillators.length = 0;
 
-  // Erst nach dem Ausblenden trennen, damit keine hörbare Kante entsteht.
+  // Disconnect only after the fade-out so there is no audible click.
   setTimeout(() => gain.disconnect(), (FADE_SECONDS + 0.05) * 1000);
 }
