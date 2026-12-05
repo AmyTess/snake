@@ -10,7 +10,7 @@ When an item is shipped, mark it as done (`[x]`) and keep it in the list.
 - [ ] Game modes
   - [x] Classic (current default gameplay)
   - [x] Endless (no speed-up)
-  - [ ] Time attack
+  - [x] Time attack
 
 ## Controls & UX
 - [ ] Touch/swipe controls for mobile.

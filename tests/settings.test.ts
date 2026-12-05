@@ -104,6 +104,9 @@ describe("loadMode", () => {
   it("reads a valid mode", () => {
     expect(loadMode(createStorage({ "snake.mode": "classic" }))).toBe("classic");
     expect(loadMode(createStorage({ "snake.mode": "endless" }))).toBe("endless");
+    expect(loadMode(createStorage({ "snake.mode": "time_attack" }))).toBe(
+      "time_attack",
+    );
   });
 
   it("falls back to classic for broken values", () => {
@@ -135,6 +138,15 @@ describe("saveMode", () => {
     expect(loadMode(storage)).toBe("endless");
   });
 
+  it("stores time attack", () => {
+    const storage = createStorage();
+
+    saveMode(storage, "time_attack");
+
+    expect(storage.values.get("snake.mode")).toBe("time_attack");
+    expect(loadMode(storage)).toBe("time_attack");
+  });
+
   it("does not throw when setItem throws", () => {
     const storage: StorageLike = {
       getItem(): string | null {
@@ -153,6 +165,7 @@ describe("isMode", () => {
   it("recognizes only allowed modes", () => {
     expect(isMode("classic")).toBe(true);
     expect(isMode("endless")).toBe(true);
+    expect(isMode("time_attack")).toBe(true);
     expect(isMode("time-attack")).toBe(false);
     expect(isMode("")).toBe(false);
   });

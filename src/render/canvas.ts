@@ -20,7 +20,13 @@
   SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
 } from "../config";
-import type { Direction, GameState, GameStatus, Point } from "../game/types";
+import type {
+  Direction,
+  GameOverReason,
+  GameState,
+  GameStatus,
+  Point,
+} from "../game/types";
 
 /** Single source of truth for logical canvas dimensions. */
 export function canvasSize(
@@ -66,15 +72,24 @@ export function highscoreText(score: number): string {
   return `Highscore: ${score}`;
 }
 
+export function timeText(remainingMs: number): string {
+  return `Time: ${Math.ceil(remainingMs / 1000)}s`;
+}
+
 /** Overlay text; an empty array means "draw nothing". */
-export function overlayLines(status: GameStatus): string[] {
+export function overlayLines(
+  status: GameStatus,
+  gameOverReason: GameOverReason = null,
+): string[] {
   switch (status) {
     case "ready":
       return ["Press Space to start", "Arrow keys or WASD to move"];
     case "paused":
       return ["Paused", "Press Space to continue"];
-    case "gameover":
-      return ["Game over", "Press Space for a new round", "Esc for the menu"];
+    case "gameover": {
+      const title = gameOverReason === "time" ? "Time's up" : "Game over";
+      return [title, "Press Space for a new round", "Esc for the menu"];
+    }
     case "won":
       return ["You won!", "Press Space for a new round", "Esc for the menu"];
     case "playing":
@@ -351,6 +366,16 @@ function drawHud(
 
   ctx.textAlign = "right";
   ctx.fillText(highscoreText(highscore), width - 12, textY);
+
+  if (
+    state.mode === "time_attack" &&
+    state.timeRemainingMs !== null &&
+    state.status !== "ready" &&
+    state.status !== "won"
+  ) {
+    ctx.textAlign = "center";
+    ctx.fillText(timeText(state.timeRemainingMs), width / 2, textY);
+  }
 }
 
 function drawOverlay(
@@ -358,7 +383,7 @@ function drawOverlay(
   state: GameState,
   cellSize: number,
 ): void {
-  const lines = overlayLines(state.status);
+  const lines = overlayLines(state.status, state.gameOverReason);
   if (lines.length === 0) {
     return;
   }

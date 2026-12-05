@@ -51,6 +51,14 @@ describe("tickIntervalMs", () => {
     expect(tickIntervalMs(100, "fast", "classic")).toBe(TEMPO_PRESETS.fast.minMs);
   });
 
+  it("uses classic speed-up behavior in time attack mode", () => {
+    for (const score of [0, 10, 35, 100]) {
+      expect(tickIntervalMs(score, "normal", "time_attack")).toBe(
+        tickIntervalMs(score, "normal", "classic"),
+      );
+    }
+  });
+
   it("keeps a constant interval in endless mode", () => {
     for (const score of [0, 5, 35, 100]) {
       expect(tickIntervalMs(score, "slow", "endless")).toBe(

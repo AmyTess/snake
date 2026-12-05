@@ -29,7 +29,7 @@ export function saveTempo(storage: StorageLike, tempo: Tempo): void {
 }
 
 export function isMode(value: string): value is GameMode {
-  return value === "classic" || value === "endless";
+  return value === "classic" || value === "endless" || value === "time_attack";
 }
 
 export function loadMode(storage: StorageLike): GameMode {

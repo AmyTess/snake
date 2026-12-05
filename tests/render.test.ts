@@ -10,6 +10,7 @@ import {
   HUD_HEIGHT,
   SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
+  TIME_ATTACK_DURATION_MS,
 } from "../src/config";
 import { createGame } from "../src/game/state";
 import type { Direction, GameState, Point } from "../src/game/types";
@@ -21,6 +22,7 @@ import {
   highscoreText,
   overlayLines,
   scoreText,
+  timeText,
 } from "../src/render/canvas";
 import type { FruitKind } from "../src/render/canvas";
 
@@ -270,6 +272,15 @@ describe("highscoreText", () => {
   });
 });
 
+describe("timeText", () => {
+  it("rounds the remaining time up to whole seconds", () => {
+    expect(timeText(TIME_ATTACK_DURATION_MS)).toBe("Time: 60s");
+    expect(timeText(59_000)).toBe("Time: 59s");
+    expect(timeText(59_001)).toBe("Time: 60s");
+    expect(timeText(0)).toBe("Time: 0s");
+  });
+});
+
 describe("overlayLines", () => {
   it.each([
     ["ready", ["Press Space to start", "Arrow keys or WASD to move"]],
@@ -288,6 +299,18 @@ describe("overlayLines", () => {
 
   it("draws no overlay during gameplay", () => {
     expect(overlayLines("playing")).toEqual([]);
+  });
+
+  it("shows Time's up when the timer caused game over", () => {
+    expect(overlayLines("gameover", "time")).toEqual([
+      "Time's up",
+      "Press Space for a new round",
+      "Esc for the menu",
+    ]);
+  });
+
+  it("keeps the regular game over title for collisions", () => {
+    expect(overlayLines("gameover", "collision")[0]).toBe("Game over");
   });
 });
 
@@ -419,6 +442,67 @@ describe("draw", () => {
     draw(ctx, game(), 7);
 
     expect(fillTexts.some((call) => call.text === "Highscore: 7")).toBe(true);
+  });
+
+  it.each(["playing", "paused", "gameover"] as const)(
+    "writes the remaining time into the HUD while %s",
+    (status) => {
+      const { ctx, fillTexts } = createFakeContext();
+
+      draw(
+        ctx,
+        game({
+          mode: "time_attack",
+          status,
+          timeRemainingMs: TIME_ATTACK_DURATION_MS,
+        }),
+        0,
+      );
+
+      expect(fillTexts.some((call) => call.text === "Time: 60s")).toBe(true);
+    },
+  );
+
+  it("hides the timer before a time attack round starts", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(
+      ctx,
+      game({
+        mode: "time_attack",
+        status: "ready",
+        timeRemainingMs: TIME_ATTACK_DURATION_MS,
+      }),
+      0,
+    );
+
+    expect(fillTexts.some((call) => call.text.startsWith("Time:"))).toBe(false);
+  });
+
+  it("does not show a timer outside time attack mode", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(ctx, game({ status: "playing", timeRemainingMs: 5_000 }), 0);
+
+    expect(fillTexts.some((call) => call.text.startsWith("Time:"))).toBe(false);
+  });
+
+  it("draws Time's up for a timeout game over", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(
+      ctx,
+      game({
+        mode: "time_attack",
+        status: "gameover",
+        timeRemainingMs: 0,
+        gameOverReason: "time",
+      }),
+      0,
+    );
+
+    expect(fillTexts.some((call) => call.text === "Time's up")).toBe(true);
+    expect(fillTexts.some((call) => call.text === "Time: 0s")).toBe(true);
   });
 
   it("draws an overlay while paused", () => {

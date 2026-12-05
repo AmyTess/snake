@@ -3,11 +3,19 @@ import { unlockAudio } from "./audio";
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
+  DEFAULT_INITIAL_LENGTH,
   MAX_FRAME_MS,
   MAX_PLAYER_NAME_LENGTH,
 } from "./config";
 import type { GameMode, Tempo } from "./config";
-import { createGame, startPauseOrRestart, step, turn } from "./game/state";
+import {
+  advanceTime,
+  createGame,
+  startPauseOrRestart,
+  step,
+  turn,
+} from "./game/state";
+import type { GameState } from "./game/types";
 import { tickIntervalMs } from "./game/timing";
 import {
   loadHighscore,
@@ -94,7 +102,18 @@ let tempo: Tempo = loadTempo(storage);
 let mode: GameMode = loadMode(storage);
 let soundVolume = loadSoundVolume(storage);
 let musicVolume = loadMusicVolume(storage);
-let state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
+
+function createFreshGame(): GameState {
+  return createGame(
+    BOARD_WIDTH,
+    BOARD_HEIGHT,
+    DEFAULT_INITIAL_LENGTH,
+    Math.random,
+    mode,
+  );
+}
+
+let state = createFreshGame();
 let menuScreen: MenuScreen = "main";
 let pendingScore: number | null = null;
 
@@ -195,7 +214,7 @@ function discardScore(): void {
 }
 
 function startNewGame(): void {
-  state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
+  state = createFreshGame();
   state = startPauseOrRestart(state);
   showScreen("none");
 
@@ -229,7 +248,7 @@ function resumeGame(): void {
 }
 
 function backToMenu(): void {
-  state = createGame(BOARD_WIDTH, BOARD_HEIGHT);
+  state = createFreshGame();
   showScreen("main");
   render();
 }
@@ -447,23 +466,33 @@ function frame(timestamp: number): void {
   if (state.status !== "playing" || menuScreen !== "none") {
     accumulatedMs = 0;
   } else {
-    accumulatedMs += elapsedMs;
-    while (accumulatedMs >= tickIntervalMs(state.score, tempo, mode)) {
-      accumulatedMs -= tickIntervalMs(state.score, tempo, mode);
-      const previousScore = state.score;
-      state = step(state);
-      if (state.status === "gameover" || state.status === "won") {
-        beginScoreEntry();
-      }
-      const ate = state.score > previousScore;
-      if (ate && state.status === "playing") {
-        playEatSound(soundVolume / 100);
-      }
+    state = advanceTime(state, elapsedMs);
+    if (state.status === "gameover" && state.gameOverReason === "time") {
+      beginScoreEntry();
       render();
-      if (state.status !== "playing") {
-        accumulatedMs = 0;
-        break;
+    }
+
+    if (state.status === "playing") {
+      accumulatedMs += elapsedMs;
+      while (accumulatedMs >= tickIntervalMs(state.score, tempo, mode)) {
+        accumulatedMs -= tickIntervalMs(state.score, tempo, mode);
+        const previousScore = state.score;
+        state = step(state);
+        if (state.status === "gameover" || state.status === "won") {
+          beginScoreEntry();
+        }
+        const ate = state.score > previousScore;
+        if (ate && state.status === "playing") {
+          playEatSound(soundVolume / 100);
+        }
+        render();
+        if (state.status !== "playing") {
+          accumulatedMs = 0;
+          break;
+        }
       }
+    } else {
+      accumulatedMs = 0;
     }
   }
 

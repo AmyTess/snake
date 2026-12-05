@@ -1,4 +1,6 @@
-﻿export interface Point {
+﻿import type { GameMode } from "../config";
+
+export interface Point {
   x: number;
   y: number;
 }
@@ -9,6 +11,9 @@ export type Direction = "up" | "down" | "left" | "right";
 export type Rng = () => number;
 
 export type GameStatus = "ready" | "playing" | "paused" | "gameover" | "won";
+
+/** Why a round ended; `null` while no game over has happened yet. */
+export type GameOverReason = "collision" | "time" | null;
 
 export interface GameState {
   width: number;
@@ -24,4 +29,8 @@ export interface GameState {
   food: Point | null;
   score: number;
   status: GameStatus;
+  mode: GameMode;
+  /** Countdown in timed modes, `null` in classic and endless. */
+  timeRemainingMs: number | null;
+  gameOverReason: GameOverReason;
 }

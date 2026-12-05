@@ -17,7 +17,10 @@ export const MAX_VOLUME = 100;
 
 // Tick
 export type Tempo = "slow" | "normal" | "fast";
-export type GameMode = "classic" | "endless";
+export type GameMode = "classic" | "endless" | "time_attack";
+
+/** Countdown for time attack mode: score as much as possible before it ends. */
+export const TIME_ATTACK_DURATION_MS = 60_000;
 
 export interface TempoPreset {
   initialMs: number;
