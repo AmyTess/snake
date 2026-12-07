@@ -19,9 +19,11 @@ export const MAX_VOLUME = 100;
 export type Tempo = "slow" | "normal" | "fast";
 export type GameMode = "classic" | "endless" | "time_attack";
 
-/** Countdown for time attack mode: score as much as possible before it ends. */
+/** Starting countdown for time attack mode: score as much as possible before it ends. */
 export const TIME_ATTACK_DURATION_MS = 60_000;
-/** Time gained in time attack mode for each eaten food, capped at the duration. */
+/** Max time the food bonus can bank up to, so the countdown can grow past the start. */
+export const TIME_ATTACK_MAX_MS = 90_000;
+/** Time gained in time attack mode for each eaten food, capped at the max duration. */
 export const TIME_ATTACK_BONUS_MS = 3_000;
 
 export interface TempoPreset {

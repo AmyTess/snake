@@ -3,6 +3,7 @@ import {
   DEFAULT_INITIAL_LENGTH,
   MAX_PENDING_DIRECTIONS,
   TIME_ATTACK_DURATION_MS,
+  TIME_ATTACK_MAX_MS,
 } from "../src/config";
 import {
   advancePlayTime,
@@ -577,10 +578,16 @@ describe("step mit Zeitbonus", () => {
     expect(next.timeRemainingMs).toBe(33_000);
   });
 
-  it("begrenzt den Bonus auf die maximale Dauer", () => {
+  it("gibt beim Fressen Bonuszeit über die 60s-Startdauer hinaus", () => {
     const next = step(eatingTimed(59_000), firstFree);
 
-    expect(next.timeRemainingMs).toBe(TIME_ATTACK_DURATION_MS);
+    expect(next.timeRemainingMs).toBe(62_000);
+  });
+
+  it("begrenzt den Bonus auf die maximale Zeitangriffsdauer", () => {
+    const next = step(eatingTimed(89_000), firstFree);
+
+    expect(next.timeRemainingMs).toBe(TIME_ATTACK_MAX_MS);
   });
 
   it("gibt ohne Fressen keinen Bonus", () => {

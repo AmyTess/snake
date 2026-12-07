@@ -4,6 +4,7 @@ import {
   MAX_PENDING_DIRECTIONS,
   TIME_ATTACK_BONUS_MS,
   TIME_ATTACK_DURATION_MS,
+  TIME_ATTACK_MAX_MS,
 } from "../config";
 import type { GameMode } from "../config";
 import type { Direction, GameState, Point, Rng } from "./types";
@@ -302,7 +303,7 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
     state.timeRemainingMs === null
       ? null
       : Math.min(
-          TIME_ATTACK_DURATION_MS,
+          TIME_ATTACK_MAX_MS,
           state.timeRemainingMs + TIME_ATTACK_BONUS_MS,
         );
   return {

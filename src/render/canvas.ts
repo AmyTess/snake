@@ -20,6 +20,7 @@
   SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
   TIME_ATTACK_BONUS_MS,
+  TIME_ATTACK_MAX_MS,
 } from "../config";
 import type { GameMode } from "../config";
 import type {
@@ -118,7 +119,7 @@ export function overlayLines(
         const bonusSeconds = TIME_ATTACK_BONUS_MS / 1000;
         return [
           "Time attack: score before time runs out",
-          `Eating food gives +${bonusSeconds} seconds`,
+          `Eating food gives +${bonusSeconds} seconds (max ${TIME_ATTACK_MAX_MS / 1000}s)`,
           "Press Space to start - Arrow keys or WASD to move",
         ];
       }

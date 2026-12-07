@@ -319,7 +319,7 @@ describe("overlayLines", () => {
   it("shows the time attack goal and rules before the round starts", () => {
     expect(overlayLines("ready", null, "time_attack")).toEqual([
       "Time attack: score before time runs out",
-      "Eating food gives +3 seconds",
+      "Eating food gives +3 seconds (max 90s)",
       "Press Space to start - Arrow keys or WASD to move",
     ]);
   });
