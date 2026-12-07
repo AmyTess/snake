@@ -12,17 +12,21 @@
   HUD_FONT,
   HUD_HEIGHT,
   HUD_TEXT_COLOR,
+  MIN_OVERLAY_TITLE_FONT_SIZE,
   OVERLAY_BACKGROUND_COLOR,
   OVERLAY_DETAIL_FONT,
   OVERLAY_TEXT_COLOR,
-  OVERLAY_TITLE_FONT,
+  OVERLAY_TITLE_FONT_SIZE,
   SNAKE_BODY_COLOR,
   SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
   TIME_ATTACK_BONUS_MS,
   TIME_ATTACK_MAX_MS,
+  UI_FONT_FAMILY,
 } from "../config";
-import type { GameMode } from "../config";
+import type { GameMode, Language } from "../config";
+import { DEFAULT_LANGUAGE } from "../config";
+import { MESSAGES } from "../i18n";
 import type {
   Direction,
   GameOverReason,
@@ -67,16 +71,25 @@ export function fitCanvas(
   return ctx;
 }
 
-export function scoreText(score: number): string {
-  return `Score: ${score}`;
+export function scoreText(
+  score: number,
+  language: Language = DEFAULT_LANGUAGE,
+): string {
+  return `${MESSAGES[language].score}: ${score}`;
 }
 
-export function highscoreText(score: number): string {
-  return `Highscore: ${score}`;
+export function highscoreText(
+  score: number,
+  language: Language = DEFAULT_LANGUAGE,
+): string {
+  return `${MESSAGES[language].highscore}: ${score}`;
 }
 
-export function timeText(remainingMs: number): string {
-  return `Time: ${Math.ceil(remainingMs / 1000)}s`;
+export function timeText(
+  remainingMs: number,
+  language: Language = DEFAULT_LANGUAGE,
+): string {
+  return `${MESSAGES[language].time}: ${Math.ceil(remainingMs / 1000)}s`;
 }
 
 /** Format a run duration as `M:SS` (for example `1:05`). */
@@ -95,15 +108,24 @@ export interface OverlayStats {
   elapsedPlayMs: number;
 }
 
-function statsLines(stats: OverlayStats | null): string[] {
+function statsLines(stats: OverlayStats | null, language: Language): string[] {
   if (stats === null) {
     return [];
   }
 
+  const messages = MESSAGES[language];
   return [
-    `Score: ${stats.score}   Length: ${stats.length}`,
-    `Food: ${stats.foodEaten}   Time: ${formatDurationMs(stats.elapsedPlayMs)}`,
+    `${messages.score}: ${stats.score}   ${messages.length}: ${stats.length}`,
+    `${messages.food}: ${stats.foodEaten}   ${messages.time}: ${formatDurationMs(stats.elapsedPlayMs)}`,
   ];
+}
+
+function timeAttackBonusLine(language: Language): string {
+  const bonusSeconds = TIME_ATTACK_BONUS_MS / 1000;
+  const maxSeconds = TIME_ATTACK_MAX_MS / 1000;
+  return MESSAGES[language].timeAttackReadyBonus
+    .replace("{bonus}", String(bonusSeconds))
+    .replace("{max}", String(maxSeconds));
 }
 
 /** Overlay text; an empty array means "draw nothing". */
@@ -112,35 +134,37 @@ export function overlayLines(
   gameOverReason: GameOverReason = null,
   mode: GameMode = "classic",
   stats: OverlayStats | null = null,
+  language: Language = DEFAULT_LANGUAGE,
 ): string[] {
+  const messages = MESSAGES[language];
+
   switch (status) {
     case "ready":
       if (mode === "time_attack") {
-        const bonusSeconds = TIME_ATTACK_BONUS_MS / 1000;
         return [
-          "Time attack: score before time runs out",
-          `Eating food gives +${bonusSeconds} seconds (max ${TIME_ATTACK_MAX_MS / 1000}s)`,
-          "Press Space to start - Arrow keys or WASD to move",
+          messages.timeAttackReadyTitle,
+          timeAttackBonusLine(language),
+          `${messages.readyStart} - ${messages.readyMove}`,
         ];
       }
-      return ["Press Space to start", "Arrow keys or WASD to move"];
+      return [messages.readyStart, messages.readyMove];
     case "paused":
-      return ["Paused", "Press Space to continue"];
+      return [messages.paused, messages.pausedContinue];
     case "gameover": {
-      const title = gameOverReason === "time" ? "Time's up" : "Game over";
+      const title = gameOverReason === "time" ? messages.timeUp : messages.gameOver;
       return [
         title,
-        ...statsLines(stats),
-        "Press Space for a new round",
-        "Esc for the menu",
+        ...statsLines(stats, language),
+        messages.newRound,
+        messages.escapeMenu,
       ];
     }
     case "won":
       return [
-        "You won!",
-        ...statsLines(stats),
-        "Press Space for a new round",
-        "Esc for the menu",
+        messages.won,
+        ...statsLines(stats, language),
+        messages.newRound,
+        messages.escapeMenu,
       ];
     case "playing":
       return [];
@@ -400,6 +424,7 @@ function drawHud(
   state: GameState,
   highscore: number,
   cellSize: number,
+  language: Language,
 ): void {
   const { width } = canvasSize(state, cellSize);
 
@@ -412,10 +437,10 @@ function drawHud(
   ctx.textBaseline = "middle";
 
   ctx.textAlign = "left";
-  ctx.fillText(scoreText(state.score), 12, textY);
+  ctx.fillText(scoreText(state.score, language), 12, textY);
 
   ctx.textAlign = "right";
-  ctx.fillText(highscoreText(highscore), width - 12, textY);
+  ctx.fillText(highscoreText(highscore, language), width - 12, textY);
 
   if (
     state.mode === "time_attack" &&
@@ -424,7 +449,31 @@ function drawHud(
     state.status !== "won"
   ) {
     ctx.textAlign = "center";
-    ctx.fillText(timeText(state.timeRemainingMs), width / 2, textY);
+    ctx.fillText(timeText(state.timeRemainingMs, language), width / 2, textY);
+  }
+}
+
+/** Space between the overlay title and the canvas edges. */
+const OVERLAY_TITLE_PADDING = 12;
+
+/**
+ * Shrink the title until it fits the canvas width. Long translations, such as
+ * the German time attack title, would otherwise run off both edges.
+ */
+function fitTitleFont(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): void {
+  for (
+    let size = OVERLAY_TITLE_FONT_SIZE;
+    size >= MIN_OVERLAY_TITLE_FONT_SIZE;
+    size -= 2
+  ) {
+    ctx.font = `bold ${size}px ${UI_FONT_FAMILY}`;
+    if (ctx.measureText(text).width <= maxWidth) {
+      return;
+    }
   }
 }
 
@@ -432,6 +481,7 @@ function drawOverlay(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   cellSize: number,
+  language: Language,
 ): void {
   const stats: OverlayStats = {
     score: state.score,
@@ -444,6 +494,7 @@ function drawOverlay(
     state.gameOverReason,
     state.mode,
     stats,
+    language,
   );
   if (lines.length === 0) {
     return;
@@ -462,7 +513,11 @@ function drawOverlay(
   ctx.textBaseline = "middle";
 
   lines.forEach((line, index) => {
-    ctx.font = index === 0 ? OVERLAY_TITLE_FONT : OVERLAY_DETAIL_FONT;
+    if (index === 0) {
+      fitTitleFont(ctx, line, width - OVERLAY_TITLE_PADDING * 2);
+    } else {
+      ctx.font = OVERLAY_DETAIL_FONT;
+    }
     ctx.fillText(line, centerX, centerY - 12 + index * 30);
   });
 }
@@ -472,6 +527,7 @@ export function draw(
   state: GameState,
   highscore: number,
   cellSize: number = DEFAULT_CELL_SIZE,
+  language: Language = DEFAULT_LANGUAGE,
 ): void {
   const { width, height } = canvasSize(state, cellSize);
   ctx.clearRect(0, 0, width, height);
@@ -479,6 +535,6 @@ export function draw(
   drawBoard(ctx, state, cellSize);
   drawFood(ctx, state, cellSize);
   drawSnake(ctx, state, cellSize);
-  drawHud(ctx, state, highscore, cellSize);
-  drawOverlay(ctx, state, cellSize);
+  drawHud(ctx, state, highscore, cellSize, language);
+  drawOverlay(ctx, state, cellSize, language);
 }

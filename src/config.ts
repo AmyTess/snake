@@ -5,9 +5,14 @@ export const DEFAULT_INITIAL_LENGTH = 3;
 /** Upper limit for queued direction changes so inputs cannot pile up forever. */
 export const MAX_PENDING_DIRECTIONS = 2;
 
+// Language
+export type Language = "en" | "de";
+export const DEFAULT_LANGUAGE: Language = "en";
+
 // Scoreboard
 export const MAX_SCORES = 5;
-export const DEFAULT_PLAYER_NAME = "Spieler";
+/** Neutral fallback for old stored scores that have no name. */
+export const DEFAULT_PLAYER_NAME = "Player";
 export const MAX_PLAYER_NAME_LENGTH = 12;
 
 // Audio
@@ -65,6 +70,9 @@ export const OVERLAY_BACKGROUND_COLOR = "rgba(2, 6, 23, 0.72)";
 export const OVERLAY_TEXT_COLOR = "#f8fafc";
 
 // Fonts
-export const HUD_FONT = "16px system-ui, sans-serif";
-export const OVERLAY_TITLE_FONT = "bold 28px system-ui, sans-serif";
-export const OVERLAY_DETAIL_FONT = "16px system-ui, sans-serif";
+export const UI_FONT_FAMILY = "system-ui, sans-serif";
+export const HUD_FONT = `16px ${UI_FONT_FAMILY}`;
+export const OVERLAY_TITLE_FONT_SIZE = 28;
+/** Long translations shrink down to this size so they fit the narrow board. */
+export const MIN_OVERLAY_TITLE_FONT_SIZE = 14;
+export const OVERLAY_DETAIL_FONT = `16px ${UI_FONT_FAMILY}`;

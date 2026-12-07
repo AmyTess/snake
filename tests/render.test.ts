@@ -8,9 +8,11 @@ import {
   FOOD_LEAF_COLOR,
   FOOD_STEM_COLOR,
   HUD_HEIGHT,
+  OVERLAY_TITLE_FONT_SIZE,
   SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
   TIME_ATTACK_DURATION_MS,
+  UI_FONT_FAMILY,
 } from "../src/config";
 import { createGame } from "../src/game/state";
 import type { Direction, GameState, Point } from "../src/game/types";
@@ -103,6 +105,10 @@ function createFakeContext() {
         x,
         y,
       });
+    },
+    measureText(text: string): { width: number } {
+      // Rough estimate; enough to exercise the title font fitting.
+      return { width: text.length * 10 };
     },
     beginPath(): void {
       pendingArc = null;
@@ -264,12 +270,20 @@ describe("scoreText", () => {
     expect(scoreText(0)).toBe("Score: 0");
     expect(scoreText(12)).toBe("Score: 12");
   });
+
+  it("shows the score in German", () => {
+    expect(scoreText(12, "de")).toBe("Punkte: 12");
+  });
 });
 
 describe("highscoreText", () => {
   it("shows the high score with a label", () => {
     expect(highscoreText(0)).toBe("Highscore: 0");
     expect(highscoreText(7)).toBe("Highscore: 7");
+  });
+
+  it("shows the high score in German", () => {
+    expect(highscoreText(7, "de")).toBe("Rekord: 7");
   });
 });
 
@@ -279,6 +293,10 @@ describe("timeText", () => {
     expect(timeText(59_000)).toBe("Time: 59s");
     expect(timeText(59_001)).toBe("Time: 60s");
     expect(timeText(0)).toBe("Time: 0s");
+  });
+
+  it("shows the time in German", () => {
+    expect(timeText(TIME_ATTACK_DURATION_MS, "de")).toBe("Zeit: 60s");
   });
 });
 
@@ -363,6 +381,31 @@ describe("overlayLines", () => {
 
   it("keeps the regular game over title for collisions", () => {
     expect(overlayLines("gameover", "collision")[0]).toBe("Game over");
+  });
+
+  it("returns the pause text in German", () => {
+    expect(overlayLines("paused", null, "classic", null, "de")).toEqual([
+      "Pausiert",
+      "Leertaste zum Weiterspielen",
+    ]);
+  });
+
+  it("shows the run stats in German on game over", () => {
+    expect(overlayLines("gameover", "collision", "classic", stats, "de")).toEqual([
+      "Spiel vorbei",
+      "Punkte: 7   Länge: 10",
+      "Futter: 7   Zeit: 1:23",
+      "Leertaste für eine neue Runde",
+      "Esc für das Menü",
+    ]);
+  });
+
+  it("shows the time attack rules in German before the round starts", () => {
+    expect(overlayLines("ready", null, "time_attack", null, "de")).toEqual([
+      "Zeitangriff: Punkte sammeln, bevor die Zeit abläuft",
+      "Futter gibt +3 Sekunden (max. 90 s)",
+      "Leertaste zum Starten - Pfeiltasten oder WASD zum Bewegen",
+    ]);
   });
 });
 
@@ -609,6 +652,34 @@ describe("draw", () => {
     expect(fillTexts.some((call) => call.text === "Paused")).toBe(true);
   });
 
+  it("shrinks a long overlay title to fit the canvas", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(
+      ctx,
+      game({ status: "ready", mode: "time_attack" }),
+      0,
+      DEFAULT_CELL_SIZE,
+      "de",
+    );
+
+    const title = fillTexts.find((call) => call.text.startsWith("Zeitangriff:"));
+    expect(title).toBeDefined();
+    const fontSize = Number(title?.font.match(/(\d+)px/)?.[1]);
+    expect(fontSize).toBeLessThan(OVERLAY_TITLE_FONT_SIZE);
+  });
+
+  it("keeps the title font when the title already fits", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(ctx, game({ status: "paused" }), 0);
+
+    const title = fillTexts.find((call) => call.text === "Paused");
+    expect(title?.font).toBe(
+      `bold ${OVERLAY_TITLE_FONT_SIZE}px ${UI_FONT_FAMILY}`,
+    );
+  });
+
   it("draws only HUD text during gameplay", () => {
     const { ctx, fillTexts } = createFakeContext();
 
@@ -617,6 +688,17 @@ describe("draw", () => {
     expect(fillTexts.map((call) => call.text)).toEqual([
       "Score: 0",
       "Highscore: 0",
+    ]);
+  });
+
+  it("writes the HUD text in German", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(ctx, game({ status: "playing", score: 5 }), 7, DEFAULT_CELL_SIZE, "de");
+
+    expect(fillTexts.map((call) => call.text)).toEqual([
+      "Punkte: 5",
+      "Rekord: 7",
     ]);
   });
 

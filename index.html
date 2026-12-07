@@ -12,55 +12,55 @@
         <canvas id="game" aria-label="Game board" role="img" tabindex="0"></canvas>
 
         <section id="main-menu" class="overlay" aria-labelledby="main-menu-title">
-          <h2 id="main-menu-title">Menu</h2>
-          <nav class="menu-list" aria-label="Main menu">
-            <button type="button" data-action="start">Start game</button>
-            <button type="button" data-action="scores">High scores</button>
-            <button type="button" data-action="instructions">Instructions</button>
-            <button type="button" data-action="settings">Settings</button>
+          <h2 id="main-menu-title" data-i18n="menu">Menu</h2>
+          <nav class="menu-list" aria-label="Main menu" data-i18n-aria="mainMenu">
+            <button type="button" data-action="start" data-i18n="startGame">Start game</button>
+            <button type="button" data-action="scores" data-i18n="highScores">High scores</button>
+            <button type="button" data-action="instructions" data-i18n="instructions">Instructions</button>
+            <button type="button" data-action="settings" data-i18n="settings">Settings</button>
           </nav>
         </section>
 
         <section id="pause-menu" class="overlay" aria-labelledby="pause-menu-title" hidden>
-          <h2 id="pause-menu-title">Paused</h2>
-          <nav class="menu-list" aria-label="Pause menu">
-            <button type="button" data-action="resume">Resume</button>
-            <button type="button" data-action="restart">Restart</button>
-            <button type="button" data-action="menu">Back to menu</button>
+          <h2 id="pause-menu-title" data-i18n="paused">Paused</h2>
+          <nav class="menu-list" aria-label="Pause menu" data-i18n-aria="pauseMenu">
+            <button type="button" data-action="resume" data-i18n="resume">Resume</button>
+            <button type="button" data-action="restart" data-i18n="restart">Restart</button>
+            <button type="button" data-action="menu" data-i18n="backToMenu">Back to menu</button>
           </nav>
         </section>
 
         <section id="leaderboard" class="overlay" aria-labelledby="leaderboard-title" hidden>
-          <h2 id="leaderboard-title">High scores</h2>
-          <p id="score-empty" class="score-empty">No scores yet.</p>
+          <h2 id="leaderboard-title" data-i18n="highScores">High scores</h2>
+          <p id="score-empty" class="score-empty" data-i18n="noScoresYet">No scores yet.</p>
           <ol id="score-list" class="score-list"></ol>
-          <button type="button" data-action="reset-scores">Reset scores</button>
-          <button type="button" data-action="back">Back</button>
+          <button type="button" data-action="reset-scores" data-i18n="resetScores">Reset scores</button>
+          <button type="button" data-action="back" data-i18n="back">Back</button>
         </section>
 
         <section id="save-score" class="overlay" aria-labelledby="save-score-title" hidden>
-          <h2 id="save-score-title">New high score</h2>
+          <h2 id="save-score-title" data-i18n="newHighScore">New high score</h2>
           <p id="final-score" class="final-score"></p>
           <dl id="final-stats" class="run-stats">
             <div class="run-stat">
-              <dt>Length</dt>
+              <dt data-i18n="length">Length</dt>
               <dd id="stats-length">0</dd>
             </div>
             <div class="run-stat">
-              <dt>Food</dt>
+              <dt data-i18n="food">Food</dt>
               <dd id="stats-food">0</dd>
             </div>
             <div class="run-stat">
-              <dt>Time</dt>
+              <dt data-i18n="time">Time</dt>
               <dd id="stats-time">0:00</dd>
             </div>
             <div class="run-stat">
-              <dt>Best this session</dt>
+              <dt data-i18n="bestThisSession">Best this session</dt>
               <dd id="stats-best">0</dd>
             </div>
           </dl>
           <form id="save-score-form" class="save-score-form">
-            <label for="player-name">Your name</label>
+            <label for="player-name" data-i18n="yourName">Your name</label>
             <input
               id="player-name"
               name="player-name"
@@ -69,59 +69,70 @@
               autocomplete="nickname"
               required
             />
-            <button type="submit">Save score</button>
-            <button type="button" data-action="discard-score">No thanks</button>
+            <button type="submit" data-i18n="saveScore">Save score</button>
+            <button type="button" data-action="discard-score" data-i18n="noThanks">No thanks</button>
           </form>
         </section>
 
         <section id="instructions" class="overlay" aria-labelledby="instructions-title" hidden>
-          <h2 id="instructions-title">Instructions</h2>
+          <h2 id="instructions-title" data-i18n="instructions">Instructions</h2>
           <ul class="rules">
-            <li>Arrow keys or WASD control the snake.</li>
-            <li>Eat food to grow and earn points.</li>
-            <li>Time attack: score as much as you can before time runs out. Eating food adds 3 seconds (up to 90s max).</li>
-            <li>Space or P pauses the game.</li>
-            <li>The game ends when you hit a wall or yourself.</li>
+            <li data-i18n="instructionsMove">Arrow keys or WASD control the snake.</li>
+            <li data-i18n="instructionsEat">Eat food to grow and earn points.</li>
+            <li data-i18n="instructionsTimeAttack">Time attack: score as much as you can before time runs out. Eating food adds 3 seconds (up to 90s max).</li>
+            <li data-i18n="instructionsPause">Space or P pauses the game.</li>
+            <li data-i18n="instructionsEnd">The game ends when you hit a wall or yourself.</li>
           </ul>
-          <button type="button" data-action="back">Back</button>
+          <button type="button" data-action="back" data-i18n="back">Back</button>
         </section>
 
         <section id="settings" class="overlay" aria-labelledby="settings-title" hidden>
-          <h2 id="settings-title">Settings</h2>
+          <h2 id="settings-title" data-i18n="settings">Settings</h2>
           <fieldset class="settings-group">
-            <legend>Speed</legend>
+            <legend data-i18n="speed">Speed</legend>
             <label>
               <input type="radio" name="tempo" value="slow" />
-              Slow
+              <span data-i18n="slow">Slow</span>
             </label>
             <label>
               <input type="radio" name="tempo" value="normal" />
-              Normal
+              <span data-i18n="normal">Normal</span>
             </label>
             <label>
               <input type="radio" name="tempo" value="fast" />
-              Fast
+              <span data-i18n="fast">Fast</span>
             </label>
           </fieldset>
           <fieldset class="settings-group">
-            <legend>Mode</legend>
+            <legend data-i18n="mode">Mode</legend>
             <label>
               <input type="radio" name="mode" value="classic" />
-              Classic
+              <span data-i18n="classic">Classic</span>
             </label>
             <label>
               <input type="radio" name="mode" value="endless" />
-              Endless
+              <span data-i18n="endless">Endless</span>
             </label>
             <label>
               <input type="radio" name="mode" value="time_attack" />
-              Time attack
+              <span data-i18n="timeAttack">Time attack</span>
             </label>
           </fieldset>
           <fieldset class="settings-group">
-            <legend>Audio</legend>
+            <legend data-i18n="language">Language</legend>
+            <label>
+              <input type="radio" name="language" value="en" />
+              <span data-i18n="english">English</span>
+            </label>
+            <label>
+              <input type="radio" name="language" value="de" />
+              <span data-i18n="german">German</span>
+            </label>
+          </fieldset>
+          <fieldset class="settings-group">
+            <legend data-i18n="audio">Audio</legend>
             <label class="volume-control" for="sound-volume">
-              <span>Sound effects</span>
+              <span data-i18n="soundEffects">Sound effects</span>
               <input
                 type="range"
                 id="sound-volume"
@@ -133,7 +144,7 @@
               <span id="sound-volume-value" class="volume-value">100%</span>
             </label>
             <label class="volume-control" for="music-volume">
-              <span>Title music</span>
+              <span data-i18n="titleMusic">Title music</span>
               <input
                 type="range"
                 id="music-volume"
@@ -145,10 +156,10 @@
               <span id="music-volume-value" class="volume-value">100%</span>
             </label>
           </fieldset>
-          <button type="button" data-action="back">Back</button>
+          <button type="button" data-action="back" data-i18n="back">Back</button>
         </section>
       </div>
-      <p class="hint">Arrow keys or WASD control the snake. Space or P pauses.</p>
+      <p class="hint" data-i18n="hint">Arrow keys or WASD control the snake. Space or P pauses.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

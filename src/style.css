@@ -199,6 +199,12 @@ canvas:focus-visible {
   outline-offset: 2px;
 }
 
+/* Long localized settings can exceed the fixed game shell, so let them scroll. */
+#settings {
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+
 .settings-group {
   display: flex;
   flex-direction: column;
