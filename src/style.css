@@ -1,8 +1,38 @@
 :root {
   color-scheme: dark;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #0b1120;
-  color: #e2e8f0;
+  --page-bg: #0b1120;
+  --page-text: #e2e8f0;
+  --panel-bg: #0f172a;
+  --panel-border: #334155;
+  --muted-text: #94a3b8;
+  --body-text: #cbd5e1;
+  --button-bg: #1e293b;
+  --button-hover-bg: #334155;
+  --button-border: #334155;
+  --focus-color: #4ade80;
+  --canvas-border: #1e293b;
+  --canvas-shadow: rgba(0, 0, 0, 0.45);
+  --overlay-bg: rgba(2, 6, 23, 0.92);
+  background: var(--page-bg);
+  color: var(--page-text);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page-bg: #f8fafc;
+  --page-text: #0f172a;
+  --panel-bg: #ffffff;
+  --panel-border: #cbd5e1;
+  --muted-text: #475569;
+  --body-text: #334155;
+  --button-bg: #e2e8f0;
+  --button-hover-bg: #cbd5e1;
+  --button-border: #94a3b8;
+  --focus-color: #16a34a;
+  --canvas-border: #cbd5e1;
+  --canvas-shadow: rgba(15, 23, 42, 0.2);
+  --overlay-bg: rgba(248, 250, 252, 0.94);
 }
 
 * {
@@ -35,13 +65,13 @@ canvas {
   display: block;
   border-radius: 0.5rem;
   box-shadow:
-    0 0 0 1px #1e293b,
-    0 18px 40px rgba(0, 0, 0, 0.45);
+    0 0 0 1px var(--canvas-border),
+    0 18px 40px var(--canvas-shadow);
   image-rendering: pixelated;
 }
 
 canvas:focus-visible {
-  outline: 2px solid #4ade80;
+  outline: 2px solid var(--focus-color);
   outline-offset: 4px;
 }
 
@@ -60,7 +90,7 @@ canvas:focus-visible {
   gap: 1rem;
   padding: 1.5rem;
   border-radius: 0.5rem;
-  background: rgba(2, 6, 23, 0.92);
+  background: var(--overlay-bg);
 }
 
 .overlay[hidden] {
@@ -91,7 +121,7 @@ canvas:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  color: #cbd5e1;
+  color: var(--body-text);
   text-align: left;
 }
 
@@ -113,16 +143,16 @@ canvas:focus-visible {
   gap: 0.75rem;
   padding: 0.4rem 0.75rem;
   border-radius: 0.35rem;
-  background: #0f172a;
+  background: var(--panel-bg);
 }
 
 .score-list li::before {
   content: counter(rank) ".";
-  color: #94a3b8;
+  color: var(--muted-text);
 }
 
 .score-name {
-  color: #cbd5e1;
+  color: var(--body-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -135,12 +165,12 @@ canvas:focus-visible {
 
 .score-empty {
   margin: 0;
-  color: #94a3b8;
+  color: var(--muted-text);
 }
 
 .final-score {
   margin: 0;
-  color: #cbd5e1;
+  color: var(--body-text);
 }
 
 .run-stats {
@@ -149,9 +179,9 @@ canvas:focus-visible {
   gap: 0.5rem 1.25rem;
   margin: 0;
   padding: 0.75rem 1rem;
-  border: 1px solid #334155;
+  border: 1px solid var(--panel-border);
   border-radius: 0.5rem;
-  background: #0f172a;
+  background: var(--panel-bg);
 }
 
 .run-stat {
@@ -162,7 +192,7 @@ canvas:focus-visible {
 }
 
 .run-stat dt {
-  color: #94a3b8;
+  color: var(--muted-text);
   font-size: 0.8rem;
 }
 
@@ -180,14 +210,14 @@ canvas:focus-visible {
 }
 
 .save-score-form label {
-  color: #94a3b8;
+  color: var(--muted-text);
 }
 
 .save-score-form input {
   font: inherit;
-  color: #e2e8f0;
-  background: #0f172a;
-  border: 1px solid #334155;
+  color: var(--page-text);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
   border-radius: 0.5rem;
   padding: 0.5rem 0.75rem;
   width: 12rem;
@@ -195,7 +225,7 @@ canvas:focus-visible {
 }
 
 .save-score-form input:focus-visible {
-  outline: 2px solid #4ade80;
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
 
@@ -211,13 +241,13 @@ canvas:focus-visible {
   gap: 0.5rem;
   margin: 0;
   padding: 0.75rem 1rem;
-  border: 1px solid #334155;
+  border: 1px solid var(--panel-border);
   border-radius: 0.5rem;
 }
 
 .settings-group legend {
   padding: 0 0.35rem;
-  color: #94a3b8;
+  color: var(--muted-text);
 }
 
 .settings-group label {
@@ -228,23 +258,23 @@ canvas:focus-visible {
 
 button {
   font: inherit;
-  color: #e2e8f0;
-  background: #1e293b;
-  border: 1px solid #334155;
+  color: var(--page-text);
+  background: var(--button-bg);
+  border: 1px solid var(--button-border);
   border-radius: 0.5rem;
   padding: 0.5rem 1rem;
   cursor: pointer;
 }
 
 button:hover {
-  background: #334155;
+  background: var(--button-hover-bg);
 }
 
 .hint {
   margin: 0;
   max-width: 36rem;
   text-align: center;
-  color: #94a3b8;
+  color: var(--muted-text);
   font-size: 0.9rem;
 }
 .volume-control {

@@ -1,11 +1,12 @@
-﻿import type { GameMode, Language, Tempo } from "./config";
-import { DEFAULT_LANGUAGE, DEFAULT_MODE } from "./config";
+﻿import type { GameMode, Language, Tempo, Theme } from "./config";
+import { DEFAULT_LANGUAGE, DEFAULT_MODE, DEFAULT_THEME } from "./config";
 import { readItem, writeItem } from "./storage";
 import type { StorageLike } from "./storage";
 
 const TEMPO_KEY = "snake.tempo";
 const MODE_KEY = "snake.mode";
 const LANGUAGE_KEY = "snake.language";
+const THEME_KEY = "snake.theme";
 const SOUND_KEY = "snake.sound";
 const MUSIC_KEY = "snake.music";
 const SOUND_VOLUME_KEY = "snake.sound-volume";
@@ -61,6 +62,23 @@ export function loadLanguage(storage: StorageLike): Language {
 
 export function saveLanguage(storage: StorageLike, language: Language): void {
   writeItem(storage, LANGUAGE_KEY, language);
+}
+
+export function isTheme(value: string): value is Theme {
+  return value === "dark" || value === "light";
+}
+
+export function loadTheme(storage: StorageLike): Theme {
+  const raw = readItem(storage, THEME_KEY);
+  if (raw === null || !isTheme(raw)) {
+    return DEFAULT_THEME;
+  }
+
+  return raw;
+}
+
+export function saveTheme(storage: StorageLike, theme: Theme): void {
+  writeItem(storage, THEME_KEY, theme);
 }
 
 function clampVolume(value: number): number {

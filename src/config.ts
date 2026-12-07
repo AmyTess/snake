@@ -9,6 +9,10 @@ export const MAX_PENDING_DIRECTIONS = 2;
 export type Language = "en" | "de";
 export const DEFAULT_LANGUAGE: Language = "en";
 
+// Theme
+export type Theme = "dark" | "light";
+export const DEFAULT_THEME: Theme = "dark";
+
 // Scoreboard
 export const MAX_SCORES = 5;
 /** Neutral fallback for old stored scores that have no name. */
@@ -68,6 +72,61 @@ export const HUD_BACKGROUND_COLOR = "#1e293b";
 export const HUD_TEXT_COLOR = "#e2e8f0";
 export const OVERLAY_BACKGROUND_COLOR = "rgba(2, 6, 23, 0.72)";
 export const OVERLAY_TEXT_COLOR = "#f8fafc";
+
+export interface ThemeColors {
+  food: string;
+  foodCherry: string;
+  foodBanana: string;
+  foodGrape: string;
+  foodStem: string;
+  foodLeaf: string;
+  snakeHead: string;
+  snakeEye: string;
+  snakeBody: string;
+  boardLight: string;
+  boardDark: string;
+  hudBackground: string;
+  hudText: string;
+  overlayBackground: string;
+  overlayText: string;
+}
+
+export const THEME_COLORS: Record<Theme, ThemeColors> = {
+  dark: {
+    food: FOOD_COLOR,
+    foodCherry: FOOD_CHERRY_COLOR,
+    foodBanana: FOOD_BANANA_COLOR,
+    foodGrape: FOOD_GRAPE_COLOR,
+    foodStem: FOOD_STEM_COLOR,
+    foodLeaf: FOOD_LEAF_COLOR,
+    snakeHead: SNAKE_HEAD_COLOR,
+    snakeEye: SNAKE_EYE_COLOR,
+    snakeBody: SNAKE_BODY_COLOR,
+    boardLight: BOARD_LIGHT_COLOR,
+    boardDark: BOARD_DARK_COLOR,
+    hudBackground: HUD_BACKGROUND_COLOR,
+    hudText: HUD_TEXT_COLOR,
+    overlayBackground: OVERLAY_BACKGROUND_COLOR,
+    overlayText: OVERLAY_TEXT_COLOR,
+  },
+  light: {
+    food: "#dc2626",
+    foodCherry: "#be123c",
+    foodBanana: "#ca8a04",
+    foodGrape: "#9333ea",
+    foodStem: "#78350f",
+    foodLeaf: "#65a30d",
+    snakeHead: "#16a34a",
+    snakeEye: "#0f172a",
+    snakeBody: "#22c55e",
+    boardLight: "#e2e8f0",
+    boardDark: "#cbd5e1",
+    hudBackground: "#f1f5f9",
+    hudText: "#0f172a",
+    overlayBackground: "rgba(248, 250, 252, 0.82)",
+    overlayText: "#0f172a",
+  },
+};
 
 // Fonts
 export const UI_FONT_FAMILY = "system-ui, sans-serif";

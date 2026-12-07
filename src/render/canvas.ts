@@ -1,30 +1,17 @@
 ﻿import {
-  BOARD_DARK_COLOR,
-  BOARD_LIGHT_COLOR,
   DEFAULT_CELL_SIZE,
-  FOOD_BANANA_COLOR,
-  FOOD_CHERRY_COLOR,
-  FOOD_COLOR,
-  FOOD_GRAPE_COLOR,
-  FOOD_LEAF_COLOR,
-  FOOD_STEM_COLOR,
-  HUD_BACKGROUND_COLOR,
+  DEFAULT_THEME,
   HUD_FONT,
   HUD_HEIGHT,
-  HUD_TEXT_COLOR,
   MIN_OVERLAY_TITLE_FONT_SIZE,
-  OVERLAY_BACKGROUND_COLOR,
   OVERLAY_DETAIL_FONT,
-  OVERLAY_TEXT_COLOR,
   OVERLAY_TITLE_FONT_SIZE,
-  SNAKE_BODY_COLOR,
-  SNAKE_EYE_COLOR,
-  SNAKE_HEAD_COLOR,
+  THEME_COLORS,
   TIME_ATTACK_BONUS_MS,
   TIME_ATTACK_MAX_MS,
   UI_FONT_FAMILY,
 } from "../config";
-import type { GameMode, Language } from "../config";
+import type { GameMode, Language, Theme, ThemeColors } from "../config";
 import { DEFAULT_LANGUAGE } from "../config";
 import { MESSAGES } from "../i18n";
 import type {
@@ -175,10 +162,11 @@ function drawBoard(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   cellSize: number,
+  colors: ThemeColors,
 ): void {
   for (let y = 0; y < state.height; y += 1) {
     for (let x = 0; x < state.width; x += 1) {
-      ctx.fillStyle = (x + y) % 2 === 0 ? BOARD_LIGHT_COLOR : BOARD_DARK_COLOR;
+      ctx.fillStyle = (x + y) % 2 === 0 ? colors.boardLight : colors.boardDark;
       ctx.fillRect(x * cellSize, HUD_HEIGHT + y * cellSize, cellSize, cellSize);
     }
   }
@@ -203,20 +191,21 @@ function drawApple(
   centerX: number,
   centerY: number,
   cellSize: number,
+  colors: ThemeColors,
 ): void {
   const radius = cellSize * 0.3;
   const stemTop = centerY - radius - cellSize * 0.17;
 
   // A round body, stem, and leaf form a small apple.
-  ctx.fillStyle = FOOD_COLOR;
+  ctx.fillStyle = colors.food;
   ctx.beginPath();
   ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = FOOD_STEM_COLOR;
+  ctx.fillStyle = colors.foodStem;
   ctx.fillRect(centerX - 1, stemTop, 2, cellSize * 0.21);
 
-  ctx.fillStyle = FOOD_LEAF_COLOR;
+  ctx.fillStyle = colors.foodLeaf;
   ctx.beginPath();
   ctx.arc(centerX + cellSize * 0.18, stemTop + 1, cellSize * 0.1, 0, Math.PI * 2);
   ctx.fill();
@@ -227,16 +216,17 @@ function drawCherry(
   centerX: number,
   centerY: number,
   cellSize: number,
+  colors: ThemeColors,
 ): void {
   const radius = cellSize * 0.3;
   const cherryRadius = radius * 0.45;
 
   // Two short stems sit above the cherries.
-  ctx.fillStyle = FOOD_STEM_COLOR;
+  ctx.fillStyle = colors.foodStem;
   ctx.fillRect(centerX - 1, centerY - radius, 2, radius);
   ctx.fillRect(centerX - radius * 0.4, centerY - radius * 0.4, 2, radius * 0.7);
 
-  ctx.fillStyle = FOOD_CHERRY_COLOR;
+  ctx.fillStyle = colors.foodCherry;
   for (const side of [-1, 1]) {
     ctx.beginPath();
     ctx.arc(
@@ -255,12 +245,13 @@ function drawBanana(
   centerX: number,
   centerY: number,
   cellSize: number,
+  colors: ThemeColors,
 ): void {
   const width = cellSize * 0.62;
   const height = cellSize * 0.32;
 
   // Two curves create a banana with a concave inner side.
-  ctx.fillStyle = FOOD_BANANA_COLOR;
+  ctx.fillStyle = colors.foodBanana;
   ctx.beginPath();
   ctx.moveTo(centerX - width / 2, centerY + height / 2);
   ctx.quadraticCurveTo(centerX, centerY - height, centerX + width / 2, centerY + height / 2);
@@ -274,6 +265,7 @@ function drawGrape(
   centerX: number,
   centerY: number,
   cellSize: number,
+  colors: ThemeColors,
 ): void {
   const radius = cellSize * 0.14;
   const offsets: Point[] = [
@@ -284,7 +276,7 @@ function drawGrape(
     { x: radius * 0.9, y: radius * 1.6 },
   ];
 
-  ctx.fillStyle = FOOD_GRAPE_COLOR;
+  ctx.fillStyle = colors.foodGrape;
   for (const offset of offsets) {
     ctx.beginPath();
     ctx.arc(centerX + offset.x, centerY + offset.y, radius, 0, Math.PI * 2);
@@ -296,6 +288,7 @@ function drawFood(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   cellSize: number,
+  colors: ThemeColors,
 ): void {
   if (state.food === null) {
     return;
@@ -306,16 +299,16 @@ function drawFood(
 
   switch (fruitKindAt(state.food)) {
     case "apple":
-      drawApple(ctx, centerX, centerY, cellSize);
+      drawApple(ctx, centerX, centerY, cellSize, colors);
       break;
     case "cherry":
-      drawCherry(ctx, centerX, centerY, cellSize);
+      drawCherry(ctx, centerX, centerY, cellSize, colors);
       break;
     case "banana":
-      drawBanana(ctx, centerX, centerY, cellSize);
+      drawBanana(ctx, centerX, centerY, cellSize, colors);
       break;
     case "grape":
-      drawGrape(ctx, centerX, centerY, cellSize);
+      drawGrape(ctx, centerX, centerY, cellSize, colors);
       break;
   }
 }
@@ -368,6 +361,7 @@ function drawSnakeHead(
   head: Point,
   direction: Direction,
   cellSize: number,
+  colors: ThemeColors,
 ): void {
   const centerX = head.x * cellSize + cellSize / 2;
   const centerY = HUD_HEIGHT + head.y * cellSize + cellSize / 2;
@@ -378,7 +372,7 @@ function drawSnakeHead(
   const eyeRadius = Math.max(2, cellSize * 0.09);
 
   // Flat at the back, rounded at the front: the arc spans the front half.
-  ctx.fillStyle = SNAKE_HEAD_COLOR;
+  ctx.fillStyle = colors.snakeHead;
   ctx.beginPath();
   ctx.moveTo(centerX - side.x * radius, centerY - side.y * radius);
   ctx.arc(centerX, centerY, radius, forwardAngle - Math.PI / 2, forwardAngle + Math.PI / 2);
@@ -387,7 +381,7 @@ function drawSnakeHead(
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = SNAKE_EYE_COLOR;
+  ctx.fillStyle = colors.snakeEye;
   for (const eye of eyeOffsets(direction, cellSize)) {
     ctx.beginPath();
     ctx.arc(centerX + eye.x, centerY + eye.y, eyeRadius, 0, Math.PI * 2);
@@ -399,13 +393,14 @@ function drawSnake(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   cellSize: number,
+  colors: ThemeColors,
 ): void {
   const head = state.snake[0];
   const body = state.snake.slice(1);
 
   // Draw the body first so the head stays on top.
   body.forEach((segment) => {
-    ctx.fillStyle = SNAKE_BODY_COLOR;
+    ctx.fillStyle = colors.snakeBody;
     ctx.fillRect(
       segment.x * cellSize + 1,
       HUD_HEIGHT + segment.y * cellSize + 1,
@@ -415,7 +410,7 @@ function drawSnake(
   });
 
   if (head) {
-    drawSnakeHead(ctx, head, state.direction, cellSize);
+    drawSnakeHead(ctx, head, state.direction, cellSize, colors);
   }
 }
 
@@ -425,14 +420,15 @@ function drawHud(
   highscore: number,
   cellSize: number,
   language: Language,
+  colors: ThemeColors,
 ): void {
   const { width } = canvasSize(state, cellSize);
 
-  ctx.fillStyle = HUD_BACKGROUND_COLOR;
+  ctx.fillStyle = colors.hudBackground;
   ctx.fillRect(0, 0, width, HUD_HEIGHT);
 
   const textY = HUD_HEIGHT / 2;
-  ctx.fillStyle = HUD_TEXT_COLOR;
+  ctx.fillStyle = colors.hudText;
   ctx.font = HUD_FONT;
   ctx.textBaseline = "middle";
 
@@ -482,6 +478,7 @@ function drawOverlay(
   state: GameState,
   cellSize: number,
   language: Language,
+  colors: ThemeColors,
 ): void {
   const stats: OverlayStats = {
     score: state.score,
@@ -505,10 +502,10 @@ function drawOverlay(
   const centerX = width / 2;
   const centerY = HUD_HEIGHT + boardHeight / 2;
 
-  ctx.fillStyle = OVERLAY_BACKGROUND_COLOR;
+  ctx.fillStyle = colors.overlayBackground;
   ctx.fillRect(0, HUD_HEIGHT, width, boardHeight);
 
-  ctx.fillStyle = OVERLAY_TEXT_COLOR;
+  ctx.fillStyle = colors.overlayText;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
@@ -525,16 +522,18 @@ function drawOverlay(
 export function draw(
   ctx: CanvasRenderingContext2D,
   state: GameState,
-  highscore: number,
+  highscore: number = 0,
   cellSize: number = DEFAULT_CELL_SIZE,
   language: Language = DEFAULT_LANGUAGE,
+  theme: Theme = DEFAULT_THEME,
 ): void {
   const { width, height } = canvasSize(state, cellSize);
-  ctx.clearRect(0, 0, width, height);
+  const colors = THEME_COLORS[theme];
 
-  drawBoard(ctx, state, cellSize);
-  drawFood(ctx, state, cellSize);
-  drawSnake(ctx, state, cellSize);
-  drawHud(ctx, state, highscore, cellSize, language);
-  drawOverlay(ctx, state, cellSize, language);
+  ctx.clearRect(0, 0, width, height);
+  drawBoard(ctx, state, cellSize, colors);
+  drawFood(ctx, state, cellSize, colors);
+  drawSnake(ctx, state, cellSize, colors);
+  drawHud(ctx, state, highscore, cellSize, language, colors);
+  drawOverlay(ctx, state, cellSize, language, colors);
 }

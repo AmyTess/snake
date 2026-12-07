@@ -63,6 +63,9 @@ export interface Messages {
   language: string;
   english: string;
   german: string;
+  theme: string;
+  dark: string;
+  light: string;
 
   hint: string;
 
@@ -135,6 +138,9 @@ export const MESSAGES: Record<Language, Messages> = {
     language: "Language",
     english: "English",
     german: "German",
+    theme: "Theme",
+    dark: "Dark",
+    light: "Light",
 
     hint: "Arrow keys or WASD control the snake. Space or P pauses.",
 
@@ -203,6 +209,9 @@ export const MESSAGES: Record<Language, Messages> = {
     language: "Sprache",
     english: "Englisch",
     german: "Deutsch",
+    theme: "Design",
+    dark: "Dunkel",
+    light: "Hell",
 
     hint: "Pfeiltasten oder WASD steuern die Schlange. Leertaste oder P pausiert.",
 

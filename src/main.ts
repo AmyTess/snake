@@ -8,7 +8,7 @@ import {
   MAX_FRAME_MS,
   MAX_PLAYER_NAME_LENGTH,
 } from "./config";
-import type { GameMode, Language, Tempo } from "./config";
+import type { GameMode, Language, Tempo, Theme } from "./config";
 import {
   advancePlayTime,
   advanceTime,
@@ -42,16 +42,19 @@ import {
   isLanguage,
   isMode,
   isTempo,
+  isTheme,
   loadLanguage,
   loadMode,
   loadMusicVolume,
   loadSoundVolume,
   loadTempo,
+  loadTheme,
   saveLanguage,
   saveMode,
   saveMusicVolume,
   saveSoundVolume,
   saveTempo,
+  saveTheme,
 } from "./settings";
 import { playEatSound, playRecordSound } from "./sound";
 import type { StorageLike } from "./storage";
@@ -117,6 +120,7 @@ let highscore = loadHighscore(storage);
 let tempo: Tempo = loadTempo(storage);
 let mode: GameMode = loadMode(storage);
 let language: Language = loadLanguage(storage);
+let theme: Theme = loadTheme(storage);
 let soundVolume = loadSoundVolume(storage);
 let musicVolume = loadMusicVolume(storage);
 
@@ -140,7 +144,7 @@ const { width, height } = canvasSize(state);
 let ctx = fitCanvas(canvas, width, height);
 
 function render(): void {
-  draw(ctx, state, highscore, DEFAULT_CELL_SIZE, language);
+  draw(ctx, state, highscore, DEFAULT_CELL_SIZE, language, theme);
 }
 
 function isMessageKey(value: string): value is keyof Messages {
@@ -181,6 +185,12 @@ function applyLanguage(value: Language): void {
     showFinalScore(pendingScore);
   }
 
+  render();
+}
+
+function applyTheme(value: Theme): void {
+  theme = value;
+  document.documentElement.dataset.theme = value;
   render();
 }
 
@@ -483,6 +493,26 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
   });
 }
 
+function applyThemeSetting(value: string): void {
+  if (!isTheme(value)) {
+    return;
+  }
+
+  saveTheme(storage, value);
+  applyTheme(value);
+}
+
+for (const input of document.querySelectorAll<HTMLInputElement>(
+  "input[name='theme']",
+)) {
+  input.checked = input.value === theme;
+  input.addEventListener("change", () => {
+    if (input.checked) {
+      applyThemeSetting(input.value);
+    }
+  });
+}
+
 function formatVolume(volume: number): string {
   return `${volume}%`;
 }
@@ -598,6 +628,7 @@ function frame(timestamp: number): void {
   requestAnimationFrame(frame);
 }
 
+applyTheme(theme);
 applyLanguage(language);
 showScreen("main");
 requestAnimationFrame(frame);
