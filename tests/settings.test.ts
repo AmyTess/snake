@@ -245,6 +245,9 @@ describe("loadTheme", () => {
   it("reads a valid theme", () => {
     expect(loadTheme(createStorage({ "snake.theme": "dark" }))).toBe("dark");
     expect(loadTheme(createStorage({ "snake.theme": "light" }))).toBe("light");
+    expect(loadTheme(createStorage({ "snake.theme": "high_contrast" }))).toBe(
+      "high_contrast",
+    );
   });
 
   it("falls back to dark for broken values", () => {
@@ -274,6 +277,15 @@ describe("saveTheme", () => {
     expect(loadTheme(storage)).toBe("light");
   });
 
+  it("stores high contrast", () => {
+    const storage = createStorage();
+
+    saveTheme(storage, "high_contrast");
+
+    expect(storage.values.get("snake.theme")).toBe("high_contrast");
+    expect(loadTheme(storage)).toBe("high_contrast");
+  });
+
   it("does not throw when setItem throws", () => {
     const storage: StorageLike = {
       getItem(): string | null {
@@ -284,7 +296,7 @@ describe("saveTheme", () => {
       },
     };
 
-    expect(() => saveTheme(storage, "light")).not.toThrow();
+    expect(() => saveTheme(storage, "high_contrast")).not.toThrow();
   });
 });
 
@@ -292,6 +304,7 @@ describe("isTheme", () => {
   it("recognizes only allowed themes", () => {
     expect(isTheme("dark")).toBe(true);
     expect(isTheme("light")).toBe(true);
+    expect(isTheme("high_contrast")).toBe(true);
     expect(isTheme("blue")).toBe(false);
     expect(isTheme("")).toBe(false);
   });

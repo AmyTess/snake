@@ -65,7 +65,7 @@ export function saveLanguage(storage: StorageLike, language: Language): void {
 }
 
 export function isTheme(value: string): value is Theme {
-  return value === "dark" || value === "light";
+  return value === "dark" || value === "light" || value === "high_contrast";
 }
 
 export function loadTheme(storage: StorageLike): Theme {

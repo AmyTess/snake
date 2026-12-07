@@ -477,6 +477,27 @@ describe("draw", () => {
     expect(lightOverlay?.fillStyle).not.toBe(darkOverlay?.fillStyle);
   });
 
+  it("uses the high contrast palette for board, HUD, and overlay", () => {
+    const { ctx, fillRects, fillTexts } = createFakeContext();
+    const colors = THEME_COLORS.high_contrast;
+
+    draw(ctx, game({ status: "paused" }), 0, DEFAULT_CELL_SIZE, "en", "high_contrast");
+
+    const hud = fillRects.find((call) => call.height === HUD_HEIGHT);
+    const board = fillRects.find((call) => call.y === HUD_HEIGHT);
+    const overlay = fillRects.find(
+      (call) => call.y === HUD_HEIGHT && call.height === 20 * DEFAULT_CELL_SIZE,
+    );
+    const hudText = fillTexts.find((call) => call.text === "Score: 0");
+
+    expect(hud?.fillStyle).toBe(colors.hudBackground);
+    expect(board?.fillStyle).toBe(colors.boardLight);
+    expect(overlay?.fillStyle).toBe(colors.overlayBackground);
+    expect(hudText?.fillStyle).toBe(colors.hudText);
+    expect(hud?.fillStyle).not.toBe(THEME_COLORS.dark.hudBackground);
+    expect(board?.fillStyle).not.toBe(THEME_COLORS.dark.boardLight);
+  });
+
   it.each<{ kind: FruitKind; food: Point; color: string }>([
     { kind: "apple", food: { x: 0, y: 0 }, color: FOOD_COLOR },
     { kind: "cherry", food: { x: 0, y: 1 }, color: FOOD_CHERRY_COLOR },

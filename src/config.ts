@@ -10,7 +10,7 @@ export type Language = "en" | "de";
 export const DEFAULT_LANGUAGE: Language = "en";
 
 // Theme
-export type Theme = "dark" | "light";
+export type Theme = "dark" | "light" | "high_contrast";
 export const DEFAULT_THEME: Theme = "dark";
 
 // Scoreboard
@@ -125,6 +125,23 @@ export const THEME_COLORS: Record<Theme, ThemeColors> = {
     hudText: "#0f172a",
     overlayBackground: "rgba(248, 250, 252, 0.82)",
     overlayText: "#0f172a",
+  },
+  high_contrast: {
+    food: "#ff0000",
+    foodCherry: "#ff2d95",
+    foodBanana: "#ffff00",
+    foodGrape: "#ff00ff",
+    foodStem: "#ffffff",
+    foodLeaf: "#ccff00",
+    snakeHead: "#00ffff",
+    snakeEye: "#000000",
+    snakeBody: "#00ff00",
+    boardLight: "#000000",
+    boardDark: "#222222",
+    hudBackground: "#000000",
+    hudText: "#ffffff",
+    overlayBackground: "rgba(0, 0, 0, 0.9)",
+    overlayText: "#ffffff",
   },
 };
 
