@@ -18,6 +18,7 @@ import {
   canvasSize,
   draw,
   fitCanvas,
+  formatDurationMs,
   fruitKindAt,
   highscoreText,
   overlayLines,
@@ -281,18 +282,32 @@ describe("timeText", () => {
   });
 });
 
+describe("formatDurationMs", () => {
+  it("formats durations as minutes and padded seconds", () => {
+    expect(formatDurationMs(0)).toBe("0:00");
+    expect(formatDurationMs(5_000)).toBe("0:05");
+    expect(formatDurationMs(59_999)).toBe("0:59");
+    expect(formatDurationMs(60_000)).toBe("1:00");
+    expect(formatDurationMs(83_000)).toBe("1:23");
+    expect(formatDurationMs(3_599_000)).toBe("59:59");
+  });
+
+  it("clamps negative durations to zero", () => {
+    expect(formatDurationMs(-500)).toBe("0:00");
+  });
+});
+
 describe("overlayLines", () => {
+  const stats = {
+    score: 7,
+    length: 10,
+    foodEaten: 7,
+    elapsedPlayMs: 83_000,
+  };
+
   it.each([
     ["ready", ["Press Space to start", "Arrow keys or WASD to move"]],
     ["paused", ["Paused", "Press Space to continue"]],
-    [
-      "gameover",
-      ["Game over", "Press Space for a new round", "Esc for the menu"],
-    ],
-    [
-      "won",
-      ["You won!", "Press Space for a new round", "Esc for the menu"],
-    ],
   ] as const)("returns the text for %s", (status, expected) => {
     expect(overlayLines(status)).toEqual(expected);
   });
@@ -304,7 +319,7 @@ describe("overlayLines", () => {
   it("shows the time attack goal and rules before the round starts", () => {
     expect(overlayLines("ready", null, "time_attack")).toEqual([
       "Time attack: score before time runs out",
-      "Eating food gives +3 seconds",
+      "Eating food gives +3 seconds (max 90s)",
       "Press Space to start - Arrow keys or WASD to move",
     ]);
   });
@@ -316,9 +331,31 @@ describe("overlayLines", () => {
     expect(overlayLines("ready", null, "endless")).toEqual(readyLines);
   });
 
+  it("shows the run stats on game over", () => {
+    expect(overlayLines("gameover", "collision", "classic", stats)).toEqual([
+      "Game over",
+      "Score: 7   Length: 10",
+      "Food: 7   Time: 1:23",
+      "Press Space for a new round",
+      "Esc for the menu",
+    ]);
+  });
+
+  it("shows the run stats after winning", () => {
+    expect(overlayLines("won", null, "classic", stats)).toEqual([
+      "You won!",
+      "Score: 7   Length: 10",
+      "Food: 7   Time: 1:23",
+      "Press Space for a new round",
+      "Esc for the menu",
+    ]);
+  });
+
   it("shows Time's up when the timer caused game over", () => {
-    expect(overlayLines("gameover", "time")).toEqual([
+    expect(overlayLines("gameover", "time", "classic", stats)).toEqual([
       "Time's up",
+      "Score: 7   Length: 10",
+      "Food: 7   Time: 1:23",
       "Press Space for a new round",
       "Esc for the menu",
     ]);
@@ -518,6 +555,50 @@ describe("draw", () => {
 
     expect(fillTexts.some((call) => call.text === "Time's up")).toBe(true);
     expect(fillTexts.some((call) => call.text === "Time: 0s")).toBe(true);
+  });
+
+  it("draws the run stats on game over", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(
+      ctx,
+      game({
+        status: "gameover",
+        score: 4,
+        foodEaten: 4,
+        elapsedPlayMs: 65_000,
+      }),
+      0,
+    );
+
+    expect(fillTexts.some((call) => call.text === "Score: 4   Length: 3")).toBe(
+      true,
+    );
+    expect(fillTexts.some((call) => call.text === "Food: 4   Time: 1:05")).toBe(
+      true,
+    );
+  });
+
+  it("draws the run stats after winning", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(
+      ctx,
+      game({
+        status: "won",
+        score: 5,
+        foodEaten: 5,
+        elapsedPlayMs: 125_000,
+      }),
+      0,
+    );
+
+    expect(fillTexts.some((call) => call.text === "Score: 5   Length: 3")).toBe(
+      true,
+    );
+    expect(fillTexts.some((call) => call.text === "Food: 5   Time: 2:05")).toBe(
+      true,
+    );
   });
 
   it("draws an overlay while paused", () => {

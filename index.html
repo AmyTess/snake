@@ -41,6 +41,24 @@
         <section id="save-score" class="overlay" aria-labelledby="save-score-title" hidden>
           <h2 id="save-score-title">New high score</h2>
           <p id="final-score" class="final-score"></p>
+          <dl id="final-stats" class="run-stats">
+            <div class="run-stat">
+              <dt>Length</dt>
+              <dd id="stats-length">0</dd>
+            </div>
+            <div class="run-stat">
+              <dt>Food</dt>
+              <dd id="stats-food">0</dd>
+            </div>
+            <div class="run-stat">
+              <dt>Time</dt>
+              <dd id="stats-time">0:00</dd>
+            </div>
+            <div class="run-stat">
+              <dt>Best this session</dt>
+              <dd id="stats-best">0</dd>
+            </div>
+          </dl>
           <form id="save-score-form" class="save-score-form">
             <label for="player-name">Your name</label>
             <input
@@ -61,7 +79,7 @@
           <ul class="rules">
             <li>Arrow keys or WASD control the snake.</li>
             <li>Eat food to grow and earn points.</li>
-            <li>Time attack: score as much as you can before time runs out. Eating food adds 3 seconds.</li>
+            <li>Time attack: score as much as you can before time runs out. Eating food adds 3 seconds (up to 90s max).</li>
             <li>Space or P pauses the game.</li>
             <li>The game ends when you hit a wall or yourself.</li>
           </ul>

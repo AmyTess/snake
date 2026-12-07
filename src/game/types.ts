@@ -28,6 +28,10 @@ export interface GameState {
   pendingDirections: Direction[];
   food: Point | null;
   score: number;
+  /** Number of foods eaten in the current run. */
+  foodEaten: number;
+  /** Time the current run spent in the `playing` status. */
+  elapsedPlayMs: number;
   status: GameStatus;
   mode: GameMode;
   /** Countdown in timed modes, `null` in classic and endless. */

@@ -9,6 +9,7 @@ import {
 } from "./config";
 import type { GameMode, Tempo } from "./config";
 import {
+  advancePlayTime,
   advanceTime,
   createGame,
   startPauseOrRestart,
@@ -28,7 +29,12 @@ import { bindKeyboard } from "./input/keyboard";
 import type { InputAction } from "./input/keyboard";
 import { setMusicLevel, setMusicVolume, startMusic, stopMusic } from "./music";
 import { loadPlayerName, savePlayerName } from "./player-name";
-import { canvasSize, draw, fitCanvas } from "./render/canvas";
+import {
+  canvasSize,
+  draw,
+  fitCanvas,
+  formatDurationMs,
+} from "./render/canvas";
 import {
   isMode,
   isTempo,
@@ -76,6 +82,10 @@ const scoreEmpty = requireElement<HTMLElement>("#score-empty");
 const saveScoreForm = requireElement<HTMLFormElement>("#save-score-form");
 const playerNameInput = requireElement<HTMLInputElement>("#player-name");
 const finalScore = requireElement<HTMLElement>("#final-score");
+const statsLength = requireElement<HTMLElement>("#stats-length");
+const statsFood = requireElement<HTMLElement>("#stats-food");
+const statsTime = requireElement<HTMLElement>("#stats-time");
+const statsBest = requireElement<HTMLElement>("#stats-best");
 const soundVolumeInput = requireElement<HTMLInputElement>("#sound-volume");
 const musicVolumeInput = requireElement<HTMLInputElement>("#music-volume");
 const soundVolumeValue = requireElement<HTMLElement>("#sound-volume-value");
@@ -116,6 +126,8 @@ function createFreshGame(): GameState {
 let state = createFreshGame();
 let menuScreen: MenuScreen = "main";
 let pendingScore: number | null = null;
+// Best score of the current page session. RAM only, so a reload resets it.
+let bestScoreThisSession = 0;
 
 const { width, height } = canvasSize(state);
 let ctx = fitCanvas(canvas, width, height);
@@ -179,7 +191,20 @@ function showScreen(screen: MenuScreen): void {
   screens[screen].querySelector<HTMLElement>("button, input")?.focus();
 }
 
+function updateSessionBest(score: number): void {
+  bestScoreThisSession = Math.max(bestScoreThisSession, score);
+}
+
+function showRunStats(): void {
+  statsLength.textContent = String(state.snake.length);
+  statsFood.textContent = String(state.foodEaten);
+  statsTime.textContent = formatDurationMs(state.elapsedPlayMs);
+  statsBest.textContent = String(bestScoreThisSession);
+}
+
 function beginScoreEntry(): void {
+  updateSessionBest(state.score);
+
   if (!qualifiesForScores(storage, state.score)) {
     return;
   }
@@ -189,6 +214,7 @@ function beginScoreEntry(): void {
   pendingScore = state.score;
   const unit = state.score === 1 ? "point" : "points";
   finalScore.textContent = `${state.score} ${unit}`;
+  showRunStats();
   playerNameInput.value = loadPlayerName(storage);
   showScreen("save-score");
   playerNameInput.select();
@@ -466,6 +492,7 @@ function frame(timestamp: number): void {
   if (state.status !== "playing" || menuScreen !== "none") {
     accumulatedMs = 0;
   } else {
+    state = advancePlayTime(state, elapsedMs);
     state = advanceTime(state, elapsedMs);
     if (state.status === "gameover" && state.gameOverReason === "time") {
       beginScoreEntry();
