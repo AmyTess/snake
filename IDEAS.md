@@ -31,7 +31,7 @@ When an item is shipped, mark it as done (`[x]`) and keep it in the list.
 - [ ] Color themes (light/dark or high contrast).
 - [ ] Accessibility: ARIA live region for score, pause, and game over.
 - [ ] Language setting: German/English for UI text.
-- [ ] Time attack: show goal/rules clearly (ready overlay/instructions)
+- [x] Time attack: show goal/rules clearly (ready overlay/instructions)
 
 ## Tech / Maintenance
 - [ ] Deploy (e.g. GitHub Pages).

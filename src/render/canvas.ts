@@ -19,7 +19,9 @@
   SNAKE_BODY_COLOR,
   SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
+  TIME_ATTACK_BONUS_MS,
 } from "../config";
+import type { GameMode } from "../config";
 import type {
   Direction,
   GameOverReason,
@@ -80,9 +82,18 @@ export function timeText(remainingMs: number): string {
 export function overlayLines(
   status: GameStatus,
   gameOverReason: GameOverReason = null,
+  mode: GameMode = "classic",
 ): string[] {
   switch (status) {
     case "ready":
+      if (mode === "time_attack") {
+        const bonusSeconds = TIME_ATTACK_BONUS_MS / 1000;
+        return [
+          "Time attack: score before time runs out",
+          `Eating food gives +${bonusSeconds} seconds`,
+          "Press Space to start - Arrow keys or WASD to move",
+        ];
+      }
       return ["Press Space to start", "Arrow keys or WASD to move"];
     case "paused":
       return ["Paused", "Press Space to continue"];
@@ -383,7 +394,7 @@ function drawOverlay(
   state: GameState,
   cellSize: number,
 ): void {
-  const lines = overlayLines(state.status, state.gameOverReason);
+  const lines = overlayLines(state.status, state.gameOverReason, state.mode);
   if (lines.length === 0) {
     return;
   }

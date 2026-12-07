@@ -301,6 +301,21 @@ describe("overlayLines", () => {
     expect(overlayLines("playing")).toEqual([]);
   });
 
+  it("shows the time attack goal and rules before the round starts", () => {
+    expect(overlayLines("ready", null, "time_attack")).toEqual([
+      "Time attack: score before time runs out",
+      "Eating food gives +3 seconds",
+      "Press Space to start - Arrow keys or WASD to move",
+    ]);
+  });
+
+  it("keeps the regular ready lines in classic and endless modes", () => {
+    const readyLines = ["Press Space to start", "Arrow keys or WASD to move"];
+
+    expect(overlayLines("ready", null, "classic")).toEqual(readyLines);
+    expect(overlayLines("ready", null, "endless")).toEqual(readyLines);
+  });
+
   it("shows Time's up when the timer caused game over", () => {
     expect(overlayLines("gameover", "time")).toEqual([
       "Time's up",
