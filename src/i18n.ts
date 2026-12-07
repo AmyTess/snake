@@ -66,6 +66,7 @@ export interface Messages {
   theme: string;
   dark: string;
   light: string;
+  highContrast: string;
 
   hint: string;
 
@@ -141,6 +142,7 @@ export const MESSAGES: Record<Language, Messages> = {
     theme: "Theme",
     dark: "Dark",
     light: "Light",
+    highContrast: "High contrast",
 
     hint: "Arrow keys or WASD control the snake. Space or P pauses.",
 
@@ -212,6 +214,7 @@ export const MESSAGES: Record<Language, Messages> = {
     theme: "Design",
     dark: "Dunkel",
     light: "Hell",
+    highContrast: "Hoher Kontrast",
 
     hint: "Pfeiltasten oder WASD steuern die Schlange. Leertaste oder P pausiert.",
 
