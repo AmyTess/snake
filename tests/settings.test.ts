@@ -1,11 +1,14 @@
 ﻿import { describe, expect, it } from "vitest";
 import {
+  isLanguage,
   isMode,
   isTempo,
+  loadLanguage,
   loadMode,
   loadMusicVolume,
   loadSoundVolume,
   loadTempo,
+  saveLanguage,
   saveMode,
   saveMusicVolume,
   saveSoundVolume,
@@ -168,6 +171,66 @@ describe("isMode", () => {
     expect(isMode("time_attack")).toBe(true);
     expect(isMode("time-attack")).toBe(false);
     expect(isMode("")).toBe(false);
+  });
+});
+
+describe("loadLanguage", () => {
+  it("defaults to English when no value is stored", () => {
+    expect(loadLanguage(createStorage())).toBe("en");
+  });
+
+  it("reads a valid language", () => {
+    expect(loadLanguage(createStorage({ "snake.language": "en" }))).toBe("en");
+    expect(loadLanguage(createStorage({ "snake.language": "de" }))).toBe("de");
+  });
+
+  it("falls back to English for broken values", () => {
+    expect(loadLanguage(createStorage({ "snake.language": "fr" }))).toBe("en");
+    expect(loadLanguage(createStorage({ "snake.language": "" }))).toBe("en");
+  });
+
+  it("returns English when getItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        throw new Error("Storage blocked");
+      },
+      setItem(): void {},
+    };
+
+    expect(loadLanguage(storage)).toBe("en");
+  });
+});
+
+describe("saveLanguage", () => {
+  it("writes the language and reads it back", () => {
+    const storage = createStorage();
+
+    saveLanguage(storage, "de");
+
+    expect(storage.values.get("snake.language")).toBe("de");
+    expect(loadLanguage(storage)).toBe("de");
+  });
+
+  it("does not throw when setItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        return null;
+      },
+      setItem(): void {
+        throw new Error("Storage blocked");
+      },
+    };
+
+    expect(() => saveLanguage(storage, "de")).not.toThrow();
+  });
+});
+
+describe("isLanguage", () => {
+  it("recognizes only allowed languages", () => {
+    expect(isLanguage("en")).toBe(true);
+    expect(isLanguage("de")).toBe(true);
+    expect(isLanguage("fr")).toBe(false);
+    expect(isLanguage("")).toBe(false);
   });
 });
 

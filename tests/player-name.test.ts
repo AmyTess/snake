@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PLAYER_NAME, MAX_PLAYER_NAME_LENGTH } from "../src/config";
 import {
+  defaultPlayerName,
   loadPlayerName,
   normalizePlayerName,
   savePlayerName,
@@ -24,6 +25,14 @@ function createStorage(initial: Record<string, string> = {}): FakeStorage {
   };
 }
 
+describe("defaultPlayerName", () => {
+  it("uses the English and German fallbacks", () => {
+    expect(defaultPlayerName("en")).toBe("Player");
+    expect(defaultPlayerName("de")).toBe("Spieler");
+    expect(defaultPlayerName("en")).toBe(DEFAULT_PLAYER_NAME);
+  });
+});
+
 describe("normalizePlayerName", () => {
   it("entfernt Leerzeichen am Rand", () => {
     expect(normalizePlayerName("  Ada  ")).toBe("Ada");
@@ -40,11 +49,19 @@ describe("normalizePlayerName", () => {
   it.each(["", "   "])("ersetzt den leeren Namen %j", (name) => {
     expect(normalizePlayerName(name)).toBe(DEFAULT_PLAYER_NAME);
   });
+
+  it("nutzt bei Deutsch den deutschen Standardnamen", () => {
+    expect(normalizePlayerName("   ", "de")).toBe("Spieler");
+  });
 });
 
 describe("loadPlayerName", () => {
   it("liefert den Standardnamen, wenn nichts gespeichert ist", () => {
     expect(loadPlayerName(createStorage())).toBe(DEFAULT_PLAYER_NAME);
+  });
+
+  it("liefert den deutschen Standardnamen bei Deutsch", () => {
+    expect(loadPlayerName(createStorage(), "de")).toBe("Spieler");
   });
 
   it("liest und bereinigt den gespeicherten Namen", () => {

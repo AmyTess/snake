@@ -1,4 +1,5 @@
-﻿import { DEFAULT_PLAYER_NAME, MAX_SCORES } from "./config";
+﻿import { DEFAULT_LANGUAGE, DEFAULT_PLAYER_NAME, MAX_SCORES } from "./config";
+import type { Language } from "./config";
 import { normalizePlayerName } from "./player-name";
 import { readItem, writeItem } from "./storage";
 import type { StorageLike } from "./storage";
@@ -138,13 +139,14 @@ export function recordScore(
   storage: HighscoreStorage,
   name: string,
   score: number,
+  language: Language = DEFAULT_LANGUAGE,
 ): ScoreEntry[] {
   const scores = loadScores(storage);
   if (!isValidScore(score)) {
     return scores;
   }
 
-  const entry: ScoreEntry = { name: normalizePlayerName(name), score };
+  const entry: ScoreEntry = { name: normalizePlayerName(name, language), score };
   const best = sortEntries([...scores, entry]);
   writeItem(storage, SCORES_KEY, JSON.stringify(best));
   // Keep the old single high score for compatibility with older versions.

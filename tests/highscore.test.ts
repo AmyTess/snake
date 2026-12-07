@@ -290,6 +290,14 @@ describe("recordScore", () => {
     ]);
   });
 
+  it("nutzt bei Deutsch den deutschen Standardnamen", () => {
+    const storage = createStorage();
+
+    expect(recordScore(storage, "   ", 3, "de")).toEqual([
+      { name: "Spieler", score: 3 },
+    ]);
+  });
+
   it("ignoriert Scores, die keine positive Ganzzahl sind", () => {
     const storage = createStorage({ "snake.scores": "[7]" });
 

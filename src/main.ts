@@ -3,11 +3,12 @@ import { unlockAudio } from "./audio";
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
+  DEFAULT_CELL_SIZE,
   DEFAULT_INITIAL_LENGTH,
   MAX_FRAME_MS,
   MAX_PLAYER_NAME_LENGTH,
 } from "./config";
-import type { GameMode, Tempo } from "./config";
+import type { GameMode, Language, Tempo } from "./config";
 import {
   advancePlayTime,
   advanceTime,
@@ -27,6 +28,8 @@ import {
 } from "./highscore";
 import { bindKeyboard } from "./input/keyboard";
 import type { InputAction } from "./input/keyboard";
+import { MESSAGES } from "./i18n";
+import type { Messages } from "./i18n";
 import { setMusicLevel, setMusicVolume, startMusic, stopMusic } from "./music";
 import { loadPlayerName, savePlayerName } from "./player-name";
 import {
@@ -36,12 +39,15 @@ import {
   formatDurationMs,
 } from "./render/canvas";
 import {
+  isLanguage,
   isMode,
   isTempo,
+  loadLanguage,
   loadMode,
   loadMusicVolume,
   loadSoundVolume,
   loadTempo,
+  saveLanguage,
   saveMode,
   saveMusicVolume,
   saveSoundVolume,
@@ -110,6 +116,7 @@ const storage = getStorage();
 let highscore = loadHighscore(storage);
 let tempo: Tempo = loadTempo(storage);
 let mode: GameMode = loadMode(storage);
+let language: Language = loadLanguage(storage);
 let soundVolume = loadSoundVolume(storage);
 let musicVolume = loadMusicVolume(storage);
 
@@ -133,7 +140,48 @@ const { width, height } = canvasSize(state);
 let ctx = fitCanvas(canvas, width, height);
 
 function render(): void {
-  draw(ctx, state, highscore);
+  draw(ctx, state, highscore, DEFAULT_CELL_SIZE, language);
+}
+
+function isMessageKey(value: string): value is keyof Messages {
+  return Object.hasOwn(MESSAGES.en, value);
+}
+
+function showFinalScore(score: number): void {
+  const messages = MESSAGES[language];
+  const unit = score === 1 ? messages.point : messages.points;
+  finalScore.textContent = `${score} ${unit}`;
+}
+
+function applyLanguage(value: Language): void {
+  language = value;
+  document.documentElement.lang = value;
+
+  const messages = MESSAGES[value];
+  for (const element of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
+    const key = element.dataset.i18n;
+    if (key !== undefined && isMessageKey(key)) {
+      element.textContent = messages[key];
+    }
+  }
+
+  for (const element of document.querySelectorAll<HTMLElement>(
+    "[data-i18n-aria]",
+  )) {
+    const key = element.dataset.i18nAria;
+    if (key !== undefined && isMessageKey(key)) {
+      element.setAttribute("aria-label", messages[key]);
+    }
+  }
+
+  canvas.setAttribute("aria-label", messages.gameBoard);
+
+  // The final score is formatted with the current language's point unit.
+  if (pendingScore !== null) {
+    showFinalScore(pendingScore);
+  }
+
+  render();
 }
 
 function applyMusicLevel(): void {
@@ -212,10 +260,9 @@ function beginScoreEntry(): void {
   playRecordSound(soundVolume / 100);
 
   pendingScore = state.score;
-  const unit = state.score === 1 ? "point" : "points";
-  finalScore.textContent = `${state.score} ${unit}`;
+  showFinalScore(state.score);
   showRunStats();
-  playerNameInput.value = loadPlayerName(storage);
+  playerNameInput.value = loadPlayerName(storage, language);
   showScreen("save-score");
   playerNameInput.select();
 }
@@ -225,8 +272,13 @@ function submitScore(): void {
     return;
   }
 
-  savePlayerName(storage, playerNameInput.value);
-  const scores = recordScore(storage, playerNameInput.value, pendingScore);
+  savePlayerName(storage, playerNameInput.value, language);
+  const scores = recordScore(
+    storage,
+    playerNameInput.value,
+    pendingScore,
+    language,
+  );
   highscore = scores[0]?.score ?? 0;
   pendingScore = null;
   render();
@@ -411,6 +463,26 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
   });
 }
 
+function applyLanguageSetting(value: string): void {
+  if (!isLanguage(value)) {
+    return;
+  }
+
+  saveLanguage(storage, value);
+  applyLanguage(value);
+}
+
+for (const input of document.querySelectorAll<HTMLInputElement>(
+  "input[name='language']",
+)) {
+  input.checked = input.value === language;
+  input.addEventListener("change", () => {
+    if (input.checked) {
+      applyLanguageSetting(input.value);
+    }
+  });
+}
+
 function formatVolume(volume: number): string {
   return `${volume}%`;
 }
@@ -526,6 +598,6 @@ function frame(timestamp: number): void {
   requestAnimationFrame(frame);
 }
 
+applyLanguage(language);
 showScreen("main");
-render();
 requestAnimationFrame(frame);
