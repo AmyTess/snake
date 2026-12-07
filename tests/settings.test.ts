@@ -3,16 +3,19 @@ import {
   isLanguage,
   isMode,
   isTempo,
+  isTheme,
   loadLanguage,
   loadMode,
   loadMusicVolume,
   loadSoundVolume,
   loadTempo,
+  loadTheme,
   saveLanguage,
   saveMode,
   saveMusicVolume,
   saveSoundVolume,
   saveTempo,
+  saveTheme,
 } from "../src/settings";
 import type { StorageLike } from "../src/storage";
 
@@ -231,6 +234,66 @@ describe("isLanguage", () => {
     expect(isLanguage("de")).toBe(true);
     expect(isLanguage("fr")).toBe(false);
     expect(isLanguage("")).toBe(false);
+  });
+});
+
+describe("loadTheme", () => {
+  it("defaults to dark when no value is stored", () => {
+    expect(loadTheme(createStorage())).toBe("dark");
+  });
+
+  it("reads a valid theme", () => {
+    expect(loadTheme(createStorage({ "snake.theme": "dark" }))).toBe("dark");
+    expect(loadTheme(createStorage({ "snake.theme": "light" }))).toBe("light");
+  });
+
+  it("falls back to dark for broken values", () => {
+    expect(loadTheme(createStorage({ "snake.theme": "neon" }))).toBe("dark");
+    expect(loadTheme(createStorage({ "snake.theme": "" }))).toBe("dark");
+  });
+
+  it("returns dark when getItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        throw new Error("Storage blocked");
+      },
+      setItem(): void {},
+    };
+
+    expect(loadTheme(storage)).toBe("dark");
+  });
+});
+
+describe("saveTheme", () => {
+  it("writes the theme and reads it back", () => {
+    const storage = createStorage();
+
+    saveTheme(storage, "light");
+
+    expect(storage.values.get("snake.theme")).toBe("light");
+    expect(loadTheme(storage)).toBe("light");
+  });
+
+  it("does not throw when setItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        return null;
+      },
+      setItem(): void {
+        throw new Error("Storage blocked");
+      },
+    };
+
+    expect(() => saveTheme(storage, "light")).not.toThrow();
+  });
+});
+
+describe("isTheme", () => {
+  it("recognizes only allowed themes", () => {
+    expect(isTheme("dark")).toBe(true);
+    expect(isTheme("light")).toBe(true);
+    expect(isTheme("blue")).toBe(false);
+    expect(isTheme("")).toBe(false);
   });
 });
 

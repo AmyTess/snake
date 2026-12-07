@@ -28,7 +28,8 @@ When an item is shipped, mark it as done (`[x]`) and keep it in the list.
 
 ## UI / Polish
 - [x] Game-over stats: length, time, food eaten, best run this session.
-- [ ] Color themes (light/dark or high contrast).
+- [x] Color themes (light/dark).
+- [ ] High-contrast theme.
 - [ ] Accessibility: ARIA live region for score, pause, and game over.
 - [x] Language setting: German/English for UI text.
 - [x] Time attack: show goal/rules clearly (ready overlay/instructions)

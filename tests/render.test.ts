@@ -11,6 +11,7 @@ import {
   OVERLAY_TITLE_FONT_SIZE,
   SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
+  THEME_COLORS,
   TIME_ATTACK_DURATION_MS,
   UI_FONT_FAMILY,
 } from "../src/config";
@@ -445,6 +446,35 @@ describe("draw", () => {
     draw(ctx, game(), 0);
 
     expect(fillRects[0]?.y).toBe(HUD_HEIGHT);
+  });
+
+  it("uses different canvas colors for the light theme", () => {
+    const dark = createFakeContext();
+    draw(dark.ctx, game({ status: "paused" }), 0, DEFAULT_CELL_SIZE, "en", "dark");
+
+    const light = createFakeContext();
+    draw(light.ctx, game({ status: "paused" }), 0, DEFAULT_CELL_SIZE, "en", "light");
+
+    const darkHud = dark.fillRects.find((call) => call.height === HUD_HEIGHT);
+    const lightHud = light.fillRects.find((call) => call.height === HUD_HEIGHT);
+    const darkBoard = dark.fillRects.find((call) => call.y === HUD_HEIGHT);
+    const lightBoard = light.fillRects.find((call) => call.y === HUD_HEIGHT);
+    const darkOverlay = dark.fillRects.find(
+      (call) => call.y === HUD_HEIGHT && call.height === 20 * DEFAULT_CELL_SIZE,
+    );
+    const lightOverlay = light.fillRects.find(
+      (call) => call.y === HUD_HEIGHT && call.height === 20 * DEFAULT_CELL_SIZE,
+    );
+
+    expect(darkHud?.fillStyle).toBe(THEME_COLORS.dark.hudBackground);
+    expect(lightHud?.fillStyle).toBe(THEME_COLORS.light.hudBackground);
+    expect(darkBoard?.fillStyle).toBe(THEME_COLORS.dark.boardLight);
+    expect(lightBoard?.fillStyle).toBe(THEME_COLORS.light.boardLight);
+    expect(darkOverlay?.fillStyle).toBe(THEME_COLORS.dark.overlayBackground);
+    expect(lightOverlay?.fillStyle).toBe(THEME_COLORS.light.overlayBackground);
+    expect(lightHud?.fillStyle).not.toBe(darkHud?.fillStyle);
+    expect(lightBoard?.fillStyle).not.toBe(darkBoard?.fillStyle);
+    expect(lightOverlay?.fillStyle).not.toBe(darkOverlay?.fillStyle);
   });
 
   it.each<{ kind: FruitKind; food: Point; color: string }>([
