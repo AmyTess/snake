@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_INITIAL_LENGTH,
   MAX_PENDING_DIRECTIONS,
+  TIME_ATTACK_DURATION_MS,
 } from "../src/config";
 import {
+  advanceTime,
   createGame,
   hitsSnake,
   hitsWall,
@@ -42,6 +44,26 @@ describe("createGame", () => {
     expect(state.status).toBe("ready");
     expect(state.score).toBe(0);
     expect(state.food).toEqual({ x: 0, y: 0 });
+    expect(state.mode).toBe("classic");
+    expect(state.timeRemainingMs).toBeNull();
+    expect(state.gameOverReason).toBeNull();
+  });
+
+  it("initialisiert den Zeitmodus mit vollem Countdown", () => {
+    const state = createGame(20, 20, 3, firstFree, "time_attack");
+
+    expect(state.mode).toBe("time_attack");
+    expect(state.timeRemainingMs).toBe(TIME_ATTACK_DURATION_MS);
+    expect(state.gameOverReason).toBeNull();
+  });
+
+  it("lässt nicht zeitbasierte Modi ohne Countdown", () => {
+    for (const mode of ["classic", "endless"] as const) {
+      const state = createGame(20, 20, 3, firstFree, mode);
+
+      expect(state.mode).toBe(mode);
+      expect(state.timeRemainingMs).toBeNull();
+    }
   });
 
   it("platziert Futter nie auf der Schlange", () => {
@@ -107,6 +129,80 @@ describe("createGame", () => {
 
   it("wirft RangeError für den alten Repro mit zu kurzem Board", () => {
     expect(() => createGame(2, 2, 3, () => 0.9)).toThrow(RangeError);
+  });
+});
+
+describe("advanceTime", () => {
+  function timed(overrides: Partial<GameState> = {}): GameState {
+    return {
+      ...createGame(20, 20, 3, firstFree, "time_attack"),
+      status: "playing",
+      ...overrides,
+    };
+  }
+
+  it("reduziert im Zeitmodus die verbleibende Zeit", () => {
+    const state = timed({ timeRemainingMs: 5_000 });
+
+    const next = advanceTime(state, 1_200);
+
+    expect(next.timeRemainingMs).toBe(3_800);
+    expect(next.status).toBe("playing");
+    expect(next.gameOverReason).toBeNull();
+  });
+
+  it("klemmt bei 0 und beendet das Spiel wegen Zeitablauf", () => {
+    const state = timed({ timeRemainingMs: 1_000 });
+
+    const next = advanceTime(state, 2_500);
+
+    expect(next.timeRemainingMs).toBe(0);
+    expect(next.status).toBe("gameover");
+    expect(next.gameOverReason).toBe("time");
+  });
+
+  it("ignoriert elapsedMs von 0 oder negativ und verändert nichts", () => {
+    const state = timed({ timeRemainingMs: 5_000 });
+
+    const afterZero = advanceTime(state, 0);
+    const afterNegative = advanceTime(state, -250);
+
+    expect(afterZero).toBe(state);
+    expect(afterNegative).toBe(state);
+    expect(state.timeRemainingMs).toBe(5_000);
+    expect(state.status).toBe("playing");
+    expect(state.gameOverReason).toBeNull();
+  });
+
+  it.each(["ready", "paused", "gameover", "won"] as const)(
+    "lässt die Zeit im Status %s unverändert",
+    (status) => {
+      const state = timed({ status, timeRemainingMs: 5_000 });
+
+      expect(advanceTime(state, 1_000)).toBe(state);
+    },
+  );
+
+  it.each(["classic", "endless"] as const)(
+    "ignoriert den %s-Modus ohne Countdown",
+    (mode) => {
+      const state: GameState = {
+        ...createGame(20, 20, 3, firstFree, mode),
+        status: "playing",
+      };
+
+      expect(advanceTime(state, 1_000)).toBe(state);
+    },
+  );
+
+  it("verändert den Ausgangszustand nicht", () => {
+    const state = timed({ timeRemainingMs: 5_000 });
+
+    advanceTime(state, 1_200);
+
+    expect(state.timeRemainingMs).toBe(5_000);
+    expect(state.status).toBe("playing");
+    expect(state.gameOverReason).toBeNull();
   });
 });
 
@@ -272,6 +368,7 @@ describe("step ohne Fressen", () => {
     const next = step(state);
 
     expect(next.status).toBe("gameover");
+    expect(next.gameOverReason).toBe("collision");
     expect(next.snake).toEqual(state.snake);
     expect(next.score).toBe(7);
     expect(next.food).toEqual(state.food);
@@ -360,6 +457,9 @@ describe("step mit Futter", () => {
       status: "playing",
       score: 0,
       food: { x: 0, y: 0 },
+      mode: "classic",
+      timeRemainingMs: null,
+      gameOverReason: null,
     };
 
     const next = step(state, firstFree);
@@ -387,6 +487,9 @@ describe("step mit Futter", () => {
       status: "playing",
       score: 0,
       food: { x: 0, y: 1 },
+      mode: "classic",
+      timeRemainingMs: null,
+      gameOverReason: null,
     };
 
     const next = step(state, firstFree);
@@ -395,6 +498,75 @@ describe("step mit Futter", () => {
     expect(next.food).toBeNull();
     expect(next.score).toBe(1);
     expect(next.snake).toHaveLength(4);
+  });
+});
+
+describe("step mit Zeitbonus", () => {
+  function eatingTimed(timeRemainingMs: number): GameState {
+    return playing({
+      mode: "time_attack",
+      timeRemainingMs,
+      snake: [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 },
+      ],
+      food: { x: 11, y: 10 },
+    });
+  }
+
+  it("gibt im Zeitmodus beim Fressen 3 Sekunden Bonus und einen Punkt", () => {
+    const next = step(eatingTimed(30_000), firstFree);
+
+    expect(next.score).toBe(1);
+    expect(next.timeRemainingMs).toBe(33_000);
+  });
+
+  it("begrenzt den Bonus auf die maximale Dauer", () => {
+    const next = step(eatingTimed(59_000), firstFree);
+
+    expect(next.timeRemainingMs).toBe(TIME_ATTACK_DURATION_MS);
+  });
+
+  it("gibt ohne Fressen keinen Bonus", () => {
+    const state = playing({
+      mode: "time_attack",
+      timeRemainingMs: 30_000,
+    });
+
+    const next = step(state);
+
+    expect(next.timeRemainingMs).toBe(30_000);
+  });
+
+  it.each(["classic", "endless"] as const)(
+    "lässt den %s-Modus ohne Countdown unverändert",
+    (mode) => {
+      const state = playing({
+        mode,
+        timeRemainingMs: null,
+        snake: [
+          { x: 10, y: 10 },
+          { x: 9, y: 10 },
+          { x: 8, y: 10 },
+        ],
+        food: { x: 11, y: 10 },
+      });
+
+      const next = step(state, firstFree);
+
+      expect(next.timeRemainingMs).toBeNull();
+      expect(next.score).toBe(1);
+    },
+  );
+
+  it("verändert den Ausgangszustand nicht", () => {
+    const state = eatingTimed(30_000);
+
+    step(state, firstFree);
+
+    expect(state.timeRemainingMs).toBe(30_000);
+    expect(state.score).toBe(0);
   });
 });
 
@@ -568,6 +740,22 @@ describe("startPauseOrRestart", () => {
     expect(next.width).toBe(over.width);
     expect(next.height).toBe(over.height);
     expect(next.food).toEqual({ x: 19, y: 19 });
+  });
+
+  it("startet eine frische Zeitrunde mit vollem Countdown", () => {
+    const over = playing({
+      status: "gameover",
+      mode: "time_attack",
+      timeRemainingMs: 0,
+      gameOverReason: "time",
+    });
+
+    const next = startPauseOrRestart(over, firstFree);
+
+    expect(next.status).toBe("ready");
+    expect(next.mode).toBe("time_attack");
+    expect(next.timeRemainingMs).toBe(TIME_ATTACK_DURATION_MS);
+    expect(next.gameOverReason).toBeNull();
   });
 
   it("startet nach won eine frische Runde", () => {

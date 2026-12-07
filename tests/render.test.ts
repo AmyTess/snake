@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+﻿import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_CELL_SIZE,
   FOOD_BANANA_COLOR,
@@ -10,6 +10,7 @@ import {
   HUD_HEIGHT,
   SNAKE_EYE_COLOR,
   SNAKE_HEAD_COLOR,
+  TIME_ATTACK_DURATION_MS,
 } from "../src/config";
 import { createGame } from "../src/game/state";
 import type { Direction, GameState, Point } from "../src/game/types";
@@ -21,6 +22,7 @@ import {
   highscoreText,
   overlayLines,
   scoreText,
+  timeText,
 } from "../src/render/canvas";
 import type { FruitKind } from "../src/render/canvas";
 
@@ -67,8 +69,8 @@ interface FilledPath {
 }
 
 /**
- * Zeichnet nur mit und merkt sich die Aufrufe. `as unknown as` ist nötig, weil
- * der Fake bewusst nur die vom Rendering genutzten Methoden abdeckt.
+ * Only draws and records calls. `as unknown as` is needed because the fake
+ * intentionally implements only the methods used by rendering.
  */
 function createFakeContext() {
   const clearRects: ClearRectCall[] = [];
@@ -154,8 +156,8 @@ function createFakeContext() {
 }
 
 /**
- * Zeichnet nur `setTransform` auf. Der Fake deckt bewusst nur die von
- * `fitCanvas` genutzte Methode ab.
+ * Records only `setTransform`. The fake intentionally covers only the method
+ * used by `fitCanvas`.
  */
 function createTransformRecorder() {
   const transforms: number[][] = [];
@@ -175,7 +177,7 @@ function createTransformRecorder() {
   return { ctx, transforms };
 }
 
-/** Canvas-Fake für `fitCanvas`; die echte DOM-API wird hier nicht gebraucht. */
+/** Canvas fake for `fitCanvas`; the real DOM API is not needed here. */
 function createCanvasFake(context: CanvasRenderingContext2D | null) {
   const canvas = {
     width: 0,
@@ -195,21 +197,21 @@ function game(overrides: Partial<GameState> = {}): GameState {
 }
 
 describe("canvasSize", () => {
-  it("addiert die HUD-Höhe auf die Spielfeldhöhe", () => {
+  it("adds the HUD height to the board height", () => {
     expect(canvasSize(game(), 24)).toEqual({
       width: 480,
       height: 480 + HUD_HEIGHT,
     });
   });
 
-  it("nutzt ohne Zellgröße DEFAULT_CELL_SIZE", () => {
+  it("uses DEFAULT_CELL_SIZE when no cell size is given", () => {
     expect(canvasSize(game())).toEqual({
       width: 20 * DEFAULT_CELL_SIZE,
       height: 20 * DEFAULT_CELL_SIZE + HUD_HEIGHT,
     });
   });
 
-  it("rechnet andere Board- und Zellgrößen mit", () => {
+  it("calculates other board and cell sizes", () => {
     expect(canvasSize({ ...game(), width: 10, height: 5 }, 16)).toEqual({
       width: 160,
       height: 80 + HUD_HEIGHT,
@@ -222,7 +224,7 @@ describe("fitCanvas", () => {
     vi.unstubAllGlobals();
   });
 
-  it("skaliert Backing-Store und CSS-Größe mit devicePixelRatio", () => {
+  it("scales backing store and CSS size with devicePixelRatio", () => {
     vi.stubGlobal("window", { devicePixelRatio: 2 });
     const { ctx, transforms } = createTransformRecorder();
     const canvas = createCanvasFake(ctx);
@@ -236,7 +238,7 @@ describe("fitCanvas", () => {
     expect(transforms).toEqual([[2, 0, 0, 2, 0, 0]]);
   });
 
-  it("nutzt ohne devicePixelRatio den Faktor 1", () => {
+  it("uses factor 1 when devicePixelRatio is missing", () => {
     vi.stubGlobal("window", {});
     const { ctx, transforms } = createTransformRecorder();
     const canvas = createCanvasFake(ctx);
@@ -248,51 +250,87 @@ describe("fitCanvas", () => {
     expect(transforms).toEqual([[1, 0, 0, 1, 0, 0]]);
   });
 
-  it("wirft einen klaren Fehler, wenn kein 2D-Kontext verfügbar ist", () => {
+  it("throws a clear error when no 2D context is available", () => {
     vi.stubGlobal("window", { devicePixelRatio: 1 });
     const canvas = createCanvasFake(null);
 
-    expect(() => fitCanvas(canvas, 480, 512)).toThrow(/2D-Kontext/);
+    expect(() => fitCanvas(canvas, 480, 512)).toThrow(/2D context/);
   });
 });
 
 describe("scoreText", () => {
-  it("zeigt den Punktestand mit Beschriftung", () => {
-    expect(scoreText(0)).toBe("Punkte: 0");
-    expect(scoreText(12)).toBe("Punkte: 12");
+  it("shows the score with a label", () => {
+    expect(scoreText(0)).toBe("Score: 0");
+    expect(scoreText(12)).toBe("Score: 12");
   });
 });
 
 describe("highscoreText", () => {
-  it("zeigt den Highscore mit Beschriftung", () => {
+  it("shows the high score with a label", () => {
     expect(highscoreText(0)).toBe("Highscore: 0");
     expect(highscoreText(7)).toBe("Highscore: 7");
   });
 });
 
+describe("timeText", () => {
+  it("rounds the remaining time up to whole seconds", () => {
+    expect(timeText(TIME_ATTACK_DURATION_MS)).toBe("Time: 60s");
+    expect(timeText(59_000)).toBe("Time: 59s");
+    expect(timeText(59_001)).toBe("Time: 60s");
+    expect(timeText(0)).toBe("Time: 0s");
+  });
+});
+
 describe("overlayLines", () => {
   it.each([
-    ["ready", ["Leertaste zum Starten", "Pfeiltasten oder WASD zum Lenken"]],
-    ["paused", ["Pause", "Leertaste zum Weiter"]],
+    ["ready", ["Press Space to start", "Arrow keys or WASD to move"]],
+    ["paused", ["Paused", "Press Space to continue"]],
     [
       "gameover",
-      ["Game over", "Leertaste für eine neue Runde", "Esc für das Menü"],
+      ["Game over", "Press Space for a new round", "Esc for the menu"],
     ],
     [
       "won",
-      ["Gewonnen!", "Leertaste für eine neue Runde", "Esc für das Menü"],
+      ["You won!", "Press Space for a new round", "Esc for the menu"],
     ],
-  ] as const)("liefert die Texte für %s", (status, expected) => {
+  ] as const)("returns the text for %s", (status, expected) => {
     expect(overlayLines(status)).toEqual(expected);
   });
 
-  it("zeichnet im laufenden Spiel kein Overlay", () => {
+  it("draws no overlay during gameplay", () => {
     expect(overlayLines("playing")).toEqual([]);
+  });
+
+  it("shows the time attack goal and rules before the round starts", () => {
+    expect(overlayLines("ready", null, "time_attack")).toEqual([
+      "Time attack: score before time runs out",
+      "Eating food gives +3 seconds",
+      "Press Space to start - Arrow keys or WASD to move",
+    ]);
+  });
+
+  it("keeps the regular ready lines in classic and endless modes", () => {
+    const readyLines = ["Press Space to start", "Arrow keys or WASD to move"];
+
+    expect(overlayLines("ready", null, "classic")).toEqual(readyLines);
+    expect(overlayLines("ready", null, "endless")).toEqual(readyLines);
+  });
+
+  it("shows Time's up when the timer caused game over", () => {
+    expect(overlayLines("gameover", "time")).toEqual([
+      "Time's up",
+      "Press Space for a new round",
+      "Esc for the menu",
+    ]);
+  });
+
+  it("keeps the regular game over title for collisions", () => {
+    expect(overlayLines("gameover", "collision")[0]).toBe("Game over");
   });
 });
 
 describe("fruitKindAt", () => {
-  it("wechselt die Frucht mit der Futterzelle", () => {
+  it("changes the fruit with the food cell", () => {
     expect(fruitKindAt({ x: 0, y: 0 })).toBe("apple");
     expect(fruitKindAt({ x: 0, y: 1 })).toBe("cherry");
     expect(fruitKindAt({ x: 2, y: 0 })).toBe("banana");
@@ -301,7 +339,7 @@ describe("fruitKindAt", () => {
 });
 
 describe("draw", () => {
-  it("verändert den übergebenen Zustand nicht", () => {
+  it("does not mutate the passed state", () => {
     const state = game({ status: "paused", score: 5 });
     const before = structuredClone(state);
     const { ctx } = createFakeContext();
@@ -311,7 +349,7 @@ describe("draw", () => {
     expect(state).toEqual(before);
   });
 
-  it("leert das gesamte Canvas inklusive HUD", () => {
+  it("clears the whole canvas including the HUD", () => {
     const { ctx, clearRects } = createFakeContext();
 
     draw(ctx, game(), 0);
@@ -321,7 +359,7 @@ describe("draw", () => {
     ]);
   });
 
-  it("beginnt das Spielfeld unter der HUD-Leiste", () => {
+  it("starts the board below the HUD bar", () => {
     const { ctx, fillRects } = createFakeContext();
 
     draw(ctx, game(), 0);
@@ -334,7 +372,7 @@ describe("draw", () => {
     { kind: "cherry", food: { x: 0, y: 1 }, color: FOOD_CHERRY_COLOR },
     { kind: "banana", food: { x: 2, y: 0 }, color: FOOD_BANANA_COLOR },
     { kind: "grape", food: { x: 1, y: 0 }, color: FOOD_GRAPE_COLOR },
-  ])("zeichnet $kind in der passenden Farbe", ({ food, color }) => {
+  ])("draws $kind in the matching color", ({ food, color }) => {
     const { ctx, paths } = createFakeContext();
 
     draw(ctx, game({ food }), DEFAULT_CELL_SIZE);
@@ -344,10 +382,10 @@ describe("draw", () => {
     ).toBe(true);
   });
 
-  it("zeichnet den Apfelkörper mittig in der Futterzelle", () => {
+  it("draws the apple body centered in the food cell", () => {
     const { ctx, arcs } = createFakeContext();
 
-    // Zelle (4, 0) ergibt einen Apfel und prüft den x-Versatz mit.
+    // Cell (4, 0) produces an apple and checks the x offset too.
     draw(ctx, game({ food: { x: 4, y: 0 } }), DEFAULT_CELL_SIZE);
 
     const body = arcs.find((call) => call.fillStyle === FOOD_COLOR);
@@ -357,20 +395,18 @@ describe("draw", () => {
       return;
     }
 
-    // Zelle (4, 0) bei 24 px: Mitte x = 4*24+12, y = HUD + 12 + 1.
+    // Cell (4, 0) at 24 px: center x = 4*24+12, y = HUD + 12 + 1.
     expect(body.x).toBe(108);
     expect(body.y).toBe(45);
     expect(body.radius).toBeCloseTo(7.2);
   });
 
-  it("ergänzt den Apfel um Stiel und Blatt", () => {
+  it("adds a stem and leaf to the apple", () => {
     const { ctx, arcs, fillRects } = createFakeContext();
 
     draw(ctx, game({ food: { x: 4, y: 0 } }), DEFAULT_CELL_SIZE);
 
-    const stem = fillRects.find(
-      (call) => call.fillStyle === FOOD_STEM_COLOR,
-    );
+    const stem = fillRects.find((call) => call.fillStyle === FOOD_STEM_COLOR);
     const leaf = arcs.find((call) => call.fillStyle === FOOD_LEAF_COLOR);
 
     expect(stem).toBeDefined();
@@ -386,7 +422,7 @@ describe("draw", () => {
     expect(leaf.y).toBeCloseTo(34.72);
   });
 
-  it("zeichnet ohne Futter kein Futter", () => {
+  it("draws no food when there is none", () => {
     const { ctx, paths, fillRects } = createFakeContext();
 
     draw(ctx, game({ food: null }), 0);
@@ -407,15 +443,15 @@ describe("draw", () => {
     expect(drawnColors.some((color) => fruitColors.includes(color))).toBe(false);
   });
 
-  it("schreibt den Score in die HUD-Leiste", () => {
+  it("writes the score into the HUD bar", () => {
     const { ctx, fillTexts } = createFakeContext();
 
     draw(ctx, game({ score: 5 }), 0);
 
-    expect(fillTexts.some((call) => call.text === "Punkte: 5")).toBe(true);
+    expect(fillTexts.some((call) => call.text === "Score: 5")).toBe(true);
   });
 
-  it("schreibt den Highscore in die HUD-Leiste", () => {
+  it("writes the high score into the HUD bar", () => {
     const { ctx, fillTexts } = createFakeContext();
 
     draw(ctx, game(), 7);
@@ -423,26 +459,87 @@ describe("draw", () => {
     expect(fillTexts.some((call) => call.text === "Highscore: 7")).toBe(true);
   });
 
-  it("zeichnet im pausierten Zustand ein Overlay", () => {
+  it.each(["playing", "paused", "gameover"] as const)(
+    "writes the remaining time into the HUD while %s",
+    (status) => {
+      const { ctx, fillTexts } = createFakeContext();
+
+      draw(
+        ctx,
+        game({
+          mode: "time_attack",
+          status,
+          timeRemainingMs: TIME_ATTACK_DURATION_MS,
+        }),
+        0,
+      );
+
+      expect(fillTexts.some((call) => call.text === "Time: 60s")).toBe(true);
+    },
+  );
+
+  it("hides the timer before a time attack round starts", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(
+      ctx,
+      game({
+        mode: "time_attack",
+        status: "ready",
+        timeRemainingMs: TIME_ATTACK_DURATION_MS,
+      }),
+      0,
+    );
+
+    expect(fillTexts.some((call) => call.text.startsWith("Time:"))).toBe(false);
+  });
+
+  it("does not show a timer outside time attack mode", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(ctx, game({ status: "playing", timeRemainingMs: 5_000 }), 0);
+
+    expect(fillTexts.some((call) => call.text.startsWith("Time:"))).toBe(false);
+  });
+
+  it("draws Time's up for a timeout game over", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(
+      ctx,
+      game({
+        mode: "time_attack",
+        status: "gameover",
+        timeRemainingMs: 0,
+        gameOverReason: "time",
+      }),
+      0,
+    );
+
+    expect(fillTexts.some((call) => call.text === "Time's up")).toBe(true);
+    expect(fillTexts.some((call) => call.text === "Time: 0s")).toBe(true);
+  });
+
+  it("draws an overlay while paused", () => {
     const { ctx, fillTexts } = createFakeContext();
 
     draw(ctx, game({ status: "paused" }), 0);
 
-    expect(fillTexts.some((call) => call.text === "Pause")).toBe(true);
+    expect(fillTexts.some((call) => call.text === "Paused")).toBe(true);
   });
 
-  it("zeichnet im laufenden Spiel nur HUD-Texte", () => {
+  it("draws only HUD text during gameplay", () => {
     const { ctx, fillTexts } = createFakeContext();
 
     draw(ctx, game({ status: "playing" }), 0);
 
     expect(fillTexts.map((call) => call.text)).toEqual([
-      "Punkte: 0",
+      "Score: 0",
       "Highscore: 0",
     ]);
   });
 
-  it("zeichnet den Kopf mit zwei Augen", () => {
+  it("draws the head with two eyes", () => {
     const { ctx, arcs } = createFakeContext();
 
     draw(ctx, game(), 0);
@@ -454,7 +551,7 @@ describe("draw", () => {
     expect(eyes).toHaveLength(2);
   });
 
-  it("macht den Kopf hinten gerade und vorne rund", () => {
+  it("makes the head flat at the back and round at the front", () => {
     const { ctx, paths } = createFakeContext();
 
     draw(ctx, game({ direction: "right" }), 0);
@@ -465,12 +562,8 @@ describe("draw", () => {
       return;
     }
 
-    const arcsInHead = head.commands.filter(
-      (command) => command.type === "arc",
-    );
-    const backPoints = head.commands.filter(
-      (command) => command.type === "lineTo",
-    );
+    const arcsInHead = head.commands.filter((command) => command.type === "arc");
+    const backPoints = head.commands.filter((command) => command.type === "lineTo");
     const frontX = arcsInHead[0]?.points[0] ?? 0;
     const startAngle = arcsInHead[0]?.points[3] ?? 0;
     const endAngle = arcsInHead[0]?.points[4] ?? 0;
@@ -478,17 +571,14 @@ describe("draw", () => {
 
     expect(arcsInHead).toHaveLength(1);
     expect(backPoints).toHaveLength(2);
-    // Der Bogen muss ein Halbkreis sein, nicht nur irgendein Bogen.
+    // The arc must be a semicircle, not just any arc.
     expect(Math.abs(endAngle - startAngle)).toBeCloseTo(Math.PI);
-    // Bei Blick nach rechts liegt die gerade Rückseite links vom Bogen.
+    // Facing right means the flat back side is left of the arc.
     expect(backX[0]).toBe(backX[1]);
     expect(backX[0]).toBeLessThan(frontX);
   });
 
-  const eyeIsAhead: Record<
-    Direction,
-    (eye: ArcCall, head: ArcCall) => boolean
-  > = {
+  const eyeIsAhead: Record<Direction, (eye: ArcCall, head: ArcCall) => boolean> = {
     right: (eye, head) => eye.x > head.x,
     left: (eye, head) => eye.x < head.x,
     up: (eye, head) => eye.y < head.y,
@@ -496,7 +586,7 @@ describe("draw", () => {
   };
 
   it.each(["right", "left", "up", "down"] as const)(
-    "setzt die Augen bei %s in Bewegungsrichtung",
+    "places the eyes in the %s movement direction",
     (direction) => {
       const { ctx, arcs } = createFakeContext();
       const state = game({ direction });
@@ -516,10 +606,8 @@ describe("draw", () => {
 
       const eyesAreOnBothSides =
         direction === "left" || direction === "right"
-          ? eyes.some((eye) => eye.y < head.y) &&
-            eyes.some((eye) => eye.y > head.y)
-          : eyes.some((eye) => eye.x < head.x) &&
-            eyes.some((eye) => eye.x > head.x);
+          ? eyes.some((eye) => eye.y < head.y) && eyes.some((eye) => eye.y > head.y)
+          : eyes.some((eye) => eye.x < head.x) && eyes.some((eye) => eye.x > head.x);
 
       expect(eyesAreOnBothSides).toBe(true);
     },

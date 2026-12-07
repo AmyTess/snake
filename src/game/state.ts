@@ -1,4 +1,11 @@
-import { DEFAULT_INITIAL_LENGTH, MAX_PENDING_DIRECTIONS } from "../config";
+import {
+  DEFAULT_INITIAL_LENGTH,
+  DEFAULT_MODE,
+  MAX_PENDING_DIRECTIONS,
+  TIME_ATTACK_BONUS_MS,
+  TIME_ATTACK_DURATION_MS,
+} from "../config";
+import type { GameMode } from "../config";
 import type { Direction, GameState, Point, Rng } from "./types";
 
 const DELTAS: Record<Direction, Point> = {
@@ -31,8 +38,8 @@ export function hitsSnake(point: Point, segments: readonly Point[]): boolean {
 }
 
 /**
- * Wählt zufällig eine freie Zelle. Liefert `null`, wenn das Board voll ist.
- * Die Reihenfolge der freien Zellen ist zeilenweise und damit deterministisch.
+ * Picks a random free cell. Returns `null` when the board is full.
+ * Free cells are ordered row by row, so the result is deterministic for an RNG.
  */
 export function spawnFood(
   snake: readonly Point[],
@@ -73,6 +80,7 @@ export function createGame(
   height: number,
   initialLength: number = DEFAULT_INITIAL_LENGTH,
   rng: Rng = Math.random,
+  mode: GameMode = DEFAULT_MODE,
 ): GameState {
   if (!Number.isInteger(width) || width < 1) {
     throw new RangeError(
@@ -122,10 +130,38 @@ export function createGame(
     status: "ready",
     score: 0,
     food,
+    mode,
+    timeRemainingMs: mode === "time_attack" ? TIME_ATTACK_DURATION_MS : null,
+    gameOverReason: null,
   };
 }
 
-/** Liefert die zuletzt geplante Richtung, sonst die aktuell ausgeführte. */
+/**
+ * Advances the countdown of a timed mode. Time only runs while playing, so
+ * paused, menu, and not-yet-started games keep their remaining time.
+ */
+export function advanceTime(state: GameState, elapsedMs: number): GameState {
+  if (state.status !== "playing" || state.timeRemainingMs === null) {
+    return state;
+  }
+  if (elapsedMs <= 0) {
+    return state;
+  }
+
+  const timeRemainingMs = Math.max(0, state.timeRemainingMs - elapsedMs);
+  if (timeRemainingMs > 0) {
+    return { ...state, timeRemainingMs };
+  }
+
+  return {
+    ...state,
+    timeRemainingMs: 0,
+    status: "gameover",
+    gameOverReason: "time",
+  };
+}
+
+/** Returns the last planned direction, or the one currently in use. */
 function lastPlannedDirection(state: GameState): Direction {
   return (
     state.pendingDirections[state.pendingDirections.length - 1] ??
@@ -134,8 +170,8 @@ function lastPlannedDirection(state: GameState): Direction {
 }
 
 /**
- * Plant einen Richtungswechsel für den nächsten Tick. Reine Funktion: der
- * übergebene Zustand und seine Queue werden nicht verändert.
+ * Plans a direction change for the next tick. Pure function: the given state
+ * and its queue are not modified.
  */
 export function turn(state: GameState, direction: Direction): GameState {
   if (state.status !== "playing") {
@@ -160,8 +196,8 @@ export function turn(state: GameState, direction: Direction): GameState {
 }
 
 /**
- * Startet, pausiert oder startet neu – je nach aktuellem Status. Nach einer
- * verlorenen oder gewonnenen Runde beginnt ein frisches Spiel.
+ * Starts, pauses, or restarts depending on the current status. After a lost or
+ * won round a fresh game begins with the same mode and a reset countdown.
  */
 export function startPauseOrRestart(
   state: GameState,
@@ -176,16 +212,22 @@ export function startPauseOrRestart(
       return { ...state, status: "playing" };
     case "gameover":
     case "won": {
-      // Sehr schmale, aber gültige Boards erlauben keine Startlänge von 3.
+      // Very narrow but valid boards cannot fit the default start length of 3.
       const initialLength = Math.min(DEFAULT_INITIAL_LENGTH, state.width - 1);
-      return createGame(state.width, state.height, initialLength, rng);
+      return createGame(
+        state.width,
+        state.height,
+        initialLength,
+        rng,
+        state.mode,
+      );
     }
   }
 }
 
 /**
- * Führt genau einen Tick aus. Reine Funktion: der übergebene Zustand wird
- * nicht verändert. Ohne laufendes Spiel passiert nichts.
+ * Runs exactly one tick. Pure function: the given state is not modified.
+ * Nothing happens unless the game is playing.
  */
 export function step(state: GameState, rng: Rng = Math.random): GameState {
   if (state.status !== "playing") {
@@ -203,6 +245,7 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
       direction,
       pendingDirections,
       status: "gameover",
+      gameOverReason: "collision",
     };
   }
 
@@ -212,7 +255,7 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
     nextHead.x === state.food.x &&
     nextHead.y === state.food.y;
 
-  // Beim Wachstum bleibt der Schwanz stehen und ist damit nicht frei.
+  // While growing, the tail stays in place and is therefore not free.
   const body = eats ? state.snake : state.snake.slice(0, -1);
   if (
     hitsWall(nextHead, state.width, state.height) ||
@@ -223,6 +266,7 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
       direction,
       pendingDirections,
       status: "gameover",
+      gameOverReason: "collision",
     };
   }
 
@@ -236,6 +280,13 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
 
   const score = state.score + 1;
   const food = spawnFood(snake, state.width, state.height, rng);
+  const timeRemainingMs =
+    state.timeRemainingMs === null
+      ? null
+      : Math.min(
+          TIME_ATTACK_DURATION_MS,
+          state.timeRemainingMs + TIME_ATTACK_BONUS_MS,
+        );
   return {
     ...state,
     direction,
@@ -243,6 +294,7 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
     snake,
     score,
     food,
+    timeRemainingMs,
     status: food === null ? "won" : "playing",
   };
 }

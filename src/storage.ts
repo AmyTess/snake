@@ -1,6 +1,6 @@
-/**
- * Minimaler Ausschnitt aus `localStorage`, den die App braucht. Im Browser ist
- * das `window.localStorage`, in Tests ein einfaches Fake-Objekt.
+﻿/**
+ * Minimal slice of `localStorage` that the app needs. In the browser this is
+ * `window.localStorage`; in tests it is a small fake object.
  */
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -23,6 +23,6 @@ export function writeItem(
   try {
     storage.setItem(key, value);
   } catch {
-    // Der Wert gilt dann nur für diese Sitzung.
+    // The value then only applies to this session.
   }
 }

@@ -1,124 +1,111 @@
-# AGENTS.md
+﻿# AGENTS.md
 
-Leitfaden für Agenten in diesem Repository. Bitte zuerst lesen.
+Guide for agents working in this repository. Read this first.
 
-## Projekt
+## Project
 
-Snake im Browser – gleichzeitig ein Lernprojekt für Agentic Coding.
+Snake in the browser - also a learning project for agentic coding.
 
 - Stack: TypeScript (strict), Vite, Canvas, Vitest
-- Keine Laufzeit-Abhängigkeiten (bewusst)
-- Spiellogik ist DOM-frei und vollständig unit-getestet
-- Aufgaben stehen in `ROADMAP.md` (ein Paket pro Session)
+- No runtime dependencies (by design)
+- Game logic is DOM-free and fully unit-tested
+- Tasks are tracked in `ROADMAP.md` (one package per session)
 
-## Befehle
+## Commands
 
-Unter Windows/PowerShell ist `npm.ps1` per Execution Policy blockiert. Dort
-`npm.cmd` verwenden; in cmd/bash funktioniert `npm`.
+On Windows/PowerShell, `npm.ps1` is blocked by execution policy. Use `npm.cmd`
+there; in cmd/bash `npm` works.
 
 ```bash
 npm.cmd install
-npm.cmd run dev         # Vite-Dev-Server
-npm.cmd test            # Tests einmalig
-npm.cmd run test:watch  # Tests im Watch-Modus
-npm.cmd run typecheck   # tsc ohne Emit
-npm.cmd run build       # Typecheck + Produktions-Build
-npm.cmd run preview     # Build lokal ansehen
+npm.cmd run dev         # Vite dev server
+npm.cmd test            # Run tests once
+npm.cmd run test:watch  # Tests in watch mode
+npm.cmd run typecheck   # tsc without emit
+npm.cmd run build       # Typecheck + production build
+npm.cmd run preview     # Preview build locally
 ```
 
-Definition of Done: `typecheck`, `test` und `build` sind grün.
+Definition of Done: `typecheck`, `test`, and `build` are green.
 
-## Architektur
+## Architecture
 
-| Pfad                 | Zweck                                              |
+| Path                 | Purpose                                            |
 | -------------------- | -------------------------------------------------- |
-| `src/config.ts`      | zentrale Konstanten (Feldgröße, Tempo-Presets, Bestenliste, Farben, Maße) |
+| `src/config.ts`      | Central constants (board size, tempo presets, scoreboard, colors, sizes) |
 | `src/game/types.ts`  | `Point`, `Direction`, `GameState`, `GameStatus`, `Rng` |
-| `src/game/state.ts`  | reine Spiellogik (`createGame`, `step`, `turn`, Kollisionen) |
-| `src/game/timing.ts` | Tick-Intervall abhängig von Score und Tempo       |
-| `src/input/keyboard.ts` | Tastatur-Mapping und `bindKeyboard` (DOM-seitig) |
-| `src/render/canvas.ts` | zeichnet Board, Futter, Snake, HUD und Overlays (DPR-fähig) |
-| `src/highscore.ts`   | Highscore und Bestenliste (Top 5) mit Namen laden, speichern und zurücksetzen (Storage injiziert, Fallback) |
-| `src/player-name.ts` | Spielernamen bereinigen, laden und speichern     |
-| `src/settings.ts`    | Tempo, Sound und Musik laden, speichern und validieren |
-| `src/audio.ts`       | gemeinsamer AudioContext für Effekte und Musik   |
-| `src/sound.ts`       | kurze, synthetische Soundeffekte (Web Audio API) |
-| `src/music.ts`       | eingängige Titelmusik mit leiser Spiel-Untermalung |
-| `src/storage.ts`     | abgesicherte Storage-Zugriffe für Bestenliste, Spielernamen, Tempo, Sound und Musik |
-| `src/main.ts`        | Verdrahtung: Menüs, Canvas, State, rAF-Loop, Rendern |
-| `tests/`             | Vitest-Tests für Spiellogik, Eingabe, Rendering, Bestenliste, Einstellungen, Sound und Musik |
-| `index.html`         | Seite mit Canvas und Menü-Overlays                |
+| `src/game/state.ts`  | Pure game logic (`createGame`, `step`, `turn`, collisions) |
+| `src/game/timing.ts` | Tick interval based on score and tempo             |
+| `src/input/keyboard.ts` | Keyboard mapping and `bindKeyboard` (DOM side)  |
+| `src/render/canvas.ts` | Draw board, food, snake, HUD, and overlays (DPR-aware) |
+| `src/highscore.ts`   | High score and top-5 list with names (injected storage, fallback) |
+| `src/player-name.ts` | Clean, load, and save player name                  |
+| `src/settings.ts`    | Load, save, and validate tempo and volume settings |
+| `src/audio.ts`       | Shared AudioContext for effects and music          |
+| `src/sound.ts`       | Short synthetic sound effects (Web Audio API)      |
+| `src/music.ts`       | Catchy title music with quieter in-game background |
+| `src/storage.ts`     | Safe storage access for scores, name, tempo, volumes |
+| `src/main.ts`        | Wiring: menus, canvas, state, rAF loop, rendering  |
+| `tests/`             | Vitest tests for logic, input, rendering, scores, settings, sound, music |
+| `index.html`         | Page with canvas and menu overlays                 |
 
-**Harte Regel:** `src/game/` importiert nichts aus `render/`, `main.ts` oder
-dem DOM. Spiellogik muss ohne Browser laufen und testbar bleiben.
+**Hard rule:** `src/game/` imports nothing from `render/`, `main.ts`, or the
+DOM. Game logic must run without a browser and stay testable.
 
-## Konventionen
+## Conventions
 
-- Imports ohne Dateiendung (Vite/bundler-Resolution).
-- `strict` und `noUncheckedIndexedAccess` sind aktiv; keine `any`-Auswege.
-- `step()` und andere Logikfunktionen sind **rein**: Eingabe nicht mutieren,
-  neuen Zustand zurückgeben.
-- Zufall und Zeit werden injiziert (RNG bzw. `Date`), nie direkt in der Logik
-  verwendet – sonst sind Tests nicht reproduzierbar.
-- Tests beschreiben Verhalten mit konkreten Zuständen, keine Snapshots.
-- Neue Tests in `tests/` ergänzen, passend zum Modul.
+- Imports without file extensions (Vite/bundler resolution).
+- `strict` and `noUncheckedIndexedAccess` are enabled; no `any` escapes.
+- `step()` and other logic functions are **pure**: do not mutate input, return a new state.
+- Randomness and time are injected (RNG / `Date`), never used directly in logic.
+- Tests describe behavior with concrete states, no snapshots.
+- Add new tests in `tests/`, matching the module.
 
-## Lesbarkeit & Anfängerfreundlichkeit
+## Readability & Beginner-Friendliness
 
-Dieses Projekt ist ein Lernprojekt. Der Code wird von Menschen gelesen, die
-TypeScript noch lernen – Lesbarkeit geht vor Cleverness und Kürze.
+This is a learning project. Code is read by people still learning TypeScript -
+readability beats cleverness and brevity.
 
-- **Keine vorauseilenden Abstraktionen (YAGNI):** keine Interfaces, Factories,
-  Konfigurationsobjekte oder generischen Typen für hypothetische Fälle. Erst
-  abstrahieren, wenn ein zweiter konkreter Bedarf existiert.
-- **Kleine, ehrliche Funktionen:** eine Aufgabe pro Funktion, früh zurückgeben,
-  tiefe Verschachtelung vermeiden. Richtwert: 20–30 Zeilen.
-- **Sprechende Namen:** `nextHead`, `freeCells`, `eats` statt `p`, `arr`, `tmp`.
-  Etablierte Kürzel wie `rng` sind in Ordnung, wenn sie einmal erklärt sind.
-- **Keine cleveren Tricks:** keine Bit-Tricks, keine dichten Einzeiler, keine
-  impliziten Seiteneffekte. Lieber drei klare Zeilen als eine schwer lesbare.
-- **Explizite Typen an den Rändern:** öffentliche Funktionen haben klare
-  Parameter- und Rückgabetypen. Keine `any`, keine unnötigen `as`-Casts.
-- **Kommentare erklären das Warum**, nicht das Was. Der Code soll sich selbst
-  erklären; Kommentare begründen Entscheidungen oder warnen vor Fallen.
-- **Keine toten Zweige und keine Optionen ohne Aufrufer.** Ungenutzte Parameter,
-  Flags und defensive Checks, die nie greifen können, weglassen oder begründen.
-- **Tests sind Dokumentation:** ein Verhalten pro Test, konkrete Werte,
-  beschreibende Namen – verständlich, ohne den Produktivcode zu lesen.
+- **No premature abstractions (YAGNI):** no interfaces, factories, config objects, or generic types for hypothetical cases. Abstract only when a second concrete need exists.
+- **Small, honest functions:** one task per function, return early, avoid deep nesting. Guideline: 20-30 lines.
+- **Clear names:** `nextHead`, `freeCells`, `eats` instead of `p`, `arr`, `tmp`. Common abbreviations like `rng` are fine when explained once.
+- **No clever tricks:** no bit tricks, dense one-liners, or hidden side effects. Prefer three clear lines over one hard-to-read line.
+- **Explicit types at boundaries:** public functions have clear parameter and return types. No `any`, no unnecessary `as` casts.
+- **Comments explain why**, not what. Code should explain itself; comments justify decisions or warn about pitfalls.
+- **No dead branches and no options without callers.** Remove or justify unused parameters, flags, and defensive checks that can never trigger.
+- **Tests are documentation:** one behavior per test, concrete values, descriptive names.
 
-Bei Reviews ist Lesbarkeit ein eigenes Kriterium, nicht nur Korrektheit:
-„Würde eine Anfängerin diese Funktion ohne Erklärung verstehen?“
+In reviews, readability is its own criterion, not just correctness:
+"Would a beginner understand this function without explanation?"
 
 ## Guardrails
 
-- Keine neuen Laufzeit-Abhängigkeiten ohne ausdrückliche Freigabe.
-- Tests nicht löschen oder abschwächen, nur um grün zu werden.
-- Keine Spielregeln ins Rendering oder in Event-Handler verschieben.
-- Öffentliche Funktionssignaturen nur mit angepassten Tests ändern.
-- Lesbarkeit nicht zugunsten von Kürze oder Cleverness opfern.
-- Keine Abstraktion ohne konkreten zweiten Anwendungsfall.
-- Keine Secrets, keine Netzwerkaufrufe, keine Telemetrie.
+- No new runtime dependencies without explicit approval.
+- Do not delete or weaken tests just to make them pass.
+- Do not move game rules into rendering or event handlers.
+- Only change public function signatures together with updated tests.
+- Do not trade readability for brevity or cleverness.
+- No abstraction without a concrete second use case.
+- No secrets, no network calls, no telemetry.
 
-## Arbeitsweise für Agenten
+## Working style for agents
 
-1. Ein Paket aus `ROADMAP.md` wählen.
-2. Kurz Plan + betroffene Dateien nennen; bei mehreren Lösungen die einfachere
-   wählen.
-3. Kleine Änderung umsetzen, Tests zuerst/parallel ergänzen.
-4. `typecheck`, `test`, `build` ausführen und Ergebnis zeigen.
-5. Diff selbst prüfen, dann committen.
+1. Pick one package from `ROADMAP.md`.
+2. State a short plan and affected files; when there are multiple options, choose the simpler one.
+3. Implement a small change and add tests first/in parallel.
+4. Run `typecheck`, `test`, `build` and report results.
+5. Review the diff yourself, then commit.
 
-Aktueller Stand: P0 (Gerüst) bis P7 (Härtung und Doku) sind umgesetzt. Der
-rAF-Loop in `src/main.ts` ist dünn; die Zustandsübergänge liegen rein in
-`src/game/state.ts`, das Tick-Intervall in `src/game/timing.ts`, alle
-Konstanten in `src/config.ts`. P2 enthält zusätzlich die Review-Fixes
-(Eingabevalidierung in `createGame`, RNG-Vertrag in `spawnFood`, Sieg nur bei
-vollem Board); P7 schützt die Storage-Zugriffe und testet die Randfälle. Haupt-
-und Pausenmenü sowie die Bestenliste liegen als HTML-Overlays in `index.html`;
-`src/main.ts` verdrahtet sie mit State und Tastatur. Nach einem Top-5-Ergebnis
-fragt ein Overlay nach dem Spielernamen. Bestenliste, letzter Spielername, Tempo,
-Sound- und Musik-Einstellung nutzen gemeinsam die abgesicherten Helfer in
-`src/storage.ts`. Soundeffekte und Titelmusik kommen synthetisch aus
-`src/sound.ts` und `src/music.ts` (Web Audio, keine Audiodateien). Die Effekte
-begleiten nur Futter und neue Bestwerte; die Musik läuft im Menü lauter als im
-Spiel und startet erst nach der ersten Nutzeraktion.
+Current state: P0 (setup) through P7 (hardening and docs) are implemented. The
+rAF loop in `src/main.ts` is thin; state transitions live in
+`src/game/state.ts`, tick interval in `src/game/timing.ts`, and all constants in
+`src/config.ts`. P2 also includes review fixes (input validation in
+`createGame`, RNG contract in `spawnFood`, win only when the board is full);
+P7 protects storage access and tests edge cases. Main/pause menus and the
+scoreboard are HTML overlays in `index.html`; `src/main.ts` wires them to state
+and keyboard input. After a top-5 result, an overlay asks for the player name.
+Scores, last player name, tempo, and sound/music volume use the safe helpers in
+`src/storage.ts`. Sound effects and title music are generated synthetically in
+`src/sound.ts` and `src/music.ts` (Web Audio, no audio files). Effects play for
+food and new records; music is louder in menus than in-game and starts only
+after the first user action.

@@ -1,10 +1,15 @@
-import type { Tempo } from "./config";
+﻿import type { GameMode, Tempo } from "./config";
+import { DEFAULT_MODE } from "./config";
 import { readItem, writeItem } from "./storage";
 import type { StorageLike } from "./storage";
 
 const TEMPO_KEY = "snake.tempo";
+const MODE_KEY = "snake.mode";
 const SOUND_KEY = "snake.sound";
 const MUSIC_KEY = "snake.music";
+const SOUND_VOLUME_KEY = "snake.sound-volume";
+const MUSIC_VOLUME_KEY = "snake.music-volume";
+const DEFAULT_VOLUME = 100;
 
 export function isTempo(value: string): value is Tempo {
   return value === "slow" || value === "normal" || value === "fast";
@@ -23,34 +28,85 @@ export function saveTempo(storage: StorageLike, tempo: Tempo): void {
   writeItem(storage, TEMPO_KEY, tempo);
 }
 
-/**
- * Schalter sind standardmäßig an. Nur ein ausdrückliches "off" schaltet sie
- * aus; unbekannte oder kaputte Werte fallen auf den Standard zurück.
- */
-function loadEnabled(storage: StorageLike, key: string): boolean {
-  return readItem(storage, key) !== "off";
+export function isMode(value: string): value is GameMode {
+  return value === "classic" || value === "endless" || value === "time_attack";
 }
 
-function saveEnabled(
+export function loadMode(storage: StorageLike): GameMode {
+  const raw = readItem(storage, MODE_KEY);
+  if (raw === null || !isMode(raw)) {
+    return DEFAULT_MODE;
+  }
+
+  return raw;
+}
+
+export function saveMode(storage: StorageLike, mode: GameMode): void {
+  writeItem(storage, MODE_KEY, mode);
+}
+
+function clampVolume(value: number): number {
+  if (!Number.isFinite(value)) {
+    return DEFAULT_VOLUME;
+  }
+
+  const rounded = Math.round(value);
+  if (rounded <= 0) {
+    return 0;
+  }
+  if (rounded >= 100) {
+    return 100;
+  }
+  return rounded;
+}
+
+function loadVolume(
   storage: StorageLike,
-  key: string,
-  enabled: boolean,
+  volumeKey: string,
+  legacyEnabledKey: string,
+): number {
+  const rawVolume = readItem(storage, volumeKey);
+  if (rawVolume !== null) {
+    const parsed = Number(rawVolume);
+    if (Number.isFinite(parsed)) {
+      return clampVolume(parsed);
+    }
+    // Broken values fall back to the default volume.
+    return DEFAULT_VOLUME;
+  }
+
+  const legacy = readItem(storage, legacyEnabledKey);
+  if (legacy === "off") {
+    return 0;
+  }
+
+  // "on", missing, or unknown values keep the default volume.
+  return DEFAULT_VOLUME;
+}
+
+function saveVolume(
+  storage: StorageLike,
+  volumeKey: string,
+  legacyEnabledKey: string,
+  volume: number,
 ): void {
-  writeItem(storage, key, enabled ? "on" : "off");
+  // The numeric volume replaces the old on/off setting.
+  writeItem(storage, volumeKey, String(clampVolume(volume)));
+  writeItem(storage, legacyEnabledKey, clampVolume(volume) === 0 ? "off" : "on");
 }
 
-export function loadSoundEnabled(storage: StorageLike): boolean {
-  return loadEnabled(storage, SOUND_KEY);
+export function loadSoundVolume(storage: StorageLike): number {
+  return loadVolume(storage, SOUND_VOLUME_KEY, SOUND_KEY);
 }
 
-export function saveSoundEnabled(storage: StorageLike, enabled: boolean): void {
-  saveEnabled(storage, SOUND_KEY, enabled);
+export function saveSoundVolume(storage: StorageLike, volume: number): void {
+  saveVolume(storage, SOUND_VOLUME_KEY, SOUND_KEY, volume);
 }
 
-export function loadMusicEnabled(storage: StorageLike): boolean {
-  return loadEnabled(storage, MUSIC_KEY);
+export function loadMusicVolume(storage: StorageLike): number {
+  return loadVolume(storage, MUSIC_VOLUME_KEY, MUSIC_KEY);
 }
 
-export function saveMusicEnabled(storage: StorageLike, enabled: boolean): void {
-  saveEnabled(storage, MUSIC_KEY, enabled);
+export function saveMusicVolume(storage: StorageLike, volume: number): void {
+  saveVolume(storage, MUSIC_VOLUME_KEY, MUSIC_KEY, volume);
 }

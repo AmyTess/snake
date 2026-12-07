@@ -1,30 +1,36 @@
-export type Direction = "up" | "down" | "left" | "right";
+﻿import type { GameMode } from "../config";
 
 export interface Point {
   x: number;
   y: number;
 }
 
-export type GameStatus =
-  | "ready"
-  | "playing"
-  | "paused"
-  | "won"
-  | "gameover";
+export type Direction = "up" | "down" | "left" | "right";
 
-/** Liefert eine Zahl in [0, 1). Wird injiziert, damit Tests reproduzierbar sind. */
+/** Injected source of randomness for reproducible tests. */
 export type Rng = () => number;
+
+export type GameStatus = "ready" | "playing" | "paused" | "gameover" | "won";
+
+/** Why a round ended; `null` while no game over has happened yet. */
+export type GameOverReason = "collision" | "time" | null;
 
 export interface GameState {
   width: number;
   height: number;
-  /** Kopf zuerst, Schwanz zuletzt. */
   snake: Point[];
+  /** Current movement direction (also used for the next step). */
   direction: Direction;
-  /** Geplante Richtungswechsel, ältester zuerst. Maximal zwei. */
+  /**
+   * Buffered direction inputs. They are consumed one by one per step so quick
+   * key presses are not lost.
+   */
   pendingDirections: Direction[];
-  status: GameStatus;
-  score: number;
-  /** `null`, wenn kein Futter mehr auf dem Feld ist. */
   food: Point | null;
+  score: number;
+  status: GameStatus;
+  mode: GameMode;
+  /** Countdown in timed modes, `null` in classic and endless. */
+  timeRemainingMs: number | null;
+  gameOverReason: GameOverReason;
 }
