@@ -78,11 +78,39 @@ export function timeText(remainingMs: number): string {
   return `Time: ${Math.ceil(remainingMs / 1000)}s`;
 }
 
+/** Format a run duration as `M:SS` (for example `1:05`). */
+export function formatDurationMs(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+/** End-of-run values shown on the game over and won overlays. */
+export interface OverlayStats {
+  score: number;
+  length: number;
+  foodEaten: number;
+  elapsedPlayMs: number;
+}
+
+function statsLines(stats: OverlayStats | null): string[] {
+  if (stats === null) {
+    return [];
+  }
+
+  return [
+    `Score: ${stats.score}   Length: ${stats.length}`,
+    `Food: ${stats.foodEaten}   Time: ${formatDurationMs(stats.elapsedPlayMs)}`,
+  ];
+}
+
 /** Overlay text; an empty array means "draw nothing". */
 export function overlayLines(
   status: GameStatus,
   gameOverReason: GameOverReason = null,
   mode: GameMode = "classic",
+  stats: OverlayStats | null = null,
 ): string[] {
   switch (status) {
     case "ready":
@@ -99,10 +127,20 @@ export function overlayLines(
       return ["Paused", "Press Space to continue"];
     case "gameover": {
       const title = gameOverReason === "time" ? "Time's up" : "Game over";
-      return [title, "Press Space for a new round", "Esc for the menu"];
+      return [
+        title,
+        ...statsLines(stats),
+        "Press Space for a new round",
+        "Esc for the menu",
+      ];
     }
     case "won":
-      return ["You won!", "Press Space for a new round", "Esc for the menu"];
+      return [
+        "You won!",
+        ...statsLines(stats),
+        "Press Space for a new round",
+        "Esc for the menu",
+      ];
     case "playing":
       return [];
   }
@@ -394,7 +432,18 @@ function drawOverlay(
   state: GameState,
   cellSize: number,
 ): void {
-  const lines = overlayLines(state.status, state.gameOverReason, state.mode);
+  const stats: OverlayStats = {
+    score: state.score,
+    length: state.snake.length,
+    foodEaten: state.foodEaten,
+    elapsedPlayMs: state.elapsedPlayMs,
+  };
+  const lines = overlayLines(
+    state.status,
+    state.gameOverReason,
+    state.mode,
+    stats,
+  );
   if (lines.length === 0) {
     return;
   }

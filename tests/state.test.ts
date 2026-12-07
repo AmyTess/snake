@@ -5,6 +5,7 @@ import {
   TIME_ATTACK_DURATION_MS,
 } from "../src/config";
 import {
+  advancePlayTime,
   advanceTime,
   createGame,
   hitsSnake,
@@ -43,6 +44,8 @@ describe("createGame", () => {
     expect(state.pendingDirections).toEqual([]);
     expect(state.status).toBe("ready");
     expect(state.score).toBe(0);
+    expect(state.foodEaten).toBe(0);
+    expect(state.elapsedPlayMs).toBe(0);
     expect(state.food).toEqual({ x: 0, y: 0 });
     expect(state.mode).toBe("classic");
     expect(state.timeRemainingMs).toBeNull();
@@ -206,6 +209,43 @@ describe("advanceTime", () => {
   });
 });
 
+describe("advancePlayTime", () => {
+  it("adds elapsed time while the game is playing", () => {
+    const state = playing({ elapsedPlayMs: 1_000 });
+
+    const next = advancePlayTime(state, 500);
+
+    expect(next.elapsedPlayMs).toBe(1_500);
+    expect(next.status).toBe("playing");
+  });
+
+  it("ignores elapsedMs of 0 or negative and changes nothing", () => {
+    const state = playing({ elapsedPlayMs: 1_000 });
+
+    expect(advancePlayTime(state, 0)).toBe(state);
+    expect(advancePlayTime(state, -250)).toBe(state);
+    expect(state.elapsedPlayMs).toBe(1_000);
+  });
+
+  it.each(["ready", "paused", "gameover", "won"] as const)(
+    "keeps the play time in the status %s unchanged",
+    (status) => {
+      const state = playing({ status, elapsedPlayMs: 1_000 });
+
+      expect(advancePlayTime(state, 500)).toBe(state);
+    },
+  );
+
+  it("does not change the input state", () => {
+    const state = playing({ elapsedPlayMs: 1_000 });
+
+    advancePlayTime(state, 500);
+
+    expect(state.elapsedPlayMs).toBe(1_000);
+    expect(state.status).toBe("playing");
+  });
+});
+
 describe("spawnFood", () => {
   it("wählt bei RNG 0 die erste freie Zelle", () => {
     const snake = [
@@ -338,6 +378,7 @@ describe("step ohne Fressen", () => {
     ]);
     expect(next.status).toBe("playing");
     expect(next.score).toBe(0);
+    expect(next.foodEaten).toBe(0);
   });
 
   it("verändert den Ausgangszustand nicht", () => {
@@ -436,6 +477,14 @@ describe("step mit Futter", () => {
     expect(next.food).toEqual({ x: 0, y: 0 });
   });
 
+  it("erhöht foodEaten nur beim Fressen", () => {
+    const eaten = step(eating(), firstFree);
+    const moved = step(playing({ foodEaten: 4 }), firstFree);
+
+    expect(eaten.foodEaten).toBe(1);
+    expect(moved.foodEaten).toBe(4);
+  });
+
   it("platziert neues Futter nie auf der Schlange", () => {
     for (const value of [0, 0.25, 0.5, 0.75, 0.99]) {
       const next = step(eating(), () => value);
@@ -456,6 +505,8 @@ describe("step mit Futter", () => {
       pendingDirections: [],
       status: "playing",
       score: 0,
+      foodEaten: 0,
+      elapsedPlayMs: 0,
       food: { x: 0, y: 0 },
       mode: "classic",
       timeRemainingMs: null,
@@ -467,6 +518,7 @@ describe("step mit Futter", () => {
     expect(next.status).toBe("won");
     expect(next.food).toBeNull();
     expect(next.score).toBe(1);
+    expect(next.foodEaten).toBe(1);
     expect(next.snake).toEqual([
       { x: 0, y: 0 },
       { x: 1, y: 0 },
@@ -486,6 +538,8 @@ describe("step mit Futter", () => {
       pendingDirections: [],
       status: "playing",
       score: 0,
+      foodEaten: 0,
+      elapsedPlayMs: 0,
       food: { x: 0, y: 1 },
       mode: "classic",
       timeRemainingMs: null,
@@ -497,6 +551,7 @@ describe("step mit Futter", () => {
     expect(next.status).toBe("won");
     expect(next.food).toBeNull();
     expect(next.score).toBe(1);
+    expect(next.foodEaten).toBe(1);
     expect(next.snake).toHaveLength(4);
   });
 });
@@ -729,6 +784,8 @@ describe("startPauseOrRestart", () => {
     const over = playing({
       status: "gameover",
       score: 7,
+      foodEaten: 7,
+      elapsedPlayMs: 42_000,
       food: { x: 5, y: 5 },
     });
 
@@ -736,6 +793,8 @@ describe("startPauseOrRestart", () => {
 
     expect(next.status).toBe("ready");
     expect(next.score).toBe(0);
+    expect(next.foodEaten).toBe(0);
+    expect(next.elapsedPlayMs).toBe(0);
     expect(next.snake).toHaveLength(DEFAULT_INITIAL_LENGTH);
     expect(next.width).toBe(over.width);
     expect(next.height).toBe(over.height);

@@ -129,6 +129,8 @@ export function createGame(
     pendingDirections: [],
     status: "ready",
     score: 0,
+    foodEaten: 0,
+    elapsedPlayMs: 0,
     food,
     mode,
     timeRemainingMs: mode === "time_attack" ? TIME_ATTACK_DURATION_MS : null,
@@ -159,6 +161,21 @@ export function advanceTime(state: GameState, elapsedMs: number): GameState {
     status: "gameover",
     gameOverReason: "time",
   };
+}
+
+/**
+ * Adds time survived while the game is running. Paused, menu, and finished
+ * games keep their play time. Pure function: the given state is not modified.
+ */
+export function advancePlayTime(
+  state: GameState,
+  elapsedMs: number,
+): GameState {
+  if (state.status !== "playing" || elapsedMs <= 0) {
+    return state;
+  }
+
+  return { ...state, elapsedPlayMs: state.elapsedPlayMs + elapsedMs };
 }
 
 /** Returns the last planned direction, or the one currently in use. */
@@ -279,6 +296,7 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
   }
 
   const score = state.score + 1;
+  const foodEaten = state.foodEaten + 1;
   const food = spawnFood(snake, state.width, state.height, rng);
   const timeRemainingMs =
     state.timeRemainingMs === null
@@ -293,6 +311,7 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
     pendingDirections,
     snake,
     score,
+    foodEaten,
     food,
     timeRemainingMs,
     status: food === null ? "won" : "playing",
