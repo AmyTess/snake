@@ -1,10 +1,23 @@
-﻿import type { GameMode, Language, Tempo, Theme } from "./config";
-import { DEFAULT_LANGUAGE, DEFAULT_MODE, DEFAULT_THEME } from "./config";
+﻿import type {
+  GameMode,
+  Language,
+  Tempo,
+  Theme,
+  TimeAttackDurationSeconds,
+} from "./config";
+import {
+  DEFAULT_LANGUAGE,
+  DEFAULT_MODE,
+  DEFAULT_THEME,
+  DEFAULT_TIME_ATTACK_DURATION_SECONDS,
+  TIME_ATTACK_DURATIONS,
+} from "./config";
 import { readItem, writeItem } from "./storage";
 import type { StorageLike } from "./storage";
 
 const TEMPO_KEY = "snake.tempo";
 const MODE_KEY = "snake.mode";
+const TIME_ATTACK_DURATION_KEY = "snake.time-attack-duration";
 const LANGUAGE_KEY = "snake.language";
 const THEME_KEY = "snake.theme";
 const SOUND_KEY = "snake.sound";
@@ -45,6 +58,35 @@ export function loadMode(storage: StorageLike): GameMode {
 
 export function saveMode(storage: StorageLike, mode: GameMode): void {
   writeItem(storage, MODE_KEY, mode);
+}
+
+export function isTimeAttackDuration(
+  value: number,
+): value is TimeAttackDurationSeconds {
+  return TIME_ATTACK_DURATIONS.some((duration) => duration === value);
+}
+
+export function loadTimeAttackDuration(
+  storage: StorageLike,
+): TimeAttackDurationSeconds {
+  const raw = readItem(storage, TIME_ATTACK_DURATION_KEY);
+  if (raw === null) {
+    return DEFAULT_TIME_ATTACK_DURATION_SECONDS;
+  }
+
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || !isTimeAttackDuration(parsed)) {
+    return DEFAULT_TIME_ATTACK_DURATION_SECONDS;
+  }
+
+  return parsed;
+}
+
+export function saveTimeAttackDuration(
+  storage: StorageLike,
+  durationSeconds: TimeAttackDurationSeconds,
+): void {
+  writeItem(storage, TIME_ATTACK_DURATION_KEY, String(durationSeconds));
 }
 
 export function isLanguage(value: string): value is Language {

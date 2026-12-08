@@ -4,18 +4,21 @@ import {
   isMode,
   isTempo,
   isTheme,
+  isTimeAttackDuration,
   loadLanguage,
   loadMode,
   loadMusicVolume,
   loadSoundVolume,
   loadTempo,
   loadTheme,
+  loadTimeAttackDuration,
   saveLanguage,
   saveMode,
   saveMusicVolume,
   saveSoundVolume,
   saveTempo,
   saveTheme,
+  saveTimeAttackDuration,
 } from "../src/settings";
 import type { StorageLike } from "../src/storage";
 
@@ -174,6 +177,69 @@ describe("isMode", () => {
     expect(isMode("time_attack")).toBe(true);
     expect(isMode("time-attack")).toBe(false);
     expect(isMode("")).toBe(false);
+  });
+});
+
+describe("loadTimeAttackDuration", () => {
+  it("returns 60 seconds when no value is stored", () => {
+    expect(loadTimeAttackDuration(createStorage())).toBe(60);
+  });
+
+  it("reads a valid duration", () => {
+    expect(loadTimeAttackDuration(createStorage({ "snake.time-attack-duration": "60" }))).toBe(60);
+    expect(loadTimeAttackDuration(createStorage({ "snake.time-attack-duration": "90" }))).toBe(90);
+    expect(loadTimeAttackDuration(createStorage({ "snake.time-attack-duration": "120" }))).toBe(120);
+  });
+
+  it("falls back to 60 for invalid or broken values", () => {
+    expect(loadTimeAttackDuration(createStorage({ "snake.time-attack-duration": "45" }))).toBe(60);
+    expect(loadTimeAttackDuration(createStorage({ "snake.time-attack-duration": "abc" }))).toBe(60);
+    expect(loadTimeAttackDuration(createStorage({ "snake.time-attack-duration": "" }))).toBe(60);
+  });
+
+  it("returns 60 when getItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        throw new Error("Storage blocked");
+      },
+      setItem(): void {},
+    };
+
+    expect(loadTimeAttackDuration(storage)).toBe(60);
+  });
+});
+
+describe("saveTimeAttackDuration", () => {
+  it("writes the duration and reads it back", () => {
+    const storage = createStorage();
+
+    saveTimeAttackDuration(storage, 120);
+
+    expect(storage.values.get("snake.time-attack-duration")).toBe("120");
+    expect(loadTimeAttackDuration(storage)).toBe(120);
+  });
+
+  it("does not throw when setItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        return null;
+      },
+      setItem(): void {
+        throw new Error("Storage blocked");
+      },
+    };
+
+    expect(() => saveTimeAttackDuration(storage, 90)).not.toThrow();
+  });
+});
+
+describe("isTimeAttackDuration", () => {
+  it("recognizes only allowed durations", () => {
+    expect(isTimeAttackDuration(60)).toBe(true);
+    expect(isTimeAttackDuration(90)).toBe(true);
+    expect(isTimeAttackDuration(120)).toBe(true);
+    expect(isTimeAttackDuration(30)).toBe(false);
+    expect(isTimeAttackDuration(61)).toBe(false);
   });
 });
 

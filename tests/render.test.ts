@@ -338,9 +338,38 @@ describe("overlayLines", () => {
   it("shows the time attack goal and rules before the round starts", () => {
     expect(overlayLines("ready", null, "time_attack")).toEqual([
       "Time attack: score before time runs out",
-      "Eating food gives +3 seconds (max 90s)",
+      "Eating food gives +3 seconds (max 60s)",
       "Press Space to start - Arrow keys or WASD to move",
     ]);
+  });
+
+  it("shows the selected time attack duration max on the ready overlay", () => {
+    expect(overlayLines("ready", null, "time_attack", null, "en", 120_000)).toEqual([
+      "Time attack: score before time runs out",
+      "Eating food gives +3 seconds (max 120s)",
+      "Press Space to start - Arrow keys or WASD to move",
+    ]);
+  });
+
+  it("passes the selected time attack duration through draw to the ready overlay", () => {
+    const { ctx, fillTexts } = createFakeContext();
+
+    draw(
+      ctx,
+      game({
+        status: "ready",
+        mode: "time_attack",
+        timeRemainingMs: 120_000,
+        timeAttackDurationMs: 120_000,
+      }),
+      0,
+    );
+
+    expect(
+      fillTexts.some(
+        (call) => call.text === "Eating food gives +3 seconds (max 120s)",
+      ),
+    ).toBe(true);
   });
 
   it("keeps the regular ready lines in classic and endless modes", () => {
@@ -404,7 +433,7 @@ describe("overlayLines", () => {
   it("shows the time attack rules in German before the round starts", () => {
     expect(overlayLines("ready", null, "time_attack", null, "de")).toEqual([
       "Zeitangriff: Punkte sammeln, bevor die Zeit abläuft",
-      "Futter gibt +3 Sekunden (max. 90 s)",
+      "Futter gibt +3 Sekunden (max. 60 s)",
       "Leertaste zum Starten - Pfeiltasten oder WASD zum Bewegen",
     ]);
   });
