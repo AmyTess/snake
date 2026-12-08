@@ -1,70 +1,70 @@
 # ROADMAP
 
-Ein Paket pro Session. Reihenfolge so, dass jeder Schritt auf dem vorherigen
-aufbaut. Nach P5 ist das Spiel vollständig spielbar.
+One package per session. Ordered so that each step builds on the previous one.
+After P5 the game is fully playable.
 
-Für alle Pakete gilt: anfängerfreundlicher, gut lesbarer Code ohne
-vorauseilende Abstraktionen. Details stehen in `AGENTS.md` unter
-„Lesbarkeit & Anfängerfreundlichkeit“.
+For every package: beginner-friendly, readable code without premature
+abstractions. Details are in `AGENTS.md` under
+"Readability & Beginner-Friendliness".
 
-## P0 – Gerüst ✅
+## P0 – Scaffold ✅
 
-Vite + TypeScript + Vitest, Canvas-Seite, AGENTS.md, Scripts.
-Fertig: Dev-Server startet, Tests und Build laufen.
+Vite + TypeScript + Vitest, canvas page, AGENTS.md, scripts.
+Done: the dev server starts, tests and build pass.
 
-## P1 – Kernmodell ✅
+## P1 – Core model ✅
 
-`createGame`, `step`, Wand- und Selbstkollision, Schwanzzellen-Regel.
-Alles rein und getestet, noch ohne Eingabe, Futter und Loop.
+`createGame`, `step`, wall and self collision, tail-cell rule.
+Everything pure and tested, still without input, food, and loop.
 
-## P2 – Futter, Wachstum, Punkte ✅
+## P2 – Food, growth, score ✅
 
-`spawnFood` mit injiziertem RNG, `food` im State, Wachstum ohne
-Schwanz-Entfernung, Score und Sieg bei vollem Board. Alles getestet.
+`spawnFood` with injected RNG, `food` in the state, growth without removing the
+tail, score and win on a full board. Everything tested.
 
-## P3 – Eingabe und Richtungsregeln ✅
+## P3 – Input and direction rules ✅
 
-Pfeiltasten/WASD über `src/input/keyboard.ts`, `turn` mit 180°-Sperre und
-kleiner Queue (max. 2) pro Tick sowie Statusübergänge für Start, Pause und
-Neustart. Die Spiellogik bleibt DOM-frei und vollständig getestet.
+Arrow keys/WASD via `src/input/keyboard.ts`, `turn` with a 180° lock and a
+small queue (max. 2) per tick, plus status transitions for start, pause, and
+restart. Game logic stays DOM-free and fully tested.
 
-## P4 – Spielschleife und Zustände ✅
+## P4 – Game loop and states ✅
 
-Fester Tick über `requestAnimationFrame` + Akkumulator in `src/main.ts`,
-`startPauseOrRestart` für Start/Pause/Neustart und `tickIntervalMs` für die
-Geschwindigkeit samt Untergrenze. Die Übergänge sind rein und getestet, der
-rAF-Loop bleibt dünn.
+Fixed tick via `requestAnimationFrame` + accumulator in `src/main.ts`,
+`startPauseOrRestart` for start/pause/restart, and `tickIntervalMs` for the
+speed including a lower bound. The transitions are pure and tested; the rAF
+loop stays thin.
 
-## P5 – Rendering und HUD ✅
+## P5 – Rendering and HUD ✅
 
-Futter, Score in der HUD-Leiste und Overlays für Start, Pause, Game over und
-Sieg. `canvasSize` ist die einzige Quelle für die Maße, `fitCanvas` hält das
-Canvas per `devicePixelRatio` scharf. Das Rendering liest nur den State; die
-Tests prüfen das mit einem Fake-Kontext.
+Food, score in the HUD bar, and overlays for start, pause, game over, and win.
+`canvasSize` is the only source of dimensions, `fitCanvas` keeps the canvas
+sharp via `devicePixelRatio`. Rendering only reads the state; the tests check
+this with a fake context.
 
-## P6 – Highscore und Feinschliff ✅
+## P6 – High score and polish ✅
 
-`src/highscore.ts` kapselt Laden, Speichern und Zurücksetzen über einen
-injizierbaren Storage; kaputte oder fehlende Werte ergeben 0. Die HUD zeigt
-Score und Highscore, die Schaltfläche setzt ihn zurück. `localStorage` wird in
-`src/main.ts` injiziert, das Canvas hat Fokus und die Pfeiltasten scrollen
-nicht. Laden/Speichern sind mit einem Fake-Storage getestet.
+`src/highscore.ts` encapsulates loading, saving, and resetting through an
+injectable storage; broken or missing values yield 0. The HUD shows score and
+high score, and the button resets it. `localStorage` is injected in
+`src/main.ts`, the canvas has focus, and the arrow keys do not scroll.
+Loading/saving are tested with a fake storage.
 
-## P7 – Härtung und Doku ✅
+## P7 – Hardening and docs ✅
 
-Randfälle sind getestet: Wandkollisionen in alle vier Richtungen, Zug in die
-alte Schwanzzelle, Futter auf der letzten freien Zelle und sofortige
-Richtungswechsel. Alle Konstanten (Feldgröße, Tick, Farben, Maße) liegen in
-`src/config.ts`, `fitCanvas` hat DPR-Tests. Storage-Zugriffe sind gekapselt und
-fallen in restriktiven Browsern auf einen Sitzungsspeicher zurück. README und
-AGENTS.md beschreiben den finalen Stand.
+Edge cases are tested: wall collisions in all four directions, moving into the
+old tail cell, food on the last free cell, and immediate direction changes. All
+constants (board size, tick, colors, dimensions) live in `src/config.ts`,
+`fitCanvas` has DPR tests. Storage access is encapsulated and falls back to
+session storage in restrictive browsers. README and AGENTS.md describe the
+final state.
 
 ---
 
-## Ideen für danach
+## Ideas for later
 
-- Hindernisse und Level
-- Wrap-around-Modus (Ränder sind durchlässig)
-- Touch/Swipe für Mobilgeräte
-- Sound und Themes
-- Zwei Spieler lokal
+- Obstacles and levels
+- Wrap-around mode (edges are passable)
+- Touch/swipe for mobile devices
+- Sound and themes
+- Two players locally

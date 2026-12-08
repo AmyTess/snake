@@ -34,11 +34,11 @@ describe("defaultPlayerName", () => {
 });
 
 describe("normalizePlayerName", () => {
-  it("entfernt Leerzeichen am Rand", () => {
+  it("trims surrounding whitespace", () => {
     expect(normalizePlayerName("  Ada  ")).toBe("Ada");
   });
 
-  it("kürzt lange Namen", () => {
+  it("shortens long names", () => {
     const tooLong = "A".repeat(MAX_PLAYER_NAME_LENGTH + 5);
 
     expect(normalizePlayerName(tooLong)).toBe(
@@ -46,34 +46,34 @@ describe("normalizePlayerName", () => {
     );
   });
 
-  it.each(["", "   "])("ersetzt den leeren Namen %j", (name) => {
+  it.each(["", "   "])("replaces the empty name %j", (name) => {
     expect(normalizePlayerName(name)).toBe(DEFAULT_PLAYER_NAME);
   });
 
-  it("nutzt bei Deutsch den deutschen Standardnamen", () => {
+  it("uses the German default name for German", () => {
     expect(normalizePlayerName("   ", "de")).toBe("Spieler");
   });
 });
 
 describe("loadPlayerName", () => {
-  it("liefert den Standardnamen, wenn nichts gespeichert ist", () => {
+  it("returns the default name when nothing is stored", () => {
     expect(loadPlayerName(createStorage())).toBe(DEFAULT_PLAYER_NAME);
   });
 
-  it("liefert den deutschen Standardnamen bei Deutsch", () => {
+  it("returns the German default name for German", () => {
     expect(loadPlayerName(createStorage(), "de")).toBe("Spieler");
   });
 
-  it("liest und bereinigt den gespeicherten Namen", () => {
+  it("reads and trims the stored name", () => {
     expect(loadPlayerName(createStorage({ "snake.player-name": "  Ada  " }))).toBe(
       "Ada",
     );
   });
 
-  it("liefert den Standardnamen, wenn getItem wirft", () => {
+  it("returns the default name when getItem throws", () => {
     const storage: StorageLike = {
       getItem(): string | null {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage locked");
       },
       setItem(): void {},
     };
@@ -83,7 +83,7 @@ describe("loadPlayerName", () => {
 });
 
 describe("savePlayerName", () => {
-  it("speichert den bereinigten Namen", () => {
+  it("saves the trimmed name", () => {
     const storage = createStorage();
 
     savePlayerName(storage, "  Ada  ");
@@ -91,13 +91,13 @@ describe("savePlayerName", () => {
     expect(storage.values.get("snake.player-name")).toBe("Ada");
   });
 
-  it("wirft nicht, wenn setItem wirft", () => {
+  it("does not throw when setItem throws", () => {
     const storage: StorageLike = {
       getItem(): string | null {
         return null;
       },
       setItem(): void {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage locked");
       },
     };
 

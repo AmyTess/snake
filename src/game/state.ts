@@ -67,7 +67,7 @@ export function spawnFood(
   const roll = rng();
   if (!Number.isFinite(roll) || roll < 0 || roll >= 1) {
     throw new RangeError(
-      `RNG muss eine endliche Zahl in [0, 1) liefern, erhalten: ${String(roll)}`,
+      `RNG must return a finite number in [0, 1), got: ${String(roll)}`,
     );
   }
 
@@ -85,27 +85,27 @@ export function createGame(
 ): GameState {
   if (!Number.isInteger(width) || width < 1) {
     throw new RangeError(
-      `width muss eine positive Ganzzahl sein, erhalten: ${String(width)}`,
+      `width must be a positive integer, got: ${String(width)}`,
     );
   }
   if (!Number.isInteger(height) || height < 1) {
     throw new RangeError(
-      `height muss eine positive Ganzzahl sein, erhalten: ${String(height)}`,
+      `height must be a positive integer, got: ${String(height)}`,
     );
   }
   if (!Number.isInteger(initialLength) || initialLength < 1) {
     throw new RangeError(
-      `initialLength muss eine positive Ganzzahl sein, erhalten: ${String(initialLength)}`,
+      `initialLength must be a positive integer, got: ${String(initialLength)}`,
     );
   }
   if (width < initialLength + 1) {
     throw new RangeError(
-      `width (${width}) muss mindestens initialLength + 1 (${initialLength + 1}) sein, damit die Schlange Platz nach rechts hat.`,
+      `width (${width}) must be at least initialLength + 1 (${initialLength + 1}) so the snake has room to the right.`,
     );
   }
   if (!Number.isFinite(timeAttackDurationMs) || timeAttackDurationMs <= 0) {
     throw new RangeError(
-      `timeAttackDurationMs muss eine positive Zahl sein, erhalten: ${String(timeAttackDurationMs)}`,
+      `timeAttackDurationMs must be a positive number, got: ${String(timeAttackDurationMs)}`,
     );
   }
 
@@ -123,7 +123,7 @@ export function createGame(
   const food = spawnFood(snake, width, height, rng);
   if (food === null) {
     throw new Error(
-      "Kein freies Feld für Futter gefunden, obwohl das Board nicht voll ist.",
+      "No free cell for food found even though the board is not full.",
     );
   }
 

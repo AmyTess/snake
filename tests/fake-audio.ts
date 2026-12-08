@@ -28,13 +28,13 @@ export interface FakeGain {
 }
 
 interface FakeAudioOptions {
-  /** Auf `false` setzen, um Browser ohne `cancelAndHoldAtTime` nachzubilden. */
+  /** Set to `false` to emulate browsers without `cancelAndHoldAtTime`. */
   cancelAndHold?: boolean;
 }
 
 /**
- * Minimaler AudioContext für Tests. Er schreibt geplante Töne und
- * Lautstärkeverläufe mit, ohne echte Audioausgabe zu erzeugen.
+ * Minimal AudioContext for tests. It records scheduled tones and volume ramps
+ * without producing real audio output.
  */
 export function createFakeAudio(
   initialTime = 10,
