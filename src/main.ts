@@ -110,6 +110,9 @@ const soundVolumeInput = requireElement<HTMLInputElement>("#sound-volume");
 const musicVolumeInput = requireElement<HTMLInputElement>("#music-volume");
 const soundVolumeValue = requireElement<HTMLElement>("#sound-volume-value");
 const musicVolumeValue = requireElement<HTMLElement>("#music-volume-value");
+const timeAttackDurationGroup = requireElement<HTMLElement>(
+  "#time-attack-duration-group",
+);
 
 playerNameInput.maxLength = MAX_PLAYER_NAME_LENGTH;
 
@@ -477,6 +480,10 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
   });
 }
 
+function syncTimeAttackDurationVisibility(): void {
+  timeAttackDurationGroup.hidden = mode !== "time_attack";
+}
+
 function applyMode(value: string): void {
   if (!isMode(value)) {
     return;
@@ -484,6 +491,7 @@ function applyMode(value: string): void {
 
   mode = value;
   saveMode(storage, mode);
+  syncTimeAttackDurationVisibility();
 }
 
 for (const input of document.querySelectorAll<HTMLInputElement>(
@@ -496,6 +504,8 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
     }
   });
 }
+
+syncTimeAttackDurationVisibility();
 
 function applyTimeAttackDuration(value: string): void {
   const parsed = Number(value);

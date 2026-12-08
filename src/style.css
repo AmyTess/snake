@@ -262,6 +262,10 @@ canvas:focus-visible {
   border-radius: 0.5rem;
 }
 
+.settings-group[hidden] {
+  display: none;
+}
+
 .settings-group legend {
   padding: 0 0.35rem;
   color: var(--muted-text);
