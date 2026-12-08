@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Snake – Lernprojekt für Agentic Coding (Vite + TypeScript + Canvas)",
+  "description": "Snake – a learning project for agentic coding (Vite + TypeScript + Canvas)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

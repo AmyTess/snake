@@ -15,8 +15,8 @@ interface FakeStorage extends HighscoreStorage {
 }
 
 /**
- * Kleiner Ersatz für `localStorage`. `setItemCalls` macht sichtbar, ob eine
- * Funktion tatsächlich geschrieben hat.
+ * Small replacement for `localStorage`. `setItemCalls` makes it visible
+ * whether a function actually wrote.
  */
 function createStorage(initial: Record<string, string> = {}): FakeStorage {
   const values = new Map(Object.entries(initial));
@@ -36,11 +36,11 @@ function createStorage(initial: Record<string, string> = {}): FakeStorage {
 }
 
 describe("loadScores", () => {
-  it("liefert eine leere Liste, wenn noch nichts gespeichert ist", () => {
+  it("returns an empty list when nothing is stored yet", () => {
     expect(loadScores(createStorage())).toEqual([]);
   });
 
-  it("liest gespeicherte Einträge und sortiert sie absteigend", () => {
+  it("reads stored entries and sorts them descending", () => {
     const storage = createStorage({
       "snake.scores": JSON.stringify([
         { name: "Bea", score: 4 },
@@ -56,7 +56,7 @@ describe("loadScores", () => {
     ]);
   });
 
-  it("behält nur die besten fünf Einträge", () => {
+  it("keeps only the best five entries", () => {
     const raw = [1, 2, 3, 4, 5, 6, 7].map((score) => ({
       name: "Ada",
       score,
@@ -69,7 +69,7 @@ describe("loadScores", () => {
     expect(loadScores(storage)).toHaveLength(MAX_SCORES);
   });
 
-  it("übernimmt eine alte Liste aus reinen Punktzahlen", () => {
+  it("accepts an old list of plain scores", () => {
     const storage = createStorage({ "snake.scores": "[4,9,1]" });
 
     expect(loadScores(storage)).toEqual([
@@ -79,7 +79,7 @@ describe("loadScores", () => {
     ]);
   });
 
-  it("ignoriert ungültige Einträge", () => {
+  it("ignores invalid entries", () => {
     const storage = createStorage({
       "snake.scores": JSON.stringify([
         5,
@@ -104,7 +104,7 @@ describe("loadScores", () => {
     ]);
   });
 
-  it("bereinigt Namen und ersetzt leere Namen", () => {
+  it("trims names and replaces empty names", () => {
     const storage = createStorage({
       "snake.scores": JSON.stringify([
         { name: "  Ada  ", score: 5 },
@@ -120,7 +120,7 @@ describe("loadScores", () => {
     ]);
   });
 
-  it("übernimmt den alten Einzel-Highscore als ersten Eintrag", () => {
+  it("accepts the old single high score as the first entry", () => {
     const storage = createStorage({ "snake.highscore": "42" });
 
     expect(loadScores(storage)).toEqual([
@@ -128,7 +128,7 @@ describe("loadScores", () => {
     ]);
   });
 
-  it("bevorzugt die neue Liste gegenüber dem alten Highscore", () => {
+  it("prefers the new list over the old high score", () => {
     const storage = createStorage({
       "snake.scores": JSON.stringify([{ name: "Ada", score: 5 }]),
       "snake.highscore": "42",
@@ -137,7 +137,7 @@ describe("loadScores", () => {
     expect(loadScores(storage)).toEqual([{ name: "Ada", score: 5 }]);
   });
 
-  it("lässt nach einem Reset keinen alten Highscore zurückkehren", () => {
+  it("does not bring back an old high score after a reset", () => {
     const storage = createStorage({
       "snake.scores": "[]",
       "snake.highscore": "42",
@@ -146,9 +146,9 @@ describe("loadScores", () => {
     expect(loadScores(storage)).toEqual([]);
   });
 
-  it("fällt bei kaputtem JSON auf den alten Highscore zurück", () => {
+  it("falls back to the old high score on broken JSON", () => {
     const storage = createStorage({
-      "snake.scores": "kaputt",
+      "snake.scores": "broken",
       "snake.highscore": "12",
     });
 
@@ -157,10 +157,10 @@ describe("loadScores", () => {
     ]);
   });
 
-  it("liefert eine leere Liste, wenn getItem wirft", () => {
+  it("returns an empty list when getItem throws", () => {
     const storage: HighscoreStorage = {
       getItem(): string | null {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage locked");
       },
       setItem(): void {},
     };
@@ -170,11 +170,11 @@ describe("loadScores", () => {
 });
 
 describe("loadHighscore", () => {
-  it("liefert 0, wenn noch kein Wert gespeichert ist", () => {
+  it("returns 0 when no value is stored yet", () => {
     expect(loadHighscore(createStorage())).toBe(0);
   });
 
-  it("liest den besten Eintrag der Liste", () => {
+  it("reads the best entry in the list", () => {
     const storage = createStorage({
       "snake.scores": JSON.stringify([
         { name: "Ada", score: 3 },
@@ -186,22 +186,22 @@ describe("loadHighscore", () => {
     expect(loadHighscore(storage)).toBe(9);
   });
 
-  it("liest einen einzelnen Highscore aus früheren Versionen", () => {
+  it("reads a single high score from earlier versions", () => {
     expect(loadHighscore(createStorage({ "snake.highscore": "42" }))).toBe(42);
     expect(loadHighscore(createStorage({ "snake.highscore": "0" }))).toBe(0);
   });
 
   it.each(["abc", "", "3.7", "-5", "Infinity"])(
-    "liefert für den kaputten Wert %j 0",
+    "returns 0 for the broken value %j",
     (raw) => {
       expect(loadHighscore(createStorage({ "snake.highscore": raw }))).toBe(0);
     },
   );
 
-  it("liefert 0, wenn getItem wirft", () => {
+  it("returns 0 when getItem throws", () => {
     const storage: HighscoreStorage = {
       getItem(): string | null {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage locked");
       },
       setItem(): void {},
     };
@@ -211,17 +211,17 @@ describe("loadHighscore", () => {
 });
 
 describe("qualifiesForScores", () => {
-  it("nimmt einen Score an, solange die Liste nicht voll ist", () => {
+  it("accepts a score while the list is not full", () => {
     expect(qualifiesForScores(createStorage(), 1)).toBe(true);
   });
 
-  it("ignoriert Scores, die keine positive Ganzzahl sind", () => {
+  it("ignores scores that are not positive integers", () => {
     expect(qualifiesForScores(createStorage(), 0)).toBe(false);
     expect(qualifiesForScores(createStorage(), -1)).toBe(false);
     expect(qualifiesForScores(createStorage(), 2.5)).toBe(false);
   });
 
-  it("nimmt einen höheren Score in eine volle Liste auf", () => {
+  it("accepts a higher score into a full list", () => {
     const storage = createStorage({
       "snake.scores": "[9,7,5,3,1]",
     });
@@ -229,7 +229,7 @@ describe("qualifiesForScores", () => {
     expect(qualifiesForScores(storage, 2)).toBe(true);
   });
 
-  it("lehnt einen Score auf dem letzten Platz ab", () => {
+  it("rejects a score in the last place", () => {
     const storage = createStorage({
       "snake.scores": "[9,7,5,3,1]",
     });
@@ -237,7 +237,7 @@ describe("qualifiesForScores", () => {
     expect(qualifiesForScores(storage, 1)).toBe(false);
   });
 
-  it("lehnt einen Score unterhalb der vollen Liste ab", () => {
+  it("rejects a score below the full list", () => {
     const storage = createStorage({
       "snake.scores": "[9,7,5,3,1]",
     });
@@ -247,7 +247,7 @@ describe("qualifiesForScores", () => {
 });
 
 describe("recordScore", () => {
-  it("speichert den ersten Score mit Namen und gibt die Liste zurück", () => {
+  it("stores the first score with a name and returns the list", () => {
     const storage = createStorage();
 
     expect(recordScore(storage, "Ada", 7)).toEqual([{ name: "Ada", score: 7 }]);
@@ -259,7 +259,7 @@ describe("recordScore", () => {
     expect(storage.setItemCalls).toBe(2);
   });
 
-  it("sortiert neue Scores ein und behält nur die besten fünf", () => {
+  it("inserts new scores and keeps only the best five", () => {
     const storage = createStorage({ "snake.scores": "[9,5,3,2,1]" });
 
     expect(recordScore(storage, "Ada", 7).map((entry) => entry.score)).toEqual([
@@ -267,7 +267,7 @@ describe("recordScore", () => {
     ]);
   });
 
-  it("behält gleiche Scores als eigene Einträge", () => {
+  it("keeps equal scores as separate entries", () => {
     const storage = createStorage({
       "snake.scores": JSON.stringify([{ name: "Ada", score: 7 }]),
     });
@@ -278,7 +278,7 @@ describe("recordScore", () => {
     ]);
   });
 
-  it("bereinigt den Namen vor dem Speichern", () => {
+  it("trims the name before saving", () => {
     const storage = createStorage();
 
     expect(recordScore(storage, "  Ada  ", 7)).toEqual([
@@ -290,7 +290,7 @@ describe("recordScore", () => {
     ]);
   });
 
-  it("nutzt bei Deutsch den deutschen Standardnamen", () => {
+  it("uses the German default name for German", () => {
     const storage = createStorage();
 
     expect(recordScore(storage, "   ", 3, "de")).toEqual([
@@ -298,7 +298,7 @@ describe("recordScore", () => {
     ]);
   });
 
-  it("ignoriert Scores, die keine positive Ganzzahl sind", () => {
+  it("ignores scores that are not positive integers", () => {
     const storage = createStorage({ "snake.scores": "[7]" });
 
     expect(recordScore(storage, "Ada", 0)).toEqual([
@@ -313,7 +313,7 @@ describe("recordScore", () => {
     expect(storage.setItemCalls).toBe(0);
   });
 
-  it("übernimmt den alten Highscore in die neue Liste", () => {
+  it("migrates the old high score into the new list", () => {
     const storage = createStorage({ "snake.highscore": "42" });
 
     expect(recordScore(storage, "Ada", 7)).toEqual([
@@ -322,13 +322,13 @@ describe("recordScore", () => {
     ]);
   });
 
-  it("liefert die neue Liste auch, wenn setItem wirft", () => {
+  it("returns the new list even when setItem throws", () => {
     const storage: HighscoreStorage = {
       getItem(): string | null {
         return null;
       },
       setItem(): void {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage locked");
       },
     };
 
@@ -337,7 +337,7 @@ describe("recordScore", () => {
 });
 
 describe("resetHighscore", () => {
-  it("leert die Bestenliste und den alten Highscore", () => {
+  it("clears the leaderboard and the old high score", () => {
     const storage = createStorage({
       "snake.scores": "[9,7]",
       "snake.highscore": "9",
@@ -351,13 +351,13 @@ describe("resetHighscore", () => {
     expect(loadHighscore(storage)).toBe(0);
   });
 
-  it("wirft nicht, wenn setItem wirft", () => {
+  it("does not throw when setItem throws", () => {
     const storage: HighscoreStorage = {
       getItem(): string | null {
         return "42";
       },
       setItem(): void {
-        throw new Error("Storage gesperrt");
+        throw new Error("Storage locked");
       },
     };
 

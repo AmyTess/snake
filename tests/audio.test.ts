@@ -7,7 +7,7 @@ afterEach(() => {
 });
 
 describe("getAudioContext", () => {
-  it("erzeugt den AudioContext nur einmal", async () => {
+  it("creates the AudioContext only once", async () => {
     const audio = createFakeAudio();
     vi.stubGlobal("AudioContext", audio.FakeAudioContext);
     const { getAudioContext } = await import("../src/audio");
@@ -19,7 +19,7 @@ describe("getAudioContext", () => {
     expect(audio.contextCount()).toBe(1);
   });
 
-  it("liefert null, wenn Web Audio fehlt", async () => {
+  it("returns null when Web Audio is missing", async () => {
     vi.stubGlobal("AudioContext", undefined);
     const { getAudioContext, unlockAudio } = await import("../src/audio");
 

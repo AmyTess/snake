@@ -3,7 +3,7 @@ import { actionForKey, bindKeyboard } from "../src/input/keyboard";
 import type { InputAction } from "../src/input/keyboard";
 
 describe("actionForKey", () => {
-  it("liefert für Pfeiltasten die passende Richtung", () => {
+  it("returns the matching direction for arrow keys", () => {
     expect(actionForKey("ArrowUp")).toEqual({ type: "turn", direction: "up" });
     expect(actionForKey("ArrowDown")).toEqual({
       type: "turn",
@@ -19,7 +19,7 @@ describe("actionForKey", () => {
     });
   });
 
-  it("liefert für WASD die passende Richtung", () => {
+  it("returns the matching direction for WASD", () => {
     expect(actionForKey("w")).toEqual({ type: "turn", direction: "up" });
     expect(actionForKey("W")).toEqual({ type: "turn", direction: "up" });
     expect(actionForKey("s")).toEqual({ type: "turn", direction: "down" });
@@ -30,17 +30,17 @@ describe("actionForKey", () => {
     expect(actionForKey("D")).toEqual({ type: "turn", direction: "right" });
   });
 
-  it("liefert für Leertaste und P startPauseRestart", () => {
+  it("returns startPauseRestart for Space and P", () => {
     expect(actionForKey(" ")).toEqual({ type: "startPauseRestart" });
     expect(actionForKey("p")).toEqual({ type: "startPauseRestart" });
     expect(actionForKey("P")).toEqual({ type: "startPauseRestart" });
   });
 
-  it("liefert für Escape toggleMenu", () => {
+  it("returns toggleMenu for Escape", () => {
     expect(actionForKey("Escape")).toEqual({ type: "toggleMenu" });
   });
 
-  it("liefert für unbekannte Tasten null", () => {
+  it("returns null for unknown keys", () => {
     expect(actionForKey("Enter")).toBeNull();
     expect(actionForKey("q")).toBeNull();
     expect(actionForKey("ArrowUpLeft")).toBeNull();
@@ -68,7 +68,7 @@ function createTarget(): {
         removedListeners.push(listener);
       }
     },
-  } as unknown as Window; // Test-Double: Im Node-Test gibt es kein echtes Window.
+  } as unknown as Window; // Test double: there is no real Window in the Node test.
 
   return { target, listeners, removedListeners };
 }
@@ -102,13 +102,13 @@ function dispatch(
 ): void {
   const listener = listeners[0];
   if (!listener) {
-    throw new Error("kein keydown-Listener registriert");
+    throw new Error("no keydown listener registered");
   }
   listener(event);
 }
 
 describe("bindKeyboard", () => {
-  it("meldet eine gemappte Taste und verhindert das Standardverhalten", () => {
+  it("reports a mapped key and prevents the default behavior", () => {
     const { target, listeners } = createTarget();
     const actions: InputAction[] = [];
     bindKeyboard(target, (action) => actions.push(action));
@@ -120,7 +120,7 @@ describe("bindKeyboard", () => {
     expect(isPrevented()).toBe(true);
   });
 
-  it("blockiert Auto-Repeat, ohne die Aktion erneut auszulösen", () => {
+  it("blocks auto-repeat without firing the action again", () => {
     const { target, listeners } = createTarget();
     const actions: InputAction[] = [];
     bindKeyboard(target, (action) => actions.push(action));
@@ -132,7 +132,7 @@ describe("bindKeyboard", () => {
     expect(isPrevented()).toBe(true);
   });
 
-  it("ignoriert Shortcuts mit Modifiern", () => {
+  it("ignores shortcuts with modifiers", () => {
     const { target, listeners } = createTarget();
     const actions: InputAction[] = [];
     bindKeyboard(target, (action) => actions.push(action));
@@ -151,7 +151,7 @@ describe("bindKeyboard", () => {
     expect(actions).toEqual([]);
   });
 
-  it("fragt vor dem Auslösen, ob eine Aktion erlaubt ist", () => {
+  it("asks whether an action is allowed before firing", () => {
     const { target, listeners } = createTarget();
     const actions: InputAction[] = [];
     bindKeyboard(
@@ -171,7 +171,7 @@ describe("bindKeyboard", () => {
     expect(escape.isPrevented()).toBe(true);
   });
 
-  it("ignoriert unbekannte Tasten", () => {
+  it("ignores unknown keys", () => {
     const { target, listeners } = createTarget();
     const actions: InputAction[] = [];
     bindKeyboard(target, (action) => actions.push(action));
@@ -183,7 +183,7 @@ describe("bindKeyboard", () => {
     expect(isPrevented()).toBe(false);
   });
 
-  it("entfernt den Listener beim Aufräumen", () => {
+  it("removes the listener on cleanup", () => {
     const { target, listeners, removedListeners } = createTarget();
     const cleanup = bindKeyboard(target, () => {});
     const listener = listeners[0];

@@ -18,7 +18,7 @@ import {
 } from "../src/game/state";
 import type { Direction, GameState, Point } from "../src/game/types";
 
-/** Deterministischer RNG: wählt immer die erste freie Zelle. */
+/** Deterministic RNG: always picks the first free cell. */
 const firstFree = () => 0;
 
 function playing(overrides: Partial<GameState> = {}): GameState {
@@ -30,7 +30,7 @@ function playing(overrides: Partial<GameState> = {}): GameState {
 }
 
 describe("createGame", () => {
-  it("legt eine Schlange der Startlänge in der Mitte an", () => {
+  it("places a snake of the initial length in the middle", () => {
     const state = createGame(20, 20, 3, firstFree);
 
     expect(state.width).toBe(20);
@@ -52,7 +52,7 @@ describe("createGame", () => {
     expect(state.gameOverReason).toBeNull();
   });
 
-  it("initialisiert den Zeitmodus mit vollem Countdown", () => {
+  it("initializes time mode with a full countdown", () => {
     const state = createGame(20, 20, 3, firstFree, "time_attack");
 
     expect(state.mode).toBe("time_attack");
@@ -68,7 +68,7 @@ describe("createGame", () => {
     expect(state.timeAttackDurationMs).toBe(120_000);
   });
 
-  it("lässt nicht zeitbasierte Modi ohne Countdown", () => {
+  it("leaves non-time-based modes without a countdown", () => {
     for (const mode of ["classic", "endless"] as const) {
       const state = createGame(20, 20, 3, firstFree, mode);
 
@@ -77,7 +77,7 @@ describe("createGame", () => {
     }
   });
 
-  it("platziert Futter nie auf der Schlange", () => {
+  it("never places food on the snake", () => {
     const state = createGame(20, 20, 3, firstFree);
 
     expect(state.food).not.toBeNull();
@@ -86,34 +86,34 @@ describe("createGame", () => {
     }
   });
 
-  it("respektiert eine abweichende Startlänge", () => {
+  it("respects a different initial length", () => {
     expect(createGame(20, 20, 5, firstFree).snake).toHaveLength(5);
   });
 
-  it("wirft RangeError, wenn width kleiner als initialLength + 1 ist", () => {
+  it("throws RangeError when width is less than initialLength + 1", () => {
     expect(() => createGame(3, 3, 3, firstFree)).toThrow(RangeError);
     expect(() => createGame(3, 3, 3, firstFree)).toThrow(
       /initialLength \+ 1/,
     );
   });
 
-  it("wirft RangeError bei initialLength < 1", () => {
+  it("throws RangeError for initialLength < 1", () => {
     expect(() => createGame(20, 20, 0, firstFree)).toThrow(RangeError);
   });
 
-  it("wirft RangeError bei nicht-ganzzahligen Maßen", () => {
+  it("throws RangeError for non-integer dimensions", () => {
     expect(() => createGame(20.5, 20, 3, firstFree)).toThrow(RangeError);
     expect(() => createGame(20, 20.5, 3, firstFree)).toThrow(RangeError);
     expect(() => createGame(20, 20, 2.5, firstFree)).toThrow(RangeError);
   });
 
-  it("wirft RangeError bei width oder height < 1", () => {
+  it("throws RangeError for width or height < 1", () => {
     expect(() => createGame(0, 20, 1, firstFree)).toThrow(RangeError);
     expect(() => createGame(20, 0, 1, firstFree)).toThrow(RangeError);
     expect(() => createGame(-1, 20, 1, firstFree)).toThrow(RangeError);
   });
 
-  it("platziert alle Segmente im Board und lässt Platz nach rechts", () => {
+  it("places all segments on the board and leaves room to the right", () => {
     const state = createGame(4, 4, 3, firstFree);
 
     for (const segment of state.snake) {
@@ -130,7 +130,7 @@ describe("createGame", () => {
     }
   });
 
-  it("startet auf kleinen Boards nicht direkt in die Wand", () => {
+  it("does not start straight into the wall on small boards", () => {
     const state = createGame(2, 2, 1, firstFree);
 
     expect(step({ ...state, status: "playing" }, firstFree).status).toBe(
@@ -138,7 +138,7 @@ describe("createGame", () => {
     );
   });
 
-  it("wirft RangeError für den alten Repro mit zu kurzem Board", () => {
+  it("throws RangeError for the old repro with a too-short board", () => {
     expect(() => createGame(2, 2, 3, () => 0.9)).toThrow(RangeError);
   });
 });
@@ -152,7 +152,7 @@ describe("advanceTime", () => {
     };
   }
 
-  it("reduziert im Zeitmodus die verbleibende Zeit", () => {
+  it("reduces the remaining time in time mode", () => {
     const state = timed({ timeRemainingMs: 5_000 });
 
     const next = advanceTime(state, 1_200);
@@ -162,7 +162,7 @@ describe("advanceTime", () => {
     expect(next.gameOverReason).toBeNull();
   });
 
-  it("klemmt bei 0 und beendet das Spiel wegen Zeitablauf", () => {
+  it("clamps at 0 and ends the game due to time running out", () => {
     const state = timed({ timeRemainingMs: 1_000 });
 
     const next = advanceTime(state, 2_500);
@@ -172,7 +172,7 @@ describe("advanceTime", () => {
     expect(next.gameOverReason).toBe("time");
   });
 
-  it("ignoriert elapsedMs von 0 oder negativ und verändert nichts", () => {
+  it("ignores elapsedMs of 0 or negative and changes nothing", () => {
     const state = timed({ timeRemainingMs: 5_000 });
 
     const afterZero = advanceTime(state, 0);
@@ -186,7 +186,7 @@ describe("advanceTime", () => {
   });
 
   it.each(["ready", "paused", "gameover", "won"] as const)(
-    "lässt die Zeit im Status %s unverändert",
+    "keeps the time unchanged in status %s",
     (status) => {
       const state = timed({ status, timeRemainingMs: 5_000 });
 
@@ -195,7 +195,7 @@ describe("advanceTime", () => {
   );
 
   it.each(["classic", "endless"] as const)(
-    "ignoriert den %s-Modus ohne Countdown",
+    "ignores the %s mode without a countdown",
     (mode) => {
       const state: GameState = {
         ...createGame(20, 20, 3, firstFree, mode),
@@ -206,7 +206,7 @@ describe("advanceTime", () => {
     },
   );
 
-  it("verändert den Ausgangszustand nicht", () => {
+  it("does not change the input state", () => {
     const state = timed({ timeRemainingMs: 5_000 });
 
     advanceTime(state, 1_200);
@@ -255,7 +255,7 @@ describe("advancePlayTime", () => {
 });
 
 describe("spawnFood", () => {
-  it("wählt bei RNG 0 die erste freie Zelle", () => {
+  it("picks the first free cell at RNG 0", () => {
     const snake = [
       { x: 0, y: 0 },
       { x: 1, y: 0 },
@@ -264,7 +264,7 @@ describe("spawnFood", () => {
     expect(spawnFood(snake, 3, 2, firstFree)).toEqual({ x: 2, y: 0 });
   });
 
-  it("wählt bei RNG nahe 1 die letzte freie Zelle", () => {
+  it("picks the last free cell at RNG near 1", () => {
     const snake = [
       { x: 0, y: 0 },
       { x: 1, y: 0 },
@@ -273,7 +273,7 @@ describe("spawnFood", () => {
     expect(spawnFood(snake, 3, 2, () => 0.999)).toEqual({ x: 2, y: 1 });
   });
 
-  it("liefert null, wenn das Board voll ist", () => {
+  it("returns null when the board is full", () => {
     const snake = [
       { x: 0, y: 0 },
       { x: 1, y: 0 },
@@ -284,7 +284,7 @@ describe("spawnFood", () => {
     expect(spawnFood(snake, 2, 2, firstFree)).toBeNull();
   });
 
-  it("wirft RangeError bei RNG außerhalb [0, 1)", () => {
+  it("throws RangeError for RNG outside [0, 1)", () => {
     const snake = [{ x: 0, y: 0 }];
 
     for (const value of [-0.1, 1, Number.NaN, Number.POSITIVE_INFINITY]) {
@@ -292,7 +292,7 @@ describe("spawnFood", () => {
     }
   });
 
-  it("akzeptiert RNG-Werte knapp unter 1", () => {
+  it("accepts RNG values just below 1", () => {
     const snake = [
       { x: 0, y: 0 },
       { x: 1, y: 0 },
@@ -303,7 +303,7 @@ describe("spawnFood", () => {
 });
 
 describe("movePoint", () => {
-  it("verschiebt einen Punkt in die angegebene Richtung", () => {
+  it("moves a point in the given direction", () => {
     expect(movePoint({ x: 3, y: 4 }, "up")).toEqual({ x: 3, y: 3 });
     expect(movePoint({ x: 3, y: 4 }, "down")).toEqual({ x: 3, y: 5 });
     expect(movePoint({ x: 3, y: 4 }, "left")).toEqual({ x: 2, y: 4 });
@@ -311,8 +311,8 @@ describe("movePoint", () => {
   });
 });
 
-describe("Kollisionen", () => {
-  it("erkennt Wände an allen vier Rändern", () => {
+describe("collisions", () => {
+  it("detects walls on all four edges", () => {
     expect(hitsWall({ x: -1, y: 0 }, 20, 20)).toBe(true);
     expect(hitsWall({ x: 0, y: -1 }, 20, 20)).toBe(true);
     expect(hitsWall({ x: 20, y: 0 }, 20, 20)).toBe(true);
@@ -320,7 +320,7 @@ describe("Kollisionen", () => {
     expect(hitsWall({ x: 0, y: 0 }, 20, 20)).toBe(false);
   });
 
-  it("erkennt eine Kollision mit dem eigenen Körper", () => {
+  it("detects a collision with its own body", () => {
     const body = [
       { x: 5, y: 5 },
       { x: 6, y: 5 },
@@ -331,7 +331,7 @@ describe("Kollisionen", () => {
   });
 });
 
-describe("Wandkollisionen in alle Richtungen", () => {
+describe("wall collisions in all directions", () => {
   it.each<{ direction: Direction; snake: Point[] }>([
     {
       direction: "right",
@@ -365,7 +365,7 @@ describe("Wandkollisionen in alle Richtungen", () => {
         { x: 10, y: 17 },
       ],
     },
-  ])("endet bei $direction an der Wand mit gameover", ({ direction, snake }) => {
+  ])("ends at the wall with gameover for $direction", ({ direction, snake }) => {
     const state = playing({ direction, snake });
 
     const next = step(state);
@@ -375,8 +375,8 @@ describe("Wandkollisionen in alle Richtungen", () => {
   });
 });
 
-describe("step ohne Fressen", () => {
-  it("bewegt die Schlange und behält die Länge", () => {
+describe("step without eating", () => {
+  it("moves the snake and keeps its length", () => {
     const next = step(playing());
 
     expect(next.snake).toEqual([
@@ -389,14 +389,14 @@ describe("step ohne Fressen", () => {
     expect(next.foodEaten).toBe(0);
   });
 
-  it("verändert den Ausgangszustand nicht", () => {
+  it("does not change the input state", () => {
     const state = playing();
     step(state);
 
     expect(state.snake[0]).toEqual({ x: 10, y: 10 });
   });
 
-  it("tut nichts, solange das Spiel nicht läuft", () => {
+  it("does nothing while the game is not running", () => {
     const ready = createGame(20, 20, 3, firstFree);
     expect(step(ready)).toBe(ready);
 
@@ -404,7 +404,7 @@ describe("step ohne Fressen", () => {
     expect(step(over)).toBe(over);
   });
 
-  it("beendet das Spiel an der Wand", () => {
+  it("ends the game at the wall", () => {
     const state = playing({
       score: 7,
       snake: [
@@ -423,7 +423,7 @@ describe("step ohne Fressen", () => {
     expect(next.food).toEqual(state.food);
   });
 
-  it("beendet das Spiel bei Kollision mit dem Körper", () => {
+  it("ends the game on collision with the body", () => {
     const state = playing({
       snake: [
         { x: 5, y: 5 },
@@ -437,7 +437,7 @@ describe("step ohne Fressen", () => {
     expect(step(state).status).toBe("gameover");
   });
 
-  it("erlaubt den Zug in die alte Schwanzzelle", () => {
+  it("allows moving into the old tail cell", () => {
     const state = playing({
       snake: [
         { x: 5, y: 5 },
@@ -454,7 +454,7 @@ describe("step ohne Fressen", () => {
   });
 });
 
-describe("step mit Futter", () => {
+describe("step with food", () => {
   function eating(): GameState {
     return playing({
       snake: [
@@ -466,7 +466,7 @@ describe("step mit Futter", () => {
     });
   }
 
-  it("verlängert die Schlange, ohne den Schwanz zu entfernen", () => {
+  it("grows the snake without removing the tail", () => {
     const next = step(eating(), firstFree);
 
     expect(next.snake).toEqual([
@@ -477,7 +477,7 @@ describe("step mit Futter", () => {
     ]);
   });
 
-  it("erhöht den Score und spawnt neues Futter", () => {
+  it("increases the score and spawns new food", () => {
     const next = step(eating(), firstFree);
 
     expect(next.score).toBe(1);
@@ -485,7 +485,7 @@ describe("step mit Futter", () => {
     expect(next.food).toEqual({ x: 0, y: 0 });
   });
 
-  it("erhöht foodEaten nur beim Fressen", () => {
+  it("increases foodEaten only when eating", () => {
     const eaten = step(eating(), firstFree);
     const moved = step(playing({ foodEaten: 4 }), firstFree);
 
@@ -493,7 +493,7 @@ describe("step mit Futter", () => {
     expect(moved.foodEaten).toBe(4);
   });
 
-  it("platziert neues Futter nie auf der Schlange", () => {
+  it("never places new food on the snake", () => {
     for (const value of [0, 0.25, 0.5, 0.75, 0.99]) {
       const next = step(eating(), () => value);
 
@@ -504,7 +504,7 @@ describe("step mit Futter", () => {
     }
   });
 
-  it("gewinnt, wenn die Schlange das ganze Board füllt", () => {
+  it("wins when the snake fills the whole board", () => {
     const state: GameState = {
       width: 2,
       height: 1,
@@ -534,7 +534,7 @@ describe("step mit Futter", () => {
     ]);
   });
 
-  it("gewinnt, wenn Futter auf der letzten freien Zelle liegt", () => {
+  it("wins when food is on the last free cell", () => {
     const state: GameState = {
       width: 2,
       height: 2,
@@ -566,7 +566,7 @@ describe("step mit Futter", () => {
   });
 });
 
-describe("step mit Zeitbonus", () => {
+describe("step with time bonus", () => {
   function eatingTimed(
     timeRemainingMs: number,
     timeAttackDurationMs: number = TIME_ATTACK_DURATION_MS,
@@ -584,20 +584,20 @@ describe("step mit Zeitbonus", () => {
     });
   }
 
-  it("gibt im Zeitmodus beim Fressen 3 Sekunden Bonus und einen Punkt", () => {
+  it("gives a 3-second bonus and one point when eating in time mode", () => {
     const next = step(eatingTimed(30_000), firstFree);
 
     expect(next.score).toBe(1);
     expect(next.timeRemainingMs).toBe(33_000);
   });
 
-  it("nutzt im Zeitangriff die gewählte Startdauer", () => {
+  it("uses the selected starting duration in time attack", () => {
     const next = step(eatingTimed(59_000, 90_000), firstFree);
 
     expect(next.timeRemainingMs).toBe(62_000);
   });
 
-  it("begrenzt den Bonus auf die maximale Zeitangriffsdauer", () => {
+  it("caps the bonus at the maximum time attack duration", () => {
     const next = step(eatingTimed(89_000), firstFree);
 
     expect(next.timeRemainingMs).toBe(TIME_ATTACK_DURATION_MS);
@@ -609,7 +609,7 @@ describe("step mit Zeitbonus", () => {
     expect(next.timeRemainingMs).toBe(120_000);
   });
 
-  it("gibt ohne Fressen keinen Bonus", () => {
+  it("gives no bonus without eating", () => {
     const state = playing({
       mode: "time_attack",
       timeRemainingMs: 30_000,
@@ -621,7 +621,7 @@ describe("step mit Zeitbonus", () => {
   });
 
   it.each(["classic", "endless"] as const)(
-    "lässt den %s-Modus ohne Countdown unverändert",
+    "leaves the %s mode unchanged without a countdown",
     (mode) => {
       const state = playing({
         mode,
@@ -641,7 +641,7 @@ describe("step mit Zeitbonus", () => {
     },
   );
 
-  it("verändert den Ausgangszustand nicht", () => {
+  it("does not change the input state", () => {
     const state = eatingTimed(30_000);
 
     step(state, firstFree);
@@ -652,13 +652,13 @@ describe("step mit Zeitbonus", () => {
 });
 
 describe("turn", () => {
-  it("ignoriert die Gegenrichtung der aktuellen Richtung", () => {
+  it("ignores the opposite of the current direction", () => {
     const state = playing();
 
     expect(turn(state, "left")).toBe(state);
   });
 
-  it("ignoriert einen sofortigen Richtungswechsel und bewegt sich weiter", () => {
+  it("ignores an immediate direction reversal and keeps moving", () => {
     const state = playing();
     const turned = turn(state, "left");
 
@@ -671,25 +671,25 @@ describe("turn", () => {
     expect(next.snake[0]).toEqual({ x: 11, y: 10 });
   });
 
-  it("ignoriert eine doppelte Richtung", () => {
+  it("ignores a duplicate direction", () => {
     const state = playing();
 
     expect(turn(state, "right")).toBe(state);
   });
 
-  it("ignoriert die Gegenrichtung der zuletzt geplanten Richtung", () => {
+  it("ignores the opposite of the last planned direction", () => {
     const state = turn(playing(), "up");
 
     expect(turn(state, "down")).toBe(state);
   });
 
-  it("plant zwei schnelle Eingaben in ihrer Reihenfolge", () => {
+  it("plans two quick inputs in their order", () => {
     const state = turn(turn(playing(), "up"), "left");
 
     expect(state.pendingDirections).toEqual(["up", "left"]);
   });
 
-  it("nimmt höchstens zwei geplante Richtungen auf", () => {
+  it("accepts at most two planned directions", () => {
     const state = turn(turn(turn(playing(), "up"), "left"), "up");
 
     expect(state.pendingDirections).toEqual(["up", "left"]);
@@ -697,7 +697,7 @@ describe("turn", () => {
   });
 
   it.each(["ready", "paused", "gameover", "won"] as const)(
-    "ignoriert Eingaben im Status %s",
+    "ignores input in status %s",
     (status) => {
       const state = playing({ status });
 
@@ -705,7 +705,7 @@ describe("turn", () => {
     },
   );
 
-  it("verändert den Ausgangszustand und seine Queue nicht", () => {
+  it("does not change the input state or its queue", () => {
     const state = playing();
 
     const next = turn(state, "up");
@@ -716,8 +716,8 @@ describe("turn", () => {
   });
 });
 
-describe("step mit Richtungs-Queue", () => {
-  it("verbraucht pro Tick genau eine geplante Richtung", () => {
+describe("step with direction queue", () => {
+  it("consumes exactly one planned direction per tick", () => {
     const planned = turn(turn(playing(), "up"), "left");
 
     const first = step(planned);
@@ -733,13 +733,13 @@ describe("step mit Richtungs-Queue", () => {
     expect(second.snake[0]).toEqual({ x: 9, y: 9 });
   });
 
-  it("tut nichts, solange das Spiel pausiert ist", () => {
+  it("does nothing while the game is paused", () => {
     const paused = playing({ status: "paused" });
 
     expect(step(paused)).toBe(paused);
   });
 
-  it("behält die ausgeführte Richtung bei einer Kollision", () => {
+  it("keeps the executed direction on a collision", () => {
     const state = playing({
       snake: [
         { x: 10, y: 0 },
@@ -760,7 +760,7 @@ describe("step mit Richtungs-Queue", () => {
 });
 
 describe("startPauseOrRestart", () => {
-  it("startet ein bereites Spiel, ohne Snake, Futter oder Score zu ändern", () => {
+  it("starts a ready game without changing snake, food, or score", () => {
     const ready = createGame(20, 20, 3, firstFree);
 
     const next = startPauseOrRestart(ready);
@@ -772,7 +772,7 @@ describe("startPauseOrRestart", () => {
     expect(next.pendingDirections).toEqual(ready.pendingDirections);
   });
 
-  it("pausiert ein laufendes Spiel", () => {
+  it("pauses a running game", () => {
     const state = playing();
 
     const next = startPauseOrRestart(state);
@@ -781,7 +781,7 @@ describe("startPauseOrRestart", () => {
     expect(next).not.toBe(state);
   });
 
-  it("verändert beim Pausieren den Ausgangszustand nicht", () => {
+  it("does not change the input state when pausing", () => {
     const state = playing();
     const snakeBefore = state.snake.map((segment) => ({ ...segment }));
 
@@ -794,7 +794,7 @@ describe("startPauseOrRestart", () => {
     expect(state.pendingDirections).toEqual([]);
   });
 
-  it("setzt ein pausiertes Spiel samt Queue fort", () => {
+  it("resumes a paused game with its queue", () => {
     const paused = playing({
       status: "paused",
       pendingDirections: ["up"],
@@ -806,7 +806,7 @@ describe("startPauseOrRestart", () => {
     expect(next.pendingDirections).toEqual(["up"]);
   });
 
-  it("startet nach gameover eine frische Runde", () => {
+  it("starts a fresh round after gameover", () => {
     const over = playing({
       status: "gameover",
       score: 7,
@@ -827,7 +827,7 @@ describe("startPauseOrRestart", () => {
     expect(next.food).toEqual({ x: 19, y: 19 });
   });
 
-  it("startet eine frische Zeitrunde mit vollem Countdown", () => {
+  it("starts a fresh time round with a full countdown", () => {
     const over = playing({
       status: "gameover",
       mode: "time_attack",
@@ -845,7 +845,7 @@ describe("startPauseOrRestart", () => {
     expect(next.gameOverReason).toBeNull();
   });
 
-  it("startet nach won eine frische Runde", () => {
+  it("starts a fresh round after won", () => {
     const won = playing({
       status: "won",
       score: 3,
@@ -860,7 +860,7 @@ describe("startPauseOrRestart", () => {
     expect(next.food).not.toBeNull();
   });
 
-  it("startet auf einem schmalen Board mit passender Startlänge neu", () => {
+  it("restarts on a narrow board with a matching initial length", () => {
     const state = createGame(3, 3, 2, firstFree);
 
     const next = startPauseOrRestart({ ...state, status: "gameover" }, firstFree);
@@ -869,7 +869,7 @@ describe("startPauseOrRestart", () => {
     expect(next.snake).toHaveLength(2);
   });
 
-  it("startet auf einem minimalen Board mit Länge 1 neu", () => {
+  it("restarts on a minimal board with length 1", () => {
     const state = createGame(2, 1, 1, firstFree);
 
     const next = startPauseOrRestart({ ...state, status: "won" }, firstFree);
@@ -878,7 +878,7 @@ describe("startPauseOrRestart", () => {
     expect(next.snake).toHaveLength(1);
   });
 
-  it("verwendet den injizierten RNG beim Neustart", () => {
+  it("uses the injected RNG on restart", () => {
     const over = playing({ status: "gameover" });
 
     const firstFreeNext = startPauseOrRestart(over, firstFree);
@@ -888,7 +888,7 @@ describe("startPauseOrRestart", () => {
     expect(lastFreeNext.food).toEqual({ x: 19, y: 19 });
   });
 
-  it("verändert den Ausgangszustand nicht", () => {
+  it("does not change the input state", () => {
     const over = playing({
       status: "gameover",
       score: 4,
