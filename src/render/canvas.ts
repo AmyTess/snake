@@ -8,7 +8,7 @@
   OVERLAY_TITLE_FONT_SIZE,
   THEME_COLORS,
   TIME_ATTACK_BONUS_MS,
-  TIME_ATTACK_MAX_MS,
+  TIME_ATTACK_DURATION_MS,
   UI_FONT_FAMILY,
 } from "../config";
 import type { GameMode, Language, Theme, ThemeColors } from "../config";
@@ -107,9 +107,12 @@ function statsLines(stats: OverlayStats | null, language: Language): string[] {
   ];
 }
 
-function timeAttackBonusLine(language: Language): string {
+function timeAttackBonusLine(
+  language: Language,
+  timeAttackDurationMs: number,
+): string {
   const bonusSeconds = TIME_ATTACK_BONUS_MS / 1000;
-  const maxSeconds = TIME_ATTACK_MAX_MS / 1000;
+  const maxSeconds = Math.round(timeAttackDurationMs / 1000);
   return MESSAGES[language].timeAttackReadyBonus
     .replace("{bonus}", String(bonusSeconds))
     .replace("{max}", String(maxSeconds));
@@ -122,6 +125,7 @@ export function overlayLines(
   mode: GameMode = "classic",
   stats: OverlayStats | null = null,
   language: Language = DEFAULT_LANGUAGE,
+  timeAttackDurationMs: number = TIME_ATTACK_DURATION_MS,
 ): string[] {
   const messages = MESSAGES[language];
 
@@ -130,7 +134,7 @@ export function overlayLines(
       if (mode === "time_attack") {
         return [
           messages.timeAttackReadyTitle,
-          timeAttackBonusLine(language),
+          timeAttackBonusLine(language, timeAttackDurationMs),
           `${messages.readyStart} - ${messages.readyMove}`,
         ];
       }
@@ -492,6 +496,7 @@ function drawOverlay(
     state.mode,
     stats,
     language,
+    state.timeAttackDurationMs ?? TIME_ATTACK_DURATION_MS,
   );
   if (lines.length === 0) {
     return;

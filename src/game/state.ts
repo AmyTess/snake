@@ -4,7 +4,6 @@ import {
   MAX_PENDING_DIRECTIONS,
   TIME_ATTACK_BONUS_MS,
   TIME_ATTACK_DURATION_MS,
-  TIME_ATTACK_MAX_MS,
 } from "../config";
 import type { GameMode } from "../config";
 import type { Direction, GameState, Point, Rng } from "./types";
@@ -82,6 +81,7 @@ export function createGame(
   initialLength: number = DEFAULT_INITIAL_LENGTH,
   rng: Rng = Math.random,
   mode: GameMode = DEFAULT_MODE,
+  timeAttackDurationMs: number = TIME_ATTACK_DURATION_MS,
 ): GameState {
   if (!Number.isInteger(width) || width < 1) {
     throw new RangeError(
@@ -101,6 +101,11 @@ export function createGame(
   if (width < initialLength + 1) {
     throw new RangeError(
       `width (${width}) muss mindestens initialLength + 1 (${initialLength + 1}) sein, damit die Schlange Platz nach rechts hat.`,
+    );
+  }
+  if (!Number.isFinite(timeAttackDurationMs) || timeAttackDurationMs <= 0) {
+    throw new RangeError(
+      `timeAttackDurationMs muss eine positive Zahl sein, erhalten: ${String(timeAttackDurationMs)}`,
     );
   }
 
@@ -134,7 +139,8 @@ export function createGame(
     elapsedPlayMs: 0,
     food,
     mode,
-    timeRemainingMs: mode === "time_attack" ? TIME_ATTACK_DURATION_MS : null,
+    timeRemainingMs: mode === "time_attack" ? timeAttackDurationMs : null,
+    timeAttackDurationMs: mode === "time_attack" ? timeAttackDurationMs : null,
     gameOverReason: null,
   };
 }
@@ -238,6 +244,7 @@ export function startPauseOrRestart(
         initialLength,
         rng,
         state.mode,
+        state.timeAttackDurationMs ?? TIME_ATTACK_DURATION_MS,
       );
     }
   }
@@ -299,11 +306,13 @@ export function step(state: GameState, rng: Rng = Math.random): GameState {
   const score = state.score + 1;
   const foodEaten = state.foodEaten + 1;
   const food = spawnFood(snake, state.width, state.height, rng);
+  const timeAttackMaxMs =
+    state.timeAttackDurationMs ?? TIME_ATTACK_DURATION_MS;
   const timeRemainingMs =
     state.timeRemainingMs === null
       ? null
       : Math.min(
-          TIME_ATTACK_MAX_MS,
+          timeAttackMaxMs,
           state.timeRemainingMs + TIME_ATTACK_BONUS_MS,
         );
   return {

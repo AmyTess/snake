@@ -79,7 +79,7 @@
           <ul class="rules">
             <li data-i18n="instructionsMove">Arrow keys or WASD control the snake.</li>
             <li data-i18n="instructionsEat">Eat food to grow and earn points.</li>
-            <li data-i18n="instructionsTimeAttack">Time attack: score as much as you can before time runs out. Eating food adds 3 seconds (up to 90s max).</li>
+            <li id="instructions-time-attack" data-i18n="instructionsTimeAttack">Time attack: score as much as you can before time runs out. Eating food adds 3 seconds (up to the selected duration max).</li>
             <li data-i18n="instructionsPause">Space or P pauses the game.</li>
             <li data-i18n="instructionsEnd">The game ends when you hit a wall or yourself.</li>
           </ul>
@@ -116,6 +116,21 @@
             <label>
               <input type="radio" name="mode" value="time_attack" />
               <span data-i18n="timeAttack">Time attack</span>
+            </label>
+          </fieldset>
+          <fieldset class="settings-group" id="time-attack-duration-group">
+            <legend data-i18n="timeAttackDuration">Time attack duration</legend>
+            <label>
+              <input type="radio" name="time-attack-duration" value="60" />
+              <span>60s</span>
+            </label>
+            <label>
+              <input type="radio" name="time-attack-duration" value="90" />
+              <span>90s</span>
+            </label>
+            <label>
+              <input type="radio" name="time-attack-duration" value="120" />
+              <span>120s</span>
             </label>
           </fieldset>
           <fieldset class="settings-group">

@@ -3,7 +3,6 @@ import {
   DEFAULT_INITIAL_LENGTH,
   MAX_PENDING_DIRECTIONS,
   TIME_ATTACK_DURATION_MS,
-  TIME_ATTACK_MAX_MS,
 } from "../src/config";
 import {
   advancePlayTime,
@@ -58,7 +57,15 @@ describe("createGame", () => {
 
     expect(state.mode).toBe("time_attack");
     expect(state.timeRemainingMs).toBe(TIME_ATTACK_DURATION_MS);
+    expect(state.timeAttackDurationMs).toBe(TIME_ATTACK_DURATION_MS);
     expect(state.gameOverReason).toBeNull();
+  });
+
+  it("uses a selected time attack duration for the initial countdown", () => {
+    const state = createGame(20, 20, 3, firstFree, "time_attack", 120_000);
+
+    expect(state.timeRemainingMs).toBe(120_000);
+    expect(state.timeAttackDurationMs).toBe(120_000);
   });
 
   it("lässt nicht zeitbasierte Modi ohne Countdown", () => {
@@ -511,6 +518,7 @@ describe("step mit Futter", () => {
       food: { x: 0, y: 0 },
       mode: "classic",
       timeRemainingMs: null,
+      timeAttackDurationMs: null,
       gameOverReason: null,
     };
 
@@ -544,6 +552,7 @@ describe("step mit Futter", () => {
       food: { x: 0, y: 1 },
       mode: "classic",
       timeRemainingMs: null,
+      timeAttackDurationMs: null,
       gameOverReason: null,
     };
 
@@ -558,10 +567,14 @@ describe("step mit Futter", () => {
 });
 
 describe("step mit Zeitbonus", () => {
-  function eatingTimed(timeRemainingMs: number): GameState {
+  function eatingTimed(
+    timeRemainingMs: number,
+    timeAttackDurationMs: number = TIME_ATTACK_DURATION_MS,
+  ): GameState {
     return playing({
       mode: "time_attack",
       timeRemainingMs,
+      timeAttackDurationMs,
       snake: [
         { x: 10, y: 10 },
         { x: 9, y: 10 },
@@ -578,8 +591,8 @@ describe("step mit Zeitbonus", () => {
     expect(next.timeRemainingMs).toBe(33_000);
   });
 
-  it("gibt beim Fressen Bonuszeit über die 60s-Startdauer hinaus", () => {
-    const next = step(eatingTimed(59_000), firstFree);
+  it("nutzt im Zeitangriff die gewählte Startdauer", () => {
+    const next = step(eatingTimed(59_000, 90_000), firstFree);
 
     expect(next.timeRemainingMs).toBe(62_000);
   });
@@ -587,7 +600,13 @@ describe("step mit Zeitbonus", () => {
   it("begrenzt den Bonus auf die maximale Zeitangriffsdauer", () => {
     const next = step(eatingTimed(89_000), firstFree);
 
-    expect(next.timeRemainingMs).toBe(TIME_ATTACK_MAX_MS);
+    expect(next.timeRemainingMs).toBe(TIME_ATTACK_DURATION_MS);
+  });
+
+  it("caps the bonus at the selected time attack duration", () => {
+    const next = step(eatingTimed(119_000, 120_000), firstFree);
+
+    expect(next.timeRemainingMs).toBe(120_000);
   });
 
   it("gibt ohne Fressen keinen Bonus", () => {
@@ -813,6 +832,7 @@ describe("startPauseOrRestart", () => {
       status: "gameover",
       mode: "time_attack",
       timeRemainingMs: 0,
+      timeAttackDurationMs: 90_000,
       gameOverReason: "time",
     });
 
@@ -820,7 +840,8 @@ describe("startPauseOrRestart", () => {
 
     expect(next.status).toBe("ready");
     expect(next.mode).toBe("time_attack");
-    expect(next.timeRemainingMs).toBe(TIME_ATTACK_DURATION_MS);
+    expect(next.timeRemainingMs).toBe(90_000);
+    expect(next.timeAttackDurationMs).toBe(90_000);
     expect(next.gameOverReason).toBeNull();
   });
 

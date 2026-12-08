@@ -36,5 +36,7 @@ export interface GameState {
   mode: GameMode;
   /** Countdown in timed modes, `null` in classic and endless. */
   timeRemainingMs: number | null;
+  /** Selected Time Attack cap for this run; `null` outside time attack. */
+  timeAttackDurationMs: number | null;
   gameOverReason: GameOverReason;
 }

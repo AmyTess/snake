@@ -7,8 +7,16 @@ import {
   DEFAULT_INITIAL_LENGTH,
   MAX_FRAME_MS,
   MAX_PLAYER_NAME_LENGTH,
+  TIME_ATTACK_BONUS_MS,
+  timeAttackDurationMs,
 } from "./config";
-import type { GameMode, Language, Tempo, Theme } from "./config";
+import type {
+  GameMode,
+  Language,
+  Tempo,
+  Theme,
+  TimeAttackDurationSeconds,
+} from "./config";
 import {
   advancePlayTime,
   advanceTime,
@@ -43,18 +51,21 @@ import {
   isMode,
   isTempo,
   isTheme,
+  isTimeAttackDuration,
   loadLanguage,
   loadMode,
   loadMusicVolume,
   loadSoundVolume,
   loadTempo,
   loadTheme,
+  loadTimeAttackDuration,
   saveLanguage,
   saveMode,
   saveMusicVolume,
   saveSoundVolume,
   saveTempo,
   saveTheme,
+  saveTimeAttackDuration,
 } from "./settings";
 import { playEatSound, playRecordSound } from "./sound";
 import type { StorageLike } from "./storage";
@@ -99,6 +110,9 @@ const soundVolumeInput = requireElement<HTMLInputElement>("#sound-volume");
 const musicVolumeInput = requireElement<HTMLInputElement>("#music-volume");
 const soundVolumeValue = requireElement<HTMLElement>("#sound-volume-value");
 const musicVolumeValue = requireElement<HTMLElement>("#music-volume-value");
+const timeAttackDurationGroup = requireElement<HTMLElement>(
+  "#time-attack-duration-group",
+);
 
 playerNameInput.maxLength = MAX_PLAYER_NAME_LENGTH;
 
@@ -119,6 +133,8 @@ const storage = getStorage();
 let highscore = loadHighscore(storage);
 let tempo: Tempo = loadTempo(storage);
 let mode: GameMode = loadMode(storage);
+let timeAttackDurationSeconds: TimeAttackDurationSeconds =
+  loadTimeAttackDuration(storage);
 let language: Language = loadLanguage(storage);
 let theme: Theme = loadTheme(storage);
 let soundVolume = loadSoundVolume(storage);
@@ -131,6 +147,7 @@ function createFreshGame(): GameState {
     DEFAULT_INITIAL_LENGTH,
     Math.random,
     mode,
+    timeAttackDurationMs(timeAttackDurationSeconds),
   );
 }
 
@@ -167,6 +184,16 @@ function applyLanguage(value: Language): void {
     if (key !== undefined && isMessageKey(key)) {
       element.textContent = messages[key];
     }
+  }
+
+  const instructionsTimeAttack = document.querySelector<HTMLElement>(
+    "#instructions-time-attack",
+  );
+  if (instructionsTimeAttack !== null) {
+    const bonusSeconds = TIME_ATTACK_BONUS_MS / 1000;
+    instructionsTimeAttack.textContent = messages.instructionsTimeAttack
+      .replace("{bonus}", String(bonusSeconds))
+      .replace("{max}", String(timeAttackDurationSeconds));
   }
 
   for (const element of document.querySelectorAll<HTMLElement>(
@@ -453,6 +480,10 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
   });
 }
 
+function syncTimeAttackDurationVisibility(): void {
+  timeAttackDurationGroup.hidden = mode !== "time_attack";
+}
+
 function applyMode(value: string): void {
   if (!isMode(value)) {
     return;
@@ -460,6 +491,7 @@ function applyMode(value: string): void {
 
   mode = value;
   saveMode(storage, mode);
+  syncTimeAttackDurationVisibility();
 }
 
 for (const input of document.querySelectorAll<HTMLInputElement>(
@@ -469,6 +501,30 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
   input.addEventListener("change", () => {
     if (input.checked) {
       applyMode(input.value);
+    }
+  });
+}
+
+syncTimeAttackDurationVisibility();
+
+function applyTimeAttackDuration(value: string): void {
+  const parsed = Number(value);
+  if (!isTimeAttackDuration(parsed)) {
+    return;
+  }
+
+  timeAttackDurationSeconds = parsed;
+  saveTimeAttackDuration(storage, timeAttackDurationSeconds);
+  applyLanguage(language);
+}
+
+for (const input of document.querySelectorAll<HTMLInputElement>(
+  "input[name='time-attack-duration']",
+)) {
+  input.checked = Number(input.value) === timeAttackDurationSeconds;
+  input.addEventListener("change", () => {
+    if (input.checked) {
+      applyTimeAttackDuration(input.value);
     }
   });
 }

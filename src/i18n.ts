@@ -1,11 +1,4 @@
-import {
-  TIME_ATTACK_BONUS_MS,
-  TIME_ATTACK_MAX_MS,
-} from "./config";
 import type { Language } from "./config";
-
-const TIME_ATTACK_BONUS_SECONDS = TIME_ATTACK_BONUS_MS / 1000;
-const TIME_ATTACK_MAX_SECONDS = TIME_ATTACK_MAX_MS / 1000;
 
 /** All user-visible text, grouped by screen. */
 export interface Messages {
@@ -57,6 +50,7 @@ export interface Messages {
   classic: string;
   endless: string;
   timeAttack: string;
+  timeAttackDuration: string;
   audio: string;
   soundEffects: string;
   titleMusic: string;
@@ -121,7 +115,8 @@ export const MESSAGES: Record<Language, Messages> = {
 
     instructionsMove: "Arrow keys or WASD control the snake.",
     instructionsEat: "Eat food to grow and earn points.",
-    instructionsTimeAttack: `Time attack: score as much as you can before time runs out. Eating food adds ${TIME_ATTACK_BONUS_SECONDS} seconds (up to ${TIME_ATTACK_MAX_SECONDS}s max).`,
+    instructionsTimeAttack:
+      "Time attack: score as much as you can before time runs out. Eating food adds {bonus} seconds (up to {max}s max).",
     instructionsPause: "Space or P pauses the game.",
     instructionsEnd: "The game ends when you hit a wall or yourself.",
 
@@ -133,6 +128,7 @@ export const MESSAGES: Record<Language, Messages> = {
     classic: "Classic",
     endless: "Endless",
     timeAttack: "Time attack",
+    timeAttackDuration: "Time attack duration",
     audio: "Audio",
     soundEffects: "Sound effects",
     titleMusic: "Title music",
@@ -193,7 +189,8 @@ export const MESSAGES: Record<Language, Messages> = {
 
     instructionsMove: "Pfeiltasten oder WASD steuern die Schlange.",
     instructionsEat: "Iss Futter, um zu wachsen und Punkte zu sammeln.",
-    instructionsTimeAttack: `Zeitangriff: Sammle so viele Punkte wie möglich, bevor die Zeit abläuft. Futter bringt ${TIME_ATTACK_BONUS_SECONDS} Sekunden (maximal ${TIME_ATTACK_MAX_SECONDS} s).`,
+    instructionsTimeAttack:
+      "Zeitangriff: Sammle so viele Punkte wie möglich, bevor die Zeit abläuft. Futter bringt {bonus} Sekunden (maximal {max} s).",
     instructionsPause: "Leertaste oder P pausiert das Spiel.",
     instructionsEnd: "Das Spiel endet, wenn du eine Wand oder dich selbst triffst.",
 
@@ -205,6 +202,7 @@ export const MESSAGES: Record<Language, Messages> = {
     classic: "Klassisch",
     endless: "Endlos",
     timeAttack: "Zeitangriff",
+    timeAttackDuration: "Zeitangriff-Dauer",
     audio: "Audio",
     soundEffects: "Soundeffekte",
     titleMusic: "Titelmusik",

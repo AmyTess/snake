@@ -11,8 +11,8 @@ When an item is shipped, mark it as done (`[x]`) and keep it in the list.
   - [x] Classic (current default gameplay)
   - [x] Endless (no speed-up)
   - [x] Time attack
-    - [x] Time bonus per eaten food in Time attack (+3s, capped at 90s)
-    - [ ] Configurable Time attack duration (60/90/120s)
+    - [x] Time bonus per eaten food in Time attack (+3s, capped at selected duration)
+    - [x] Configurable Time attack duration (60/90/120s)
     - [ ] Optional bonus food (extra time/points)
 
 ## Controls & UX
