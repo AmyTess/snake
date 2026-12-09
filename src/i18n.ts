@@ -51,6 +51,10 @@ export interface Messages {
   endless: string;
   timeAttack: string;
   timeAttackDuration: string;
+  boardSize: string;
+  small: string;
+  mediumSize: string;
+  large: string;
   audio: string;
   soundEffects: string;
   titleMusic: string;
@@ -130,6 +134,10 @@ export const MESSAGES: Record<Language, Messages> = {
     endless: "Endless",
     timeAttack: "Time attack",
     timeAttackDuration: "Time attack duration",
+    boardSize: "Board size",
+    small: "Small (16x16)",
+    mediumSize: "Medium (20x20)",
+    large: "Large (24x24)",
     audio: "Audio",
     soundEffects: "Sound effects",
     titleMusic: "Title music",
@@ -205,6 +213,10 @@ export const MESSAGES: Record<Language, Messages> = {
     endless: "Endlos",
     timeAttack: "Zeitangriff",
     timeAttackDuration: "Zeitangriff-Dauer",
+    boardSize: "Spielfeldgröße",
+    small: "Klein (16x16)",
+    mediumSize: "Mittel (20x20)",
+    large: "Groß (24x24)",
     audio: "Audio",
     soundEffects: "Soundeffekte",
     titleMusic: "Titelmusik",

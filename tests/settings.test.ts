@@ -1,10 +1,12 @@
 ﻿import { describe, expect, it } from "vitest";
 import {
+  isBoardSize,
   isLanguage,
   isMode,
   isTempo,
   isTheme,
   isTimeAttackDuration,
+  loadBoardSize,
   loadLanguage,
   loadMode,
   loadMusicVolume,
@@ -12,6 +14,7 @@ import {
   loadTempo,
   loadTheme,
   loadTimeAttackDuration,
+  saveBoardSize,
   saveLanguage,
   saveMode,
   saveMusicVolume,
@@ -487,5 +490,77 @@ describe("saveMusicVolume", () => {
     };
 
     expect(() => saveMusicVolume(storage, 0)).not.toThrow();
+  });
+});
+
+describe("loadBoardSize", () => {
+  it("defaults to medium when no value is stored", () => {
+    expect(loadBoardSize(createStorage())).toBe("medium");
+  });
+
+  it("reads a valid board size", () => {
+    expect(loadBoardSize(createStorage({ "snake.board-size": "small" }))).toBe("small");
+    expect(loadBoardSize(createStorage({ "snake.board-size": "medium" }))).toBe("medium");
+    expect(loadBoardSize(createStorage({ "snake.board-size": "large" }))).toBe("large");
+  });
+
+  it("falls back to medium for broken values", () => {
+    expect(loadBoardSize(createStorage({ "snake.board-size": "huge" }))).toBe("medium");
+    expect(loadBoardSize(createStorage({ "snake.board-size": "" }))).toBe("medium");
+  });
+
+  it("returns medium when getItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        throw new Error("Storage blocked");
+      },
+      setItem(): void {},
+    };
+
+    expect(loadBoardSize(storage)).toBe("medium");
+  });
+});
+
+describe("saveBoardSize", () => {
+  it("writes the board size and reads it back", () => {
+    const storage = createStorage();
+
+    saveBoardSize(storage, "small");
+
+    expect(storage.values.get("snake.board-size")).toBe("small");
+    expect(loadBoardSize(storage)).toBe("small");
+  });
+
+  it("stores large", () => {
+    const storage = createStorage();
+
+    saveBoardSize(storage, "large");
+
+    expect(storage.values.get("snake.board-size")).toBe("large");
+    expect(loadBoardSize(storage)).toBe("large");
+  });
+
+  it("does not throw when setItem throws", () => {
+    const storage: StorageLike = {
+      getItem(): string | null {
+        return null;
+      },
+      setItem(): void {
+        throw new Error("Storage blocked");
+      },
+    };
+
+    expect(() => saveBoardSize(storage, "large")).not.toThrow();
+  });
+});
+
+describe("isBoardSize", () => {
+  it("recognizes only allowed board sizes", () => {
+    expect(isBoardSize("small")).toBe(true);
+    expect(isBoardSize("medium")).toBe(true);
+    expect(isBoardSize("large")).toBe(true);
+    expect(isBoardSize("huge")).toBe(false);
+    expect(isBoardSize("20x20")).toBe(false);
+    expect(isBoardSize("")).toBe(false);
   });
 });

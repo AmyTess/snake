@@ -1,8 +1,7 @@
 ﻿import "./style.css";
 import { unlockAudio } from "./audio";
 import {
-  BOARD_HEIGHT,
-  BOARD_WIDTH,
+  BOARD_SIZES,
   DEFAULT_CELL_SIZE,
   DEFAULT_INITIAL_LENGTH,
   MAX_FRAME_MS,
@@ -11,6 +10,7 @@ import {
   timeAttackDurationMs,
 } from "./config";
 import type {
+  BoardSize,
   GameMode,
   Language,
   Tempo,
@@ -48,11 +48,13 @@ import {
   formatDurationMs,
 } from "./render/canvas";
 import {
+  isBoardSize,
   isLanguage,
   isMode,
   isTempo,
   isTheme,
   isTimeAttackDuration,
+  loadBoardSize,
   loadLanguage,
   loadMode,
   loadMusicVolume,
@@ -60,6 +62,7 @@ import {
   loadTempo,
   loadTheme,
   loadTimeAttackDuration,
+  saveBoardSize,
   saveLanguage,
   saveMode,
   saveMusicVolume,
@@ -136,15 +139,17 @@ let tempo: Tempo = loadTempo(storage);
 let mode: GameMode = loadMode(storage);
 let timeAttackDurationSeconds: TimeAttackDurationSeconds =
   loadTimeAttackDuration(storage);
+let boardSize: BoardSize = loadBoardSize(storage);
 let language: Language = loadLanguage(storage);
 let theme: Theme = loadTheme(storage);
 let soundVolume = loadSoundVolume(storage);
 let musicVolume = loadMusicVolume(storage);
 
 function createFreshGame(): GameState {
+  const { width, height } = BOARD_SIZES[boardSize];
   return createGame(
-    BOARD_WIDTH,
-    BOARD_HEIGHT,
+    width,
+    height,
     DEFAULT_INITIAL_LENGTH,
     Math.random,
     mode,
@@ -158,8 +163,12 @@ let pendingScore: number | null = null;
 // Best score of the current page session. RAM only, so a reload resets it.
 let bestScoreThisSession = 0;
 
-const { width, height } = canvasSize(state);
-let ctx = fitCanvas(canvas, width, height);
+let ctx = fitCanvas(canvas, canvasSize(state).width, canvasSize(state).height);
+
+function refitCanvasToState(): void {
+  const size = canvasSize(state);
+  ctx = fitCanvas(canvas, size.width, size.height);
+}
 
 function render(): void {
   draw(ctx, state, highscore, DEFAULT_CELL_SIZE, language, theme);
@@ -332,6 +341,7 @@ function discardScore(): void {
 function startNewGame(): void {
   state = createFreshGame();
   state = startPauseOrRestart(state);
+  refitCanvasToState();
   showScreen("none");
 
   // Unlock audio inside a user action so the browser allows playback.
@@ -365,6 +375,7 @@ function resumeGame(): void {
 
 function backToMenu(): void {
   state = createFreshGame();
+  refitCanvasToState();
   showScreen("main");
   render();
 }
@@ -530,6 +541,26 @@ for (const input of document.querySelectorAll<HTMLInputElement>(
   });
 }
 
+function applyBoardSizeSetting(value: string): void {
+  if (!isBoardSize(value)) {
+    return;
+  }
+
+  boardSize = value;
+  saveBoardSize(storage, boardSize);
+}
+
+for (const input of document.querySelectorAll<HTMLInputElement>(
+  "input[name='board-size']",
+)) {
+  input.checked = input.value === boardSize;
+  input.addEventListener("change", () => {
+    if (input.checked) {
+      applyBoardSizeSetting(input.value);
+    }
+  });
+}
+
 function applyLanguageSetting(value: string): void {
   if (!isLanguage(value)) {
     return;
@@ -631,7 +662,7 @@ window.addEventListener("pointerdown", handleFirstGesture);
 window.addEventListener("keydown", handleFirstGesture);
 
 window.addEventListener("resize", () => {
-  ctx = fitCanvas(canvas, width, height);
+  refitCanvasToState();
   render();
 });
 

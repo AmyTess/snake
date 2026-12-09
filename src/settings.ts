@@ -1,4 +1,5 @@
 ﻿import type {
+  BoardSize,
   GameMode,
   Language,
   Tempo,
@@ -6,6 +7,7 @@
   TimeAttackDurationSeconds,
 } from "./config";
 import {
+  DEFAULT_BOARD_SIZE,
   DEFAULT_LANGUAGE,
   DEFAULT_MODE,
   DEFAULT_THEME,
@@ -18,6 +20,7 @@ import type { StorageLike } from "./storage";
 const TEMPO_KEY = "snake.tempo";
 const MODE_KEY = "snake.mode";
 const TIME_ATTACK_DURATION_KEY = "snake.time-attack-duration";
+const BOARD_SIZE_KEY = "snake.board-size";
 const LANGUAGE_KEY = "snake.language";
 const THEME_KEY = "snake.theme";
 const SOUND_KEY = "snake.sound";
@@ -87,6 +90,23 @@ export function saveTimeAttackDuration(
   durationSeconds: TimeAttackDurationSeconds,
 ): void {
   writeItem(storage, TIME_ATTACK_DURATION_KEY, String(durationSeconds));
+}
+
+export function isBoardSize(value: string): value is BoardSize {
+  return value === "small" || value === "medium" || value === "large";
+}
+
+export function loadBoardSize(storage: StorageLike): BoardSize {
+  const raw = readItem(storage, BOARD_SIZE_KEY);
+  if (raw === null || !isBoardSize(raw)) {
+    return DEFAULT_BOARD_SIZE;
+  }
+
+  return raw;
+}
+
+export function saveBoardSize(storage: StorageLike, boardSize: BoardSize): void {
+  writeItem(storage, BOARD_SIZE_KEY, boardSize);
 }
 
 export function isLanguage(value: string): value is Language {
