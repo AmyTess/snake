@@ -20,7 +20,7 @@ When an item is shipped, mark it as done (`[x]`) and keep it in the list.
 - [ ] Touch/swipe controls for mobile.
 - [ ] Gamepad support (Gamepad API).
 - [ ] Optional key remapping.
-- [ ] Pause/start countdown to avoid instant collisions.
+- [x] Pause/start countdown to avoid instant collisions.
 - [ ] Safe start after pause (brief freeze/invulnerability hint) as alternative to countdown.
 
 ## Audio
