@@ -335,6 +335,28 @@ describe("overlayLines", () => {
     expect(overlayLines("playing")).toEqual([]);
   });
 
+  it("shows the remaining seconds during the countdown", () => {
+    expect(
+      overlayLines("countdown", null, "classic", null, "en", 60_000, 2_300),
+    ).toEqual(["3", "Get ready"]);
+    expect(
+      overlayLines("countdown", null, "classic", null, "en", 60_000, 2_000),
+    ).toEqual(["2", "Get ready"]);
+    expect(
+      overlayLines("countdown", null, "classic", null, "en", 60_000, 1),
+    ).toEqual(["1", "Get ready"]);
+  });
+
+  it("shows three seconds by default when no countdown value is given", () => {
+    expect(overlayLines("countdown")).toEqual(["3", "Get ready"]);
+  });
+
+  it("shows the countdown in German", () => {
+    expect(
+      overlayLines("countdown", null, "classic", null, "de", 60_000, 2_300),
+    ).toEqual(["3", "Mach dich bereit"]);
+  });
+
   it("shows the time attack goal and rules before the round starts", () => {
     expect(overlayLines("ready", null, "time_attack")).toEqual([
       "Time attack: score before time runs out",

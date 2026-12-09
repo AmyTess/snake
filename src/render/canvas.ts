@@ -6,6 +6,7 @@
   MIN_OVERLAY_TITLE_FONT_SIZE,
   OVERLAY_DETAIL_FONT,
   OVERLAY_TITLE_FONT_SIZE,
+  START_COUNTDOWN_MS,
   THEME_COLORS,
   TIME_ATTACK_BONUS_MS,
   TIME_ATTACK_DURATION_MS,
@@ -126,6 +127,7 @@ export function overlayLines(
   stats: OverlayStats | null = null,
   language: Language = DEFAULT_LANGUAGE,
   timeAttackDurationMs: number = TIME_ATTACK_DURATION_MS,
+  countdownRemainingMs: number | null = null,
 ): string[] {
   const messages = MESSAGES[language];
 
@@ -139,6 +141,13 @@ export function overlayLines(
         ];
       }
       return [messages.readyStart, messages.readyMove];
+    case "countdown": {
+      const seconds = Math.max(
+        1,
+        Math.ceil((countdownRemainingMs ?? START_COUNTDOWN_MS) / 1000),
+      );
+      return [String(seconds), messages.getReady];
+    }
     case "paused":
       return [messages.paused, messages.pausedContinue];
     case "gameover": {
@@ -497,6 +506,7 @@ function drawOverlay(
     stats,
     language,
     state.timeAttackDurationMs ?? TIME_ATTACK_DURATION_MS,
+    state.countdownRemainingMs,
   );
   if (lines.length === 0) {
     return;

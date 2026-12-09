@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_INITIAL_LENGTH,
   MAX_PENDING_DIRECTIONS,
+  START_COUNTDOWN_MS,
   TIME_ATTACK_DURATION_MS,
 } from "../src/config";
 import {
+  advanceCountdown,
   advancePlayTime,
   advanceTime,
   createGame,
@@ -43,6 +45,7 @@ describe("createGame", () => {
     expect(state.direction).toBe("right");
     expect(state.pendingDirections).toEqual([]);
     expect(state.status).toBe("ready");
+    expect(state.countdownRemainingMs).toBeNull();
     expect(state.score).toBe(0);
     expect(state.foodEaten).toBe(0);
     expect(state.elapsedPlayMs).toBe(0);
@@ -185,7 +188,7 @@ describe("advanceTime", () => {
     expect(state.gameOverReason).toBeNull();
   });
 
-  it.each(["ready", "paused", "gameover", "won"] as const)(
+  it.each(["ready", "countdown", "paused", "gameover", "won"] as const)(
     "keeps the time unchanged in status %s",
     (status) => {
       const state = timed({ status, timeRemainingMs: 5_000 });
@@ -235,7 +238,7 @@ describe("advancePlayTime", () => {
     expect(state.elapsedPlayMs).toBe(1_000);
   });
 
-  it.each(["ready", "paused", "gameover", "won"] as const)(
+  it.each(["ready", "countdown", "paused", "gameover", "won"] as const)(
     "keeps the play time in the status %s unchanged",
     (status) => {
       const state = playing({ status, elapsedPlayMs: 1_000 });
@@ -251,6 +254,72 @@ describe("advancePlayTime", () => {
 
     expect(state.elapsedPlayMs).toBe(1_000);
     expect(state.status).toBe("playing");
+  });
+});
+
+describe("advanceCountdown", () => {
+  function countingDown(
+    countdownRemainingMs: number = START_COUNTDOWN_MS,
+  ): GameState {
+    return playing({ status: "countdown", countdownRemainingMs });
+  }
+
+  it("counts down while in the countdown status", () => {
+    const state = countingDown(2_500);
+
+    const next = advanceCountdown(state, 1_000);
+
+    expect(next.countdownRemainingMs).toBe(1_500);
+    expect(next.status).toBe("countdown");
+  });
+
+  it("starts playing when the countdown reaches zero", () => {
+    const state = countingDown(1_000);
+
+    const next = advanceCountdown(state, 1_000);
+
+    expect(next.status).toBe("playing");
+    expect(next.countdownRemainingMs).toBeNull();
+  });
+
+  it("starts playing when the elapsed time overshoots the countdown", () => {
+    const state = countingDown(500);
+
+    const next = advanceCountdown(state, 2_000);
+
+    expect(next.status).toBe("playing");
+    expect(next.countdownRemainingMs).toBeNull();
+  });
+
+  it("ignores elapsedMs of 0 or negative and changes nothing", () => {
+    const state = countingDown();
+
+    expect(advanceCountdown(state, 0)).toBe(state);
+    expect(advanceCountdown(state, -250)).toBe(state);
+  });
+
+  it.each(["ready", "playing", "paused", "gameover", "won"] as const)(
+    "does nothing in status %s",
+    (status) => {
+      const state = playing({ status, countdownRemainingMs: 2_000 });
+
+      expect(advanceCountdown(state, 1_000)).toBe(state);
+    },
+  );
+
+  it("does nothing when no countdown is running", () => {
+    const state = playing({ status: "countdown", countdownRemainingMs: null });
+
+    expect(advanceCountdown(state, 1_000)).toBe(state);
+  });
+
+  it("does not mutate the input state", () => {
+    const state = countingDown(2_500);
+
+    advanceCountdown(state, 1_000);
+
+    expect(state.countdownRemainingMs).toBe(2_500);
+    expect(state.status).toBe("countdown");
   });
 });
 
@@ -512,6 +581,7 @@ describe("step with food", () => {
       direction: "left",
       pendingDirections: [],
       status: "playing",
+      countdownRemainingMs: null,
       score: 0,
       foodEaten: 0,
       elapsedPlayMs: 0,
@@ -546,6 +616,7 @@ describe("step with food", () => {
       direction: "down",
       pendingDirections: [],
       status: "playing",
+      countdownRemainingMs: null,
       score: 0,
       foodEaten: 0,
       elapsedPlayMs: 0,
@@ -696,6 +767,15 @@ describe("turn", () => {
     expect(state.pendingDirections).toHaveLength(MAX_PENDING_DIRECTIONS);
   });
 
+  it("accepts a direction change during countdown so the player can prepare", () => {
+    const state = playing({ status: "countdown", countdownRemainingMs: 2_000 });
+
+    const next = turn(state, "up");
+
+    expect(next.status).toBe("countdown");
+    expect(next.pendingDirections).toEqual(["up"]);
+  });
+
   it.each(["ready", "paused", "gameover", "won"] as const)(
     "ignores input in status %s",
     (status) => {
@@ -760,25 +840,39 @@ describe("step with direction queue", () => {
 });
 
 describe("startPauseOrRestart", () => {
-  it("starts a ready game without changing snake, food, or score", () => {
+  it("starts the countdown for a ready game without changing snake, food, or score", () => {
     const ready = createGame(20, 20, 3, firstFree);
 
     const next = startPauseOrRestart(ready);
 
-    expect(next.status).toBe("playing");
+    expect(next.status).toBe("countdown");
+    expect(next.countdownRemainingMs).toBe(START_COUNTDOWN_MS);
     expect(next.snake).toEqual(ready.snake);
     expect(next.food).toEqual(ready.food);
     expect(next.score).toBe(ready.score);
     expect(next.pendingDirections).toEqual(ready.pendingDirections);
   });
 
-  it("pauses a running game", () => {
+  it("pauses a running game and clears any countdown", () => {
     const state = playing();
 
     const next = startPauseOrRestart(state);
 
     expect(next.status).toBe("paused");
+    expect(next.countdownRemainingMs).toBeNull();
     expect(next).not.toBe(state);
+  });
+
+  it("cancels a running countdown when pausing", () => {
+    const state = playing({
+      status: "countdown",
+      countdownRemainingMs: 2_000,
+    });
+
+    const next = startPauseOrRestart(state);
+
+    expect(next.status).toBe("paused");
+    expect(next.countdownRemainingMs).toBeNull();
   });
 
   it("does not change the input state when pausing", () => {
@@ -794,7 +888,7 @@ describe("startPauseOrRestart", () => {
     expect(state.pendingDirections).toEqual([]);
   });
 
-  it("resumes a paused game with its queue", () => {
+  it("resumes a paused game with a countdown and its queue", () => {
     const paused = playing({
       status: "paused",
       pendingDirections: ["up"],
@@ -802,7 +896,8 @@ describe("startPauseOrRestart", () => {
 
     const next = startPauseOrRestart(paused);
 
-    expect(next.status).toBe("playing");
+    expect(next.status).toBe("countdown");
+    expect(next.countdownRemainingMs).toBe(START_COUNTDOWN_MS);
     expect(next.pendingDirections).toEqual(["up"]);
   });
 

@@ -69,6 +69,7 @@ export interface Messages {
   highscore: string;
   readyStart: string;
   readyMove: string;
+  getReady: string;
   pausedContinue: string;
   timeAttackReadyTitle: string;
   timeAttackReadyBonus: string;
@@ -146,6 +147,7 @@ export const MESSAGES: Record<Language, Messages> = {
     highscore: "Highscore",
     readyStart: "Press Space to start",
     readyMove: "Arrow keys or WASD to move",
+    getReady: "Get ready",
     pausedContinue: "Press Space to continue",
     timeAttackReadyTitle: "Time attack: score before time runs out",
     timeAttackReadyBonus: "Eating food gives +{bonus} seconds (max {max}s)",
@@ -220,6 +222,7 @@ export const MESSAGES: Record<Language, Messages> = {
     highscore: "Rekord",
     readyStart: "Leertaste zum Starten",
     readyMove: "Pfeiltasten oder WASD zum Bewegen",
+    getReady: "Mach dich bereit",
     pausedContinue: "Leertaste zum Weiterspielen",
     timeAttackReadyTitle: "Zeitangriff: Punkte sammeln, bevor die Zeit abläuft",
     timeAttackReadyBonus: "Futter gibt +{bonus} Sekunden (max. {max} s)",

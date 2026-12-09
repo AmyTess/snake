@@ -1,4 +1,4 @@
-﻿// Board / rules
+// Board / rules
 export const BOARD_WIDTH = 20;
 export const BOARD_HEIGHT = 20;
 export const DEFAULT_INITIAL_LENGTH = 3;
@@ -62,6 +62,9 @@ export const DEFAULT_MODE: GameMode = "classic";
 
 /** Avoid catching up a huge amount of time after a tab switch. */
 export const MAX_FRAME_MS = 250;
+
+/** Delay before play starts or resumes so the player can get ready. */
+export const START_COUNTDOWN_MS = 3_000;
 
 // Rendering
 export const DEFAULT_CELL_SIZE = 24;

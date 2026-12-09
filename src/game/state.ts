@@ -2,6 +2,7 @@ import {
   DEFAULT_INITIAL_LENGTH,
   DEFAULT_MODE,
   MAX_PENDING_DIRECTIONS,
+  START_COUNTDOWN_MS,
   TIME_ATTACK_BONUS_MS,
   TIME_ATTACK_DURATION_MS,
 } from "../config";
@@ -134,6 +135,7 @@ export function createGame(
     direction: "right",
     pendingDirections: [],
     status: "ready",
+    countdownRemainingMs: null,
     score: 0,
     foodEaten: 0,
     elapsedPlayMs: 0,
@@ -143,6 +145,29 @@ export function createGame(
     timeAttackDurationMs: mode === "time_attack" ? timeAttackDurationMs : null,
     gameOverReason: null,
   };
+}
+
+/**
+ * Runs the 3-2-1 countdown before play starts or resumes. Only the countdown
+ * status is affected; every other status keeps its state unchanged.
+ */
+export function advanceCountdown(
+  state: GameState,
+  elapsedMs: number,
+): GameState {
+  if (state.status !== "countdown" || state.countdownRemainingMs === null) {
+    return state;
+  }
+  if (elapsedMs <= 0) {
+    return state;
+  }
+
+  const countdownRemainingMs = state.countdownRemainingMs - elapsedMs;
+  if (countdownRemainingMs > 0) {
+    return { ...state, countdownRemainingMs };
+  }
+
+  return { ...state, status: "playing", countdownRemainingMs: null };
 }
 
 /**
@@ -198,7 +223,7 @@ function lastPlannedDirection(state: GameState): Direction {
  * and its queue are not modified.
  */
 export function turn(state: GameState, direction: Direction): GameState {
-  if (state.status !== "playing") {
+  if (state.status !== "playing" && state.status !== "countdown") {
     return state;
   }
 
@@ -229,11 +254,21 @@ export function startPauseOrRestart(
 ): GameState {
   switch (state.status) {
     case "ready":
-      return { ...state, status: "playing" };
+      return {
+        ...state,
+        status: "countdown",
+        countdownRemainingMs: START_COUNTDOWN_MS,
+      };
     case "playing":
-      return { ...state, status: "paused" };
+      return { ...state, status: "paused", countdownRemainingMs: null };
     case "paused":
-      return { ...state, status: "playing" };
+      return {
+        ...state,
+        status: "countdown",
+        countdownRemainingMs: START_COUNTDOWN_MS,
+      };
+    case "countdown":
+      return { ...state, status: "paused", countdownRemainingMs: null };
     case "gameover":
     case "won": {
       // Very narrow but valid boards cannot fit the default start length of 3.

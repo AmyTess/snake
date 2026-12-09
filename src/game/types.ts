@@ -10,7 +10,13 @@ export type Direction = "up" | "down" | "left" | "right";
 /** Injected source of randomness for reproducible tests. */
 export type Rng = () => number;
 
-export type GameStatus = "ready" | "playing" | "paused" | "gameover" | "won";
+export type GameStatus =
+  | "ready"
+  | "countdown"
+  | "playing"
+  | "paused"
+  | "gameover"
+  | "won";
 
 /** Why a round ended; `null` while no game over has happened yet. */
 export type GameOverReason = "collision" | "time" | null;
@@ -33,6 +39,8 @@ export interface GameState {
   /** Time the current run spent in the `playing` status. */
   elapsedPlayMs: number;
   status: GameStatus;
+  /** Remaining start/resume countdown in ms; `null` when no countdown runs. */
+  countdownRemainingMs: number | null;
   mode: GameMode;
   /** Countdown in timed modes, `null` in classic and endless. */
   timeRemainingMs: number | null;

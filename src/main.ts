@@ -18,6 +18,7 @@ import type {
   TimeAttackDurationSeconds,
 } from "./config";
 import {
+  advanceCountdown,
   advancePlayTime,
   advanceTime,
   createGame,
@@ -343,7 +344,7 @@ function startNewGame(): void {
 }
 
 function pauseGame(): void {
-  if (state.status !== "playing") {
+  if (state.status !== "playing" && state.status !== "countdown") {
     return;
   }
 
@@ -388,7 +389,7 @@ function handleEscape(): void {
   if (menuScreen !== "none") {
     return;
   }
-  if (state.status === "playing") {
+  if (state.status === "playing" || state.status === "countdown") {
     pauseGame();
     return;
   }
@@ -414,7 +415,7 @@ function handleAction(action: InputAction): void {
     return;
   }
 
-  if (state.status === "playing") {
+  if (state.status === "playing" || state.status === "countdown") {
     pauseGame();
     return;
   }
@@ -647,7 +648,13 @@ function frame(timestamp: number): void {
   const elapsedMs = Math.min(timestamp - lastTimestamp, MAX_FRAME_MS);
   lastTimestamp = timestamp;
 
-  if (state.status !== "playing" || menuScreen !== "none") {
+  if (menuScreen !== "none") {
+    accumulatedMs = 0;
+  } else if (state.status === "countdown") {
+    state = advanceCountdown(state, elapsedMs);
+    accumulatedMs = 0;
+    render();
+  } else if (state.status !== "playing") {
     accumulatedMs = 0;
   } else {
     state = advancePlayTime(state, elapsedMs);
