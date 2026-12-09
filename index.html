@@ -9,15 +9,15 @@
     <main>
       <h1>Snake</h1>
       <div class="game-shell">
-        <canvas id="game" aria-label="Game board" role="img" tabindex="0"></canvas>
+        <canvas id="game" data-testid="game-canvas" aria-label="Game board" role="img" tabindex="0"></canvas>
 
         <section id="main-menu" class="overlay" aria-labelledby="main-menu-title">
           <h2 id="main-menu-title" data-i18n="menu">Menu</h2>
           <nav class="menu-list" aria-label="Main menu" data-i18n-aria="mainMenu">
-            <button type="button" data-action="start" data-i18n="startGame">Start game</button>
+            <button type="button" data-action="start" data-testid="start-game-button" data-i18n="startGame">Start game</button>
             <button type="button" data-action="scores" data-i18n="highScores">High scores</button>
             <button type="button" data-action="instructions" data-i18n="instructions">Instructions</button>
-            <button type="button" data-action="settings" data-i18n="settings">Settings</button>
+            <button type="button" data-action="settings" data-testid="settings-button" data-i18n="settings">Settings</button>
           </nav>
         </section>
 
@@ -136,15 +136,15 @@
           <fieldset class="settings-group">
             <legend data-i18n="boardSize">Board size</legend>
             <label>
-              <input type="radio" name="board-size" value="small" />
+              <input type="radio" name="board-size" value="small" data-testid="board-size-small" />
               <span data-i18n="small">Small (16x16)</span>
             </label>
             <label>
-              <input type="radio" name="board-size" value="medium" />
+              <input type="radio" name="board-size" value="medium" data-testid="board-size-medium" />
               <span data-i18n="mediumSize">Medium (20x20)</span>
             </label>
             <label>
-              <input type="radio" name="board-size" value="large" />
+              <input type="radio" name="board-size" value="large" data-testid="board-size-large" />
               <span data-i18n="large">Large (24x24)</span>
             </label>
           </fieldset>
@@ -201,7 +201,7 @@
               <span id="music-volume-value" class="volume-value">100%</span>
             </label>
           </fieldset>
-          <button type="button" data-action="back" data-i18n="back">Back</button>
+          <button type="button" data-action="back" data-testid="settings-back-button" data-i18n="back">Back</button>
         </section>
       </div>
       <p class="hint" data-i18n="hint">Arrow keys or WASD control the snake. Space or P pauses.</p>
