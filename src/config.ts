@@ -1,6 +1,13 @@
 // Board / rules
-export const BOARD_WIDTH = 20;
-export const BOARD_HEIGHT = 20;
+export type BoardSize = "small" | "medium" | "large";
+
+export const BOARD_SIZES: Record<BoardSize, { width: number; height: number }> = {
+  small: { width: 16, height: 16 },
+  medium: { width: 20, height: 20 },
+  large: { width: 24, height: 24 },
+};
+
+export const DEFAULT_BOARD_SIZE: BoardSize = "medium";
 export const DEFAULT_INITIAL_LENGTH = 3;
 /** Upper limit for queued direction changes so inputs cannot pile up forever. */
 export const MAX_PENDING_DIRECTIONS = 2;
