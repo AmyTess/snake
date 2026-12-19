@@ -28,13 +28,13 @@ import {
 } from "./game/state";
 import type { GameState } from "./game/types";
 import { tickIntervalMs } from "./game/timing";
+import { loadHighscore, qualifiesForScores } from "./highscore";
 import {
-  loadHighscore,
+  isGlobalLeaderboardEnabled,
   loadScores,
-  qualifiesForScores,
   recordScore,
-  resetHighscore,
-} from "./highscore";
+  resetLocalHighscore,
+} from "./leaderboard";
 import { bindKeyboard } from "./input/keyboard";
 import type { InputAction } from "./input/keyboard";
 import { MESSAGES } from "./i18n";
@@ -103,6 +103,7 @@ const screens = {
 };
 const scoreList = requireElement<HTMLOListElement>("#score-list");
 const scoreEmpty = requireElement<HTMLElement>("#score-empty");
+const scoreStatus = requireElement<HTMLElement>("#score-status");
 const saveScoreForm = requireElement<HTMLFormElement>("#save-score-form");
 const playerNameInput = requireElement<HTMLInputElement>("#player-name");
 const finalScore = requireElement<HTMLElement>("#final-score");
@@ -244,8 +245,7 @@ function startMusicIfEnabled(): void {
   applyMusicLevel();
 }
 
-function renderScores(): void {
-  const scores = loadScores(storage);
+function renderScoreEntries(scores: { name: string; score: number }[]): void {
   scoreList.replaceChildren(
     ...scores.map((entry) => {
       const item = document.createElement("li");
@@ -264,6 +264,34 @@ function renderScores(): void {
   scoreEmpty.hidden = scores.length > 0;
 }
 
+async function renderScores(): Promise<void> {
+  const messages = MESSAGES[language];
+  scoreStatus.textContent = isGlobalLeaderboardEnabled()
+    ? messages.loadingScores
+    : messages.localScoresInfo;
+  scoreStatus.hidden = false;
+
+  const result = await loadScores(storage);
+  renderScoreEntries(result.scores);
+  highscore = result.scores[0]?.score ?? highscore;
+  render();
+
+  if (!result.global) {
+    scoreStatus.textContent = messages.localScoresInfo;
+    scoreStatus.hidden = false;
+    return;
+  }
+
+  if (result.error) {
+    scoreStatus.textContent = messages.scoresLoadError;
+    scoreStatus.hidden = false;
+    return;
+  }
+
+  scoreStatus.textContent = messages.globalScoresInfo;
+  scoreStatus.hidden = false;
+}
+
 function showScreen(screen: MenuScreen): void {
   menuScreen = screen;
   screens.main.hidden = screen !== "main";
@@ -275,7 +303,7 @@ function showScreen(screen: MenuScreen): void {
   applyMusicLevel();
 
   if (screen === "scores") {
-    renderScores();
+    void renderScores();
   }
 
   if (screen === "none") {
@@ -300,7 +328,10 @@ function showRunStats(): void {
 function beginScoreEntry(): void {
   updateSessionBest(state.score);
 
-  if (!qualifiesForScores(storage, state.score)) {
+  const canSaveScore = isGlobalLeaderboardEnabled()
+    ? state.score > 0
+    : qualifiesForScores(storage, state.score);
+  if (!canSaveScore) {
     return;
   }
 
@@ -314,22 +345,38 @@ function beginScoreEntry(): void {
   playerNameInput.select();
 }
 
-function submitScore(): void {
+async function submitScore(): Promise<void> {
   if (pendingScore === null) {
     return;
   }
 
-  savePlayerName(storage, playerNameInput.value, language);
-  const scores = recordScore(
-    storage,
-    playerNameInput.value,
-    pendingScore,
-    language,
-  );
-  highscore = scores[0]?.score ?? 0;
+  const name = playerNameInput.value;
+  const score = pendingScore;
+  savePlayerName(storage, name, language);
   pendingScore = null;
-  render();
   showScreen("scores");
+  scoreStatus.textContent = MESSAGES[language].savingScore;
+  scoreStatus.hidden = false;
+
+  const result = await recordScore(storage, name, score, language);
+  highscore = result.scores[0]?.score ?? 0;
+  renderScoreEntries(result.scores);
+  render();
+
+  if (result.global && result.error) {
+    scoreStatus.textContent = MESSAGES[language].scoresSaveError;
+    scoreStatus.hidden = false;
+    return;
+  }
+
+  if (result.global) {
+    scoreStatus.textContent = MESSAGES[language].globalScoresInfo;
+    scoreStatus.hidden = false;
+    return;
+  }
+
+  scoreStatus.textContent = MESSAGES[language].localScoresInfo;
+  scoreStatus.hidden = false;
 }
 
 function discardScore(): void {
@@ -447,10 +494,10 @@ const actionHandlers: Record<string, () => void> = {
   back: () => showScreen("main"),
   "discard-score": discardScore,
   "reset-scores": () => {
-    resetHighscore(storage);
+    resetLocalHighscore(storage);
     highscore = 0;
     render();
-    renderScores();
+    void renderScores();
   },
 };
 

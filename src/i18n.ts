@@ -24,6 +24,12 @@ export interface Messages {
   noScoresYet: string;
   resetScores: string;
   newHighScore: string;
+  loadingScores: string;
+  savingScore: string;
+  localScoresInfo: string;
+  globalScoresInfo: string;
+  scoresLoadError: string;
+  scoresSaveError: string;
 
   // Save score
   length: string;
@@ -109,6 +115,12 @@ export const MESSAGES: Record<Language, Messages> = {
     noScoresYet: "No scores yet.",
     resetScores: "Reset scores",
     newHighScore: "New high score",
+    loadingScores: "Loading leaderboard...",
+    savingScore: "Saving score...",
+    localScoresInfo: "Local leaderboard (this browser only).",
+    globalScoresInfo: "Global leaderboard (shared across browsers).",
+    scoresLoadError: "Could not load global leaderboard. Showing local scores.",
+    scoresSaveError: "Could not save to global leaderboard. Saved locally.",
 
     length: "Length",
     food: "Food",
@@ -196,6 +208,12 @@ export const MESSAGES: Record<Language, Messages> = {
     yourName: "Dein Name",
     saveScore: "Punkte speichern",
     noThanks: "Nein danke",
+    loadingScores: "Bestenliste wird geladen...",
+    savingScore: "Punktestand wird gespeichert...",
+    localScoresInfo: "Lokale Bestenliste (nur dieser Browser).",
+    globalScoresInfo: "Globale Bestenliste (browserübergreifend).",
+    scoresLoadError: "Globale Bestenliste konnte nicht geladen werden. Lokale Punkte werden angezeigt.",
+    scoresSaveError: "Konnte nicht global gespeichert werden. Lokal gespeichert.",
 
     instructionsMove: "Pfeiltasten oder WASD steuern die Schlange.",
     instructionsEat: "Iss Futter, um zu wachsen und Punkte zu sammeln.",
