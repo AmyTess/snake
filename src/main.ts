@@ -104,6 +104,7 @@ const screens = {
 const scoreList = requireElement<HTMLOListElement>("#score-list");
 const scoreEmpty = requireElement<HTMLElement>("#score-empty");
 const scoreStatus = requireElement<HTMLElement>("#score-status");
+const resetScoresButton = requireElement<HTMLButtonElement>("#reset-scores-button");
 const saveScoreForm = requireElement<HTMLFormElement>("#save-score-form");
 const playerNameInput = requireElement<HTMLInputElement>("#player-name");
 const finalScore = requireElement<HTMLElement>("#final-score");
@@ -266,7 +267,9 @@ function renderScoreEntries(scores: { name: string; score: number }[]): void {
 
 async function renderScores(): Promise<void> {
   const messages = MESSAGES[language];
-  scoreStatus.textContent = isGlobalLeaderboardEnabled()
+  const globalEnabled = isGlobalLeaderboardEnabled();
+  resetScoresButton.hidden = globalEnabled;
+  scoreStatus.textContent = globalEnabled
     ? messages.loadingScores
     : messages.localScoresInfo;
   scoreStatus.hidden = false;
@@ -274,6 +277,7 @@ async function renderScores(): Promise<void> {
   const result = await loadScores(storage);
   renderScoreEntries(result.scores);
   highscore = result.scores[0]?.score ?? highscore;
+  resetScoresButton.hidden = result.global;
   render();
 
   if (!result.global) {
@@ -494,6 +498,9 @@ const actionHandlers: Record<string, () => void> = {
   back: () => showScreen("main"),
   "discard-score": discardScore,
   "reset-scores": () => {
+    if (isGlobalLeaderboardEnabled()) {
+      return;
+    }
     resetLocalHighscore(storage);
     highscore = 0;
     render();
